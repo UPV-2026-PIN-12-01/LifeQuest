@@ -4,7 +4,7 @@ public class Monster extends Fighter {
 
     private int roar;
 
-    public Monster(int id, String name, Long hp, int strength, int stamina, int speed, int wisdom, int roar) {
+    public Monster(Long id, String name, Long hp, int strength, int stamina, int speed, int wisdom, int roar) {
         super(
             id,
             name != null ? name : "Monstruo",

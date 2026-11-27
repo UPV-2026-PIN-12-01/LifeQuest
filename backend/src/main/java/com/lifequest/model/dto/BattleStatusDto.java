@@ -1,7 +1,11 @@
 package com.lifequest.model.dto;
+import java.util.List;
 
-public class BattleStatusDto {
-
-    int turn;
-    int battleId;
-}
+public record BattleStatusDto
+    (
+        int turn,
+        int battleId,
+        List<String> trace,
+        String DTOstatus
+    )
+{}

@@ -16,7 +16,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.lifequest.model.dto.BattleStatusDto;
 import com.lifequest.model.entity.Reward;
+import com.lifequest.model.entity.battleSystem.CommandType;
 import com.lifequest.service.RewardService;
+import com.lifequest.service.UserService;
 import com.lifequest.service.battleService.*;
 
 @RestController
@@ -24,21 +26,34 @@ import com.lifequest.service.battleService.*;
 public class BattleController {
     private final BattleManagerService battleManagerService;
     private final RewardService rewardService;
+    private final UserService userService;
 
-    public BattleController(BattleManagerService battleManagerService, RewardService rewardService){
+    public BattleController(BattleManagerService battleManagerService, RewardService rewardService, UserService userService){
         this.battleManagerService = battleManagerService;
         this.rewardService = rewardService;
+        this.userService = userService;
     }
 
-    @PostMapping("/command/{command}/{battleId}")
-    public BattleStatusDto battleResponse(){
-        return null;
+    @PostMapping("/send/command/{command}/{battleId}")
+    public BattleStatusDto battleResponse(@PathVariable String command, @PathVariable int battleId,@AuthenticationPrincipal Jwt jwt){
+        BattleManagerService.instertBattleCommand(BattleManagerService.findBattleById(battleId),
+                                                  BattleManagerService.createCommand(CommandType.valueOf(command)),
+                                                  userService.getIdByAuthSubject(jwt.getSubject()));
+
+        return new BattleStatusDto(0,0,null,"ComandoAñadido");
     }
 
     @PostMapping("/claim")
     public String claimReward(@RequestBody String entity) {
         //TODO: process POST request
         rewardService.claim(new Reward(), 100, 0, null);
+        return entity;
+    }
+    
+    @PostMapping("/enter/{battleId}/{memberId}/{isLeftSide}")
+    public String postMethodName(@PathVariable int battleId, @PathVariable int memberId, @PathVariable boolean isLeftSide, @RequestBody String entity) {
+        //TODO: process POST request
+        BattleManagerService.joinBattle(BattleManagerService.findBattleById(battleId), memberId, isLeftSide);
         return entity;
     }
     

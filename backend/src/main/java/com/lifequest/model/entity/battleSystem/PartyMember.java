@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PartyMember {
-    private int memberId;
+    private Long memberId;
     private Fighter fighter;
     private Command command;
     private Long ActualHp;
@@ -16,7 +16,7 @@ public class PartyMember {
 
     public PartyMember(Fighter fighter){
         this.memberId = fighter.id;
-        this.fighter=fighter;
+        this.fighter = fighter;
     }
 
     public String getFighterType(){
@@ -47,8 +47,16 @@ public class PartyMember {
         return this.ActualHp;
     }
 
-    public void setActualHp(Long hp){
-        this.ActualHp = hp;
+    public void setActualHp(Long Ahp){
+        this.ActualHp = Ahp;
+    }
+
+    public int getActualStamina(){
+        return this.ActualStamina;
+    }
+
+    public void setActualStamina(int Astamina){
+        this.ActualStamina = Astamina;
     }
 
     public double getCritExtraDamage(){
@@ -59,11 +67,11 @@ public class PartyMember {
         this.critExtraDamage = critExtraDamage;
     }
 
-    public int getMemberId(){
+    public Long getMemberId(){
         return this.memberId;
     }
 
-    public void setMemberId(int id){
+    public void setMemberId(Long id){
         this.memberId = id;
     }
 

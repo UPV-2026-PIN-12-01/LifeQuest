@@ -4,7 +4,7 @@ public class Player extends Fighter {
 
     protected String playerPassive;
 
-    public Player(int id, String name, Long hp, int strength, int stamina, int speed, int wisdom, String passive) {
+    public Player(Long id, String name, Long hp, int strength, int stamina, int speed, int wisdom, String passive) {
         super(id, name, hp, strength, stamina, speed, wisdom);
         this.playerPassive = passive != null ? passive : "";
     }

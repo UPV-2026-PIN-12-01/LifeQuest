@@ -4,7 +4,7 @@ public class Boss extends Monster {
 
     protected String bossPassive;
 
-    public Boss(int id, String name, Long hp, int strength, int stamina, int speed, int wisdom, int roar, String passive) {
+    public Boss(Long id, String name, Long hp, int strength, int stamina, int speed, int wisdom, int roar, String passive) {
         super(id, name, hp, strength, stamina, speed, wisdom, roar);
         this.bossPassive = passive != null ? passive : "";
     }

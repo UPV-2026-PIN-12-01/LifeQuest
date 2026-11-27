@@ -1,15 +1,27 @@
 package com.lifequest.model.entity.battleSystem;
 
+
 public class Battle {
     public Party partyA;
     public Party partyB;
     public int nOfCommandsToStart;
     public int turn;
+    public int id;
 
-    public Battle(Party partyA, Party partyB){
+    public Battle(int id, Party partyA, Party partyB){
+        this.id = id;
         this.partyA=partyA;
         this.partyB=partyB;
-        nOfCommandsToStart = partyA.getPlayerMembers().size() + partyB.getPlayerMembers().size();
+        this.nOfCommandsToStart = partyA.getPlayerMembers().size() + partyB.getPlayerMembers().size();
+        this.turn=0;
+    }
+
+    public int insertCommand(Command command, PartyMember member){
+        int commandsLeft = getnOfCommandsToStart()-1;
+        if(commandsLeft<0) return -1;
+        member.setCommand(command);
+        this.setnOfCommandsToStart(commandsLeft);
+        return commandsLeft;
     }
 
     public int getTurn(){

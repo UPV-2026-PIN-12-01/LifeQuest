@@ -21,9 +21,16 @@ public class Party {
         this.members.remove(id);
     }
 
-    public List<Player> getPlayerMembers(){
-        return this.getMembers().stream()
-                    .filter(members -> members.getFighterType()=="Player")
-                    .map(members -> (Player) members.getFighter()).toList();
+    public List<Player> getPlayerMembers() {
+    if (this.getMembers() == null) {
+        return List.of();
+    }
+
+    return this.getMembers().stream()
+            .filter(member -> member != null
+                    && "Player".equals(member.getFighterType())
+                    && member.getFighter() instanceof Player)
+            .map(member -> (Player) member.getFighter())
+            .toList();
     }
 }

@@ -1,7 +1,7 @@
 package com.lifequest.model.entity.battleSystem;
 
 public class Fighter {
-    protected int id;
+    protected Long id;
     protected String name;
     protected Long hp;
     protected int strength;
@@ -9,7 +9,7 @@ public class Fighter {
     protected int speed;
     protected int wisdom;
 
-    public Fighter(int id, String name, Long hp, int strength, int stamina, int speed, int wisdom){
+    public Fighter(Long id, String name, Long hp, int strength, int stamina, int speed, int wisdom){
         this.id =id;
         this.name = name;
         this.hp = hp;
@@ -61,11 +61,11 @@ public class Fighter {
         this.wisdom=wisdom;
     }
 
-    public int getFighterId(){
+    public Long getFighterId(){
         return this.id;
     }
 
-    public void setFighterId(int id){
+    public void setFighterId(Long id){
         this.id = id;
     }
 
