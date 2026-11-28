@@ -4,6 +4,7 @@ import java.util.List;
 
 public class Party {
     public List<PartyMember> members;
+    public final int MAX_MEMBERS=5;
 
     public Party(List<PartyMember> members){
         this.members = members;
@@ -13,8 +14,13 @@ public class Party {
         return this.members;
     }
 
-    public void addMember(PartyMember member){
-        this.members.add(member);
+    public boolean addMember(PartyMember member){
+        if (this.getMembers().size()<MAX_MEMBERS) {
+            this.members.add(member);
+            return true;
+        }else{
+            return false;
+        }
     }
 
     public void removeMember(PartyMember id){

@@ -1,61 +1,119 @@
 package com.lifequest.controller;
 
-import org.hibernate.type.descriptor.jdbc.InstantAsTimestampJdbcType;
+import com.lifequest.model.dto.BattleRewardDto;
+import com.lifequest.model.dto.BattleStatusDto;
+import com.lifequest.model.entity.battleSystem.CommandType;
+import com.lifequest.service.UserService;
+import com.lifequest.service.battleService.BattleManagerService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.lifequest.model.dto.BattleStatusDto;
-import com.lifequest.model.entity.Reward;
-import com.lifequest.model.entity.battleSystem.CommandType;
-import com.lifequest.service.RewardService;
-import com.lifequest.service.UserService;
-import com.lifequest.service.battleService.*;
+import java.util.List;
+import java.util.Locale;
 
 @RestController
 @RequestMapping("/api/battle")
 public class BattleController {
+
     private final BattleManagerService battleManagerService;
-    private final RewardService rewardService;
     private final UserService userService;
 
-    public BattleController(BattleManagerService battleManagerService, RewardService rewardService, UserService userService){
+    public BattleController(BattleManagerService battleManagerService, UserService userService) {
         this.battleManagerService = battleManagerService;
-        this.rewardService = rewardService;
         this.userService = userService;
     }
 
+    @GetMapping("/{battleId}")
+    public ResponseEntity<BattleStatusDto> getBattleStatus(@PathVariable int battleId) {
+        var battle = battleManagerService.findBattleById(battleId);
+        if (battle == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(
+                battleManagerService.getBattleStatus(battleId)
+        );
+    }
+
     @PostMapping("/send/command/{command}/{battleId}")
-    public BattleStatusDto battleResponse(@PathVariable String command, @PathVariable int battleId,@AuthenticationPrincipal Jwt jwt){
-        BattleManagerService.instertBattleCommand(BattleManagerService.findBattleById(battleId),
-                                                  BattleManagerService.createCommand(CommandType.valueOf(command)),
-                                                  userService.getIdByAuthSubject(jwt.getSubject()));
+    public ResponseEntity<BattleStatusDto> sendCommand(
+            @PathVariable String command,
+            @PathVariable int battleId,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        if (jwt == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
 
-        return new BattleStatusDto(0,0,null,"ComandoAñadido");
+        var battle = battleManagerService.findBattleById(battleId);
+        if (battle == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        CommandType commandType;
+        try {
+            commandType = CommandType.valueOf(command.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(
+                    new BattleStatusDto(
+                            battleId,
+                            battle.getTurn(),
+                            "BAD",
+                            battle.isFinished(),
+                            null,
+                            List.of(),
+                            List.of(),
+                            List.of("Comando no válido: " + command)
+                    )
+            );
+        }
+
+        Long userId = userService.getIdByAuthSubject(jwt.getSubject());
+        BattleStatusDto status = battleManagerService.instertBattleCommand(
+                battle,
+                battleManagerService.createCommand(commandType),
+                userId
+        );
+        return ResponseEntity.ok(status);
     }
 
-    @PostMapping("/claim")
-    public String claimReward(@RequestBody String entity) {
-        //TODO: process POST request
-        rewardService.claim(new Reward(), 100, 0, null);
-        return entity;
+    @PostMapping("/join/{battleId}/{side}")
+    public ResponseEntity<BattleStatusDto> joinBattle(
+            @PathVariable int battleId,
+            @PathVariable String side,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        if (jwt == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        var battle = battleManagerService.findBattleById(battleId);
+        if (battle == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        if (!"A".equalsIgnoreCase(side) && !"B".equalsIgnoreCase(side)) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        boolean isTeamA = "A".equalsIgnoreCase(side);
+        Long userId = userService.getIdByAuthSubject(jwt.getSubject());
+        BattleStatusDto status = battleManagerService.joinBattle(battle, userId, isTeamA);
+        return ResponseEntity.ok(status);
     }
-    
-    @PostMapping("/enter/{battleId}/{memberId}/{isLeftSide}")
-    public String postMethodName(@PathVariable int battleId, @PathVariable int memberId, @PathVariable boolean isLeftSide, @RequestBody String entity) {
-        //TODO: process POST request
-        BattleManagerService.joinBattle(BattleManagerService.findBattleById(battleId), memberId, isLeftSide);
-        return entity;
+
+    @PostMapping("/claim/{battleId}")
+    public ResponseEntity<BattleRewardDto> claimReward(@PathVariable int battleId, @AuthenticationPrincipal Jwt jwt) {
+        var battle = battleManagerService.findBattleById(battleId);
+        if (battle == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(battleManagerService.claimReward(battleId, userService.getIdByAuthSubject(jwt.getSubject())));
     }
-    
- 
 }

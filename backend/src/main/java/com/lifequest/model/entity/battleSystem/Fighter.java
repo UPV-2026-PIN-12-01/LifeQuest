@@ -25,6 +25,14 @@ public class Fighter {
         return this.hp;
     }
 
+    public String getName(){
+        return this.name;
+    }
+
+    public void setName(String name){
+        this.name=name;
+    }
+
     public int getStrength(){
         return this.strength;
     }

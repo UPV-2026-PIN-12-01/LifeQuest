@@ -1,198 +1,487 @@
 package com.lifequest.service.battleService;
 
 import com.lifequest.exception.InvalidEnumException;
+import com.lifequest.model.dto.BattleRewardDto;
 import com.lifequest.model.dto.BattleStatusDto;
+import com.lifequest.model.dto.CharacterStatsDto;
+import com.lifequest.model.dto.BattleStatusDto.MemberStatusDto;
+import com.lifequest.model.entity.CharacterStats;
+import com.lifequest.model.entity.Reward;
 import com.lifequest.model.entity.battleSystem.*;
+import com.lifequest.service.CharacterStatsService;
+import com.lifequest.service.RewardService;
+
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Comparator;
+import java.util.concurrent.ConcurrentHashMap;
+
+import java.util.stream.*;
 
 @Service
 public class BattleManagerService {
+    //Considerar usar un Repositorio a futuro
+    private final Map<Integer, Battle> activeBattles = new ConcurrentHashMap<>();
+    public static final double DEFENSE_CONSTANT = 0.5;
+    public static final double TURN_STAMINA_RESTORED = 0.15;
+    public static final double ATTACK_STAMINA_COST = 0.2;
+    private final RewardService rewardService;
 
-    public final static double DEFENSE_CONSTANT=0.5;
-    public final static double TURN_STAMINA_RESTORED=0.15;
+    private final CharacterStatsService characterStatsService;
 
-    public BattleManagerService(){
-    }   
-
-    public static Battle createBattle(int id, Party partyA, Party partyB){
-        return new Battle(id, partyA, partyB);
+    public BattleManagerService(CharacterStatsService characterStatsService, RewardService rewardService) {
+        this.characterStatsService = characterStatsService;
+        this.rewardService = rewardService;
     }
 
-    //HACER
-    public static Command createCommand(CommandType type){
+    public Battle createBattle(int id, Party partyA, Party partyB, int xp, int gold) {
+        Battle battle = new Battle(id, partyA, partyB, xp, gold);
+        setMonsterCommands(battle);
+        activeBattles.put(id, battle);
+        return battle;
+    }
+
+    public Command createCommand(CommandType type) {
         return new Command(type, 0, 0, null, null);
     }
 
-    //HACER
-    public static Battle findBattleById(int battleId){
-        return createBattle(battleId, new Party(null), new Party(null));
+    public Battle findBattleById(int battleId) {
+        return activeBattles.get(battleId);
     }
 
-    public static void joinBattle(Battle battle, int memberId, boolean isTeamA){
-        Fighter newFighter = new Fighter(1L,"TestPaQueCompile",10L,5,5,5,5); //Rellenar con stats más adelante
+    public void removeBattle(int battleId) {
+        activeBattles.remove(battleId);
+    }
+
+    public BattleStatusDto joinBattle(Battle battle, Long memberId, boolean isTeamA) {
+        if (battle == null || memberId == null) {
+            return emptyErrorDto(0, "BAD");
+        }
+
+        CharacterStats stats = characterStatsService.getByUserId(memberId);
+        if (stats == null) {
+            return buildStatusDto(battle, List.of(), "BAD");
+        }
+
+        Fighter newFighter = new Fighter(
+                memberId,
+                stats.getPlayerName(),
+                stats.getHp(),
+                stats.getStrength(),
+                stats.getStamina(),
+                stats.getSpeed(),
+                stats.getWisdom()
+        );
         PartyMember newMember = new PartyMember(newFighter);
-        if(isTeamA) battle.getPartyA().addMember(newMember);
-        else battle.getPartyB().addMember(newMember);
-    } 
 
-    //MemberId == FighterId
-    //Revisar
-    public static BattleStatusDto instertBattleCommand(Battle battle, Command command, Long fighterId){
-        try{
-            List<PartyMember> entities = new ArrayList<>(battle.getPartyA().getMembers());
-                          entities.addAll(battle.getPartyB().getMembers());
-            int commandsLeft = battle.insertCommand(command, findPartyMemberById(entities,fighterId));
-            if(commandsLeft < 0) throw new Exception("Sin ID válido");
-            if(commandsLeft == 0) return executeBattleTurn(battle);
-            else return new BattleStatusDto(battle.getTurn(),0, null, "WAIT");
-            }catch(Exception e){
-                System.out.print("No existe el luchador");
-                return new BattleStatusDto(battle.getTurn(),0, null, "BAD");
-            }
+        Party targetParty = isTeamA ? battle.getPartyA() : battle.getPartyB();
+        if (targetParty == null) {
+            return buildStatusDto(battle, List.of(), "BAD");
+        }
+        if (targetParty.addMember(newMember)){
+            return buildStatusDto(battle, List.of(), "JOINED");
+        } else {
+            System.out.println("No se pudo unir a la sala, está llena");
+            return buildStatusDto(battle, List.of(), "BAD");
+        }
     }
 
-    public static BattleStatusDto executeBattleTurn(Battle battle){
-        if(battle.getnOfCommandsToStart()>0) return new BattleStatusDto(0, 0, null,"SalaNoCompleta");
+    public BattleStatusDto instertBattleCommand(Battle battle, Command command, Long fighterId) {
+        if (battle == null) {
+            return emptyErrorDto(0, "BAD");
+        }
+        if (battle.isFinished()) {
+            return buildStatusDto(battle, List.of(), "FINISHED");
+        }
+        if (command == null || fighterId == null) {
+            return buildStatusDto(battle, List.of(), "BAD");
+        }
 
+        try {
+            List<PartyMember> entities = getAllMembers(battle);
+            PartyMember actor = findPartyMemberById(entities, fighterId);
+            if (actor == null) {
+                return buildStatusDto(battle, List.of(), "BAD");
+            }
+
+            int commandsLeft = battle.insertCommand(command, actor);
+            if (commandsLeft < 0) {
+                return buildStatusDto(battle, List.of(), "BAD");
+            }
+            if (commandsLeft == 0) {
+                setMonsterCommands(battle); //Darle comandos aquí por tenerlo preestablecido
+                return executeBattleTurn(battle);
+            }
+            return buildStatusDto(battle, List.of(), "WAIT");
+        } catch (Exception e) {
+            System.out.println("Error al insertar comando: " + e.getMessage());
+            return buildStatusDto(battle, List.of(), "BAD");
+        }
+    }
+
+    public static BattleStatusDto executeBattleTurn(Battle battle) {
+        if (battle == null) {
+            return emptyErrorDto(0, "BAD");
+        }
+        if (battle.isFinished()) {
+            return buildStatusDto(battle, List.of(), "FINISHED");
+        }
+        if (battle.getnOfCommandsToStart() > 0) {
+            return buildStatusDto(battle, List.of(), "SALA_NO_COMPLETA");
+        }
+        
         increaseTurn(battle);
 
-        List<PartyMember> entities = new ArrayList<>(battle.getPartyA().getMembers());
-                          entities.addAll(battle.getPartyB().getMembers());
+        List<PartyMember> partyAMembers = safeMembers(battle.getPartyA());
+        List<PartyMember> partyBMembers = safeMembers(battle.getPartyB());
+        List<PartyMember> entities = new ArrayList<>();
+        entities.addAll(partyAMembers);
+        entities.addAll(partyBMembers);
 
-        List<PartyMember> defenders = new ArrayList<PartyMember>();
+        List<PartyMember> defenders = new ArrayList<>();
+        List<Command> commands = entities.stream()
+                .filter(Objects::nonNull)
+                .map(member -> member.getCommand())
+                .filter(Objects::nonNull)
+                .sorted()
+                .toList();
 
-        List<Command> commands = entities.stream().map(n -> n.getCommand()).sorted().toList();
+        List<String> commandTrace = new ArrayList<>();
+        int chainId = 0;
 
-        List<String> commandTrace = new ArrayList<String>();
-
-        Fighter attacker;
-
-        Fighter victim;
-
-        PartyMember attackerMember;
-
-        PartyMember victimMember;
-
-        int chainId=0;
-
-        //Ejecución del turno
+        //Ejecutar todos los comandos del turno
         for (Command command : commands) {
-          try{
+            try {
+                if (command.getType() == null) {
+                    throw new InvalidEnumException("Tipo de comando nulo");
+                }
 
-            attacker = command.getSource();
-            victim = command.getTarget();
-            attackerMember = findPartyMemberById(entities,command.getSource().getFighterId()); //memberId == fighterId
-            victimMember = findPartyMemberById(entities,command.getTarget().getFighterId());
+                Fighter attacker = command.getSource();
+                if (attacker == null) {
+                    throw new IllegalStateException("Source nulo en comando: " + command);
+                }
 
-            if(attackerMember==null ||victimMember==null) throw new Exception("Id nulo");
-            if(attackerMember.getActualHp()==0 || victimMember.getActualHp()==0) continue;
+                PartyMember attackerMember = findPartyMemberById(entities, attacker.getFighterId());
+                if (attackerMember == null || getHp(attackerMember) <= 0) {
+                    continue;
+                }
 
-            switch (command.getType()){
+                Fighter victim = command.getTarget();
+                if (victim == null) {
+                    throw new IllegalStateException("Target nulo en comando: " + command);
+                }
 
-              case CommandType.PASS :
+                PartyMember victimMember = (victim != null)
+                        ? findPartyMemberById(entities, victim.getFighterId())
+                        : attackerMember;
+
+                int staminaLost = 0;
+
+                switch (command.getType()) {
+                    case PASS -> {
+                        commandTrace.add(command.getCommandMessage(battle.getTurn(), chainId));
+                        chainId++;
+                        continue;
+                    }
+
+                    case ATTACK -> {
+                        if (victim == null || victimMember == null || getHp(victimMember) <= 0) {
+                            continue;
+                        }
+                        int cost = (int) (ATTACK_STAMINA_COST * attacker.getStrength());
+                        staminaLost = consumeStamina(cost, attackerMember);
+
+                        if (staminaLost != -1) {
+                            int damage = BattleCalculator.finalDamageCalc(
+                                    attacker.getStrength(),
+                                    victim.getStamina(),
+                                    attackerMember.getDmgBuff(),
+                                    victimMember.getDmgReduction(),
+                                    attacker.getSpeed(),
+                                    victim.getSpeed(),
+                                    attacker.getWisdom(),
+                                    victim.getWisdom(),
+                                    attackerMember.getCritExtraDamage()
+                            );
+                            decreaseHp(damage, victimMember);
+                        }
+                    }
+
+                    case DEFEND -> defend(attackerMember, defenders);
+
+                    case HEAL -> {
+                        if (victimMember == null || getHp(victimMember) <= 0) {
+                            continue;
+                        }
+                        increaseHp(100, victimMember);
+                    }
+
+                    default -> throw new InvalidEnumException("No soportada: " + command.getType());
+                }
+
+                if (staminaLost == -1) {
+                    commandTrace.add("¡No se pudo realizar el ataque por falta de estamina!");
+                } else {
+                    commandTrace.add(command.getCommandMessage(battle.getTurn(), chainId));
+                }
+                chainId++;
+
+            } catch (InvalidEnumException e) {
+                System.out.println("Enumeracion no soportada: " + e.getMessage());
+            } catch (Exception e) {
+                System.out.println("Ocurrió un error en el comando: " + command + " -> " + e.getMessage());
+            }
+        }
+
+        //Efectos del fin del turno
+        for (PartyMember defender : defenders) {
+            unDefend(defender);
+        }
+
+        List<PartyMember> fainted = new ArrayList<>();
+        for (PartyMember entity : entities) {
+            if (entity == null) {
                 continue;
-            
-              case CommandType.ATTACK :
-
-                decreaseHp( BattleCalculator.finalDamageCalc(
-                                                 attacker.getStrength(), 
-                                                 victim.getStamina(),
-                                                 attackerMember.getDmgBuff(),
-                                                 victimMember.getDmgReduction(),
-                                                 attacker.getSpeed(), 
-                                                 victim.getSpeed(),
-                                                 attacker.getWisdom(),
-                                                 victim.getWisdom(),
-                                                 attackerMember.getCritExtraDamage()
-                                                ),
-                            victimMember
-                        ); break;
-
-              case CommandType.DEFEND : 
-                defend(victimMember, defenders); break;
-
-              case CommandType.HEAL : 
-                increaseHp( 100, victimMember); break; //Revisar
-
-              default :
-                throw new InvalidEnumException("No soportada");
-                          
+            }
+            if (getHp(entity) <= 0) {
+                fainted.add(entity);
+            } else {
+                int regenerated = (int) ((entity.getFighter().getStamina() - entity.getActualStamina())
+                        * TURN_STAMINA_RESTORED);
+                increaseStamina(regenerated, entity);
             }
 
-            //Traza de las acciones
-            commandTrace.add(command.getCommandMessage(battle.turn, chainId));
-            chainId++;
-
-          }catch(InvalidEnumException e){
-            System.out.println("Enumeracion no soportada");
-            
-          }catch(Exception e){
-            System.out.println("Ocurrió un error en el comando:" +command);
-          }
+            entity.setCommand(null);
         }
 
-        //Efectos del final del turno
-        for(PartyMember defender : defenders){
-            unDefend(defender, defenders);
+        boolean allPartyAFainted = !partyAMembers.isEmpty() && fainted.containsAll(partyAMembers);
+        boolean allPartyBFainted = !partyBMembers.isEmpty() && fainted.containsAll(partyBMembers);
+
+        if (allPartyAFainted) {
+            battle.setFinished(true);
+            battle.setWinner(battle.getPartyB());
+        } else if (allPartyBFainted) {
+            battle.setFinished(true);
+            battle.setWinner(battle.getPartyA());
         }
-        for(PartyMember entity : entities){
-            increaseStamina((int)((entity.getFighter().getStamina() - entity.getActualStamina())*TURN_STAMINA_RESTORED),
-                             entity);
+
+        battle.setnOfCommandsToStart(battle.getPartyA().getPlayerMembers().size() + battle.getPartyB().getPlayerMembers().size());
+
+        String status = battle.isFinished() ? "FINISHED" : "OK";
+        return buildStatusDto(battle, commandTrace, status);
+    }
+
+    private static BattleStatusDto buildStatusDto(Battle battle, List<String> trace, String status) {
+        List<MemberStatusDto> partyADto = safeMembers(battle.getPartyA()).stream()
+                .filter(Objects::nonNull)
+                .map(BattleManagerService::toMemberDto)
+                .toList();
+
+        List<MemberStatusDto> partyBDto = safeMembers(battle.getPartyB()).stream()
+                .filter(Objects::nonNull)
+                .map(BattleManagerService::toMemberDto)
+                .toList();
+
+        String winnerParty = null;
+        if (battle.isFinished() && battle.getWinner() != null) {
+            if (battle.getWinner().equals(battle.getPartyA())) {
+                winnerParty = "PARTY_A";
+            } else if (battle.getWinner().equals(battle.getPartyB())) {
+                winnerParty = "PARTY_B";
+            }
         }
 
-        return new BattleStatusDto(battle.getTurn(),0, commandTrace, "OK");
+        return new BattleStatusDto(
+                battle.getId(),
+                battle.getTurn(),
+                status,
+                battle.isFinished(),
+                winnerParty,
+                partyADto,
+                partyBDto,
+                trace != null ? trace : List.of()
+        );
     }
 
-    public static int increaseTurn(Battle battle){
-        int turn = battle.getTurn();
-        battle.setTurn(++turn);
-        return turn;
+    private static BattleStatusDto emptyErrorDto(int battleId, String status) {
+        return new BattleStatusDto(
+                battleId,
+                0,
+                status,
+                false,
+                null,
+                List.of(),
+                List.of(),
+                List.of()
+        );
     }
 
-    public static void decreaseHp(int loss, PartyMember member){
-       Long ActualHp = member.getActualHp(); 
-       member.setActualHp(Math.max(ActualHp-loss, 0));
+    private static MemberStatusDto toMemberDto(PartyMember member) {
+        Fighter fighter = member.getFighter();
+        long actualHp = getHp(member);
+        long maxHp = (fighter != null && fighter.getHp() != null) ? fighter.getHp() : actualHp;
+        int actualStamina = member.getActualStamina();
+        int maxStamina = (fighter != null) ? fighter.getStamina() : actualStamina;
+        String name = (fighter != null && fighter.getName() != null) ? fighter.getName() : "Combatiente";
+
+        return new MemberStatusDto(
+                member.getMemberId(),
+                name,
+                member.getFighterType(),
+                actualHp,
+                maxHp,
+                actualStamina,
+                maxStamina,
+                actualHp > 0
+        );
     }
 
-    public static void increaseHp(int healing, PartyMember member){
-        Long ActualHp = member.getActualHp();
-        member.setActualHp(Math.min(ActualHp + healing, member.getFighter().getHp()));
+    private static List<PartyMember> safeMembers(Party party) {
+        return (party != null && party.getMembers() != null) ? party.getMembers() : List.of();
     }
 
-    public static void increaseStamina(int regenerated, PartyMember member){
-        int ActualStamina = member.getActualStamina();
-        member.setActualHp(Math.min(ActualStamina + regenerated, member.getFighter().getHp()));
+    private static List<PartyMember> getAllMembers(Battle battle) {
+        List<PartyMember> all = new ArrayList<>();
+        all.addAll(safeMembers(battle.getPartyA()));
+        all.addAll(safeMembers(battle.getPartyB()));
+        return all;
     }
 
-    public static void defend(PartyMember defender, List<PartyMember> defenders){
+    public void setMonsterCommands(Battle battle){
+        List<PartyMember> membersA = battle.getPartyA().getMembers();
+        List<PartyMember> membersB = battle.getPartyA().getMembers();
+
+        for (PartyMember member : membersA) {
+            if (member.getClass().equals(Monster.class))
+            {
+                CommandType commandType = (member.getActuaStamina() >= member.getFighter().getStrength()*ATTACK_STAMINA_COST) ? CommandType.ATTACK : CommandType.DEFEND; //Logica de seleccion
+                member.setCommand(commandType, selectTargetLogic(battle.getPartyB().getMembers()));
+            }
+        }
+        for (PartyMember member : membersB) {
+            if (member.getClass().equals(Monster.class))
+            {
+                CommandType commandType = (member.getActuaStamina() >= member.getFighter().getStrength()*ATTACK_STAMINA_COST) ? CommandType.ATTACK : CommandType.DEFEND;
+                member.setCommand(commandType, selectTargetLogic(battle.getPartyA().getMembers()));
+            }
+        }
+    }
+
+    private Fighter selectTargetLogic(List<PartyMember> possibleVictims){
+        //Seleccionar al jugador con menos vida
+        List<PartyMember> victims =  possibleVictims.stream()
+                                                    .filter(member-> member.getClass().equals(Player.class))
+                                                    .filter(member-> member.getActualHp()!=null)
+                                                    .sorted(Comparator.comparingLong(PartyMember::getActualHp).reversed())
+                                                    .toList();
+        return victims.get((int)(victims.size()*Math.random())-1).getFighter();
+    }
+
+    private static long getHp(PartyMember member) {
+        return (member != null && member.getActualHp() != null) ? member.getActualHp() : 0L;
+    }
+
+    public static int increaseTurn(Battle battle) {
+        int nextTurn = battle.getTurn() + 1;
+        battle.setTurn(nextTurn);
+        return nextTurn;
+    }
+
+    public static void decreaseHp(int loss, PartyMember member) {
+        long actualHp = getHp(member);
+        member.setActualHp(Math.max(actualHp - Math.max(0, loss), 0L));
+    }
+
+    public static void increaseHp(int healing, PartyMember member) {
+        long actualHp = getHp(member);
+        long maxHp = (member.getFighter() != null && member.getFighter().getHp() != null)
+                ? member.getFighter().getHp() : actualHp;
+        member.setActualHp(Math.min(actualHp + Math.max(0, healing), maxHp));
+    }
+
+    public static int consumeStamina(int cost, PartyMember member) {
+        int actualStamina = member.getActualStamina();
+        if (cost > actualStamina) {
+            return -1;
+        }
+        int reducedStamina = Math.max(actualStamina - Math.max(0, cost), 0);
+        member.setActualStamina(reducedStamina);
+        return reducedStamina;
+    }
+
+    public static void increaseStamina(int regenerated, PartyMember member) {
+        int actualStamina = member.getActualStamina();
+        int maxStamina = member.getFighter().getStamina();
+        member.setActualStamina(Math.min(actualStamina + Math.max(0, regenerated), maxStamina));
+    }
+
+    public static void defend(PartyMember defender, List<PartyMember> defenders) {
+        if (defenders.contains(defender)) {
+            return;
+        }
         double dmgReduction = defender.getDmgReduction();
-        //restaura estamina y proteje
-        increaseStamina((int)((defender.getFighter().getStamina() - defender.getActualStamina())*TURN_STAMINA_RESTORED),
-                             defender);
-        defender.setDmgReduction(DEFENSE_CONSTANT*dmgReduction);
+        int regenerated = (int) ((defender.getFighter().getStamina() - defender.getActualStamina())
+                * TURN_STAMINA_RESTORED);
+        increaseStamina(regenerated, defender);
+        defender.setDmgReduction(DEFENSE_CONSTANT * dmgReduction);
         defenders.add(defender);
     }
-    //Precond: DEFENSE_CONSTANT > 0
-    public static void unDefend(PartyMember defender, List<PartyMember> defenders){
-        double newDmgReduction = defender.getDmgReduction()*(1/DEFENSE_CONSTANT);
+
+    // Precondición: DEFENSE_CONSTANT > 0
+    public static void unDefend(PartyMember defender) {
+        double newDmgReduction = defender.getDmgReduction() * (1.0 / DEFENSE_CONSTANT);
         defender.setDmgReduction(newDmgReduction);
     }
-    
-    public static PartyMember findPartyMemberById(List<PartyMember> entities, Long memberId){
-      try{  
-            for(PartyMember entity : entities) {
-                if(entity.getMemberId()==memberId){
-                    return entity;
-                }
-            }
-            throw new Exception("No se encontró el memberId: "+memberId);
-        }catch(Exception e){
+
+    public static PartyMember findPartyMemberById(List<PartyMember> entities, Long memberId) {
+        if (entities == null || memberId == null) {
             return null;
         }
+        for (PartyMember entity : entities) {
+            if (entity != null && Objects.equals(entity.getMemberId(), memberId)) {
+                return entity;
+            }
+        }
+        return null;
+    }
+
+    public BattleRewardDto claimReward(int battleId, Long userId) {
+        Battle battle = findBattleById(battleId);
+        if (battle == null || !battle.isFinished()) {
+            return new BattleRewardDto(0,0,"BAD");
+        }
+
+        PartyMember member = findPartyMemberById(battle.getWinner().getMembers(), userId);
+        if (member==null) return new BattleRewardDto(0,0,"NOT_ALLOWED");
+
+        rewardService.claim(new Reward(), battle.getXpReward(), battle.getgoldReward(), null);
+        removeBattle(battleId); //Se elimina la batalla al terminar su ciclo
+        return new BattleRewardDto(battle.getXpReward(), battle.getgoldReward(),"OK");
+    }
+
+    public BattleStatusDto getBattleStatus(int battleId) {
+    Battle battle = findBattleById(battleId);
+    if (battle == null) {
+        return emptyErrorDto(battleId, "NOT_FOUND");
+    }
+
+        String status;
+        if (battle.isFinished()) {
+            status = "FINISHED";
+        } else if (battle.getnOfCommandsToStart() > 0) {
+            status = "SALA_NO_COMPLETA";
+        } else {
+            status = "OK";
+        }
+
+        return buildStatusDto(battle, List.of(), status);
     }
 
 }
