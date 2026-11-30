@@ -41,6 +41,7 @@ replay_pid*
 .project
 .classpath
 .settings/
+.cursor
 
 # OS
 .DS_Store
@@ -49,3 +50,4 @@ desktop.ini
 
 # Personal files
 .cursor/personal-instructions/
+.ai-context
