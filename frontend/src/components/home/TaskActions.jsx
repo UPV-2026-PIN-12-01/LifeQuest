@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   completeTask,
   completeTaskInstantly,
@@ -17,6 +18,7 @@ const VERIFICATION_LABELS = {
 
 // Check-in, check-out and the final answer of a task. Calls onChanged with the task the server returns.
 export default function TaskActions({ task, onChanged, testingMode = false }) {
+  const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const now = useNow(task.sessionOpen ? 1000 : 30_000)
@@ -57,6 +59,16 @@ export default function TaskActions({ task, onChanged, testingMode = false }) {
             abierta ganas el bonus de foco (×1,5); si sales a entrenar o con amigos, el check-in da ×1,2.
           </small>
         </div>
+      )}
+
+      {task.status === 'in_progress' && (
+        <button
+          className="task-modal-action task-modal-action-secondary"
+          type="button"
+          onClick={() => navigate('/focus', { state: { taskTitle: task.title } })}
+        >
+          Modo Pomodoro
+        </button>
       )}
 
       {!task.sessionStartedAt && task.status !== 'finished' && (

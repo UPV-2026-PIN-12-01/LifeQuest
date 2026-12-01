@@ -6,6 +6,7 @@ const NAV = [
   { to: '/home#tasks', icon: '✅', label: 'Tareas' },
   { to: '/challenges', icon: '🎯', label: 'Desafíos' },
   { to: '/achievements', icon: '🏆', label: 'Logros' },
+  { to: '/focus', icon: '🍅', label: 'Concentración' },
   { to: '/dashboard', icon: '📊', label: 'Dashboard' },
   { to: '/character', icon: '⚔️', label: 'Personaje' },
   { to: '/challenges', icon: '🎯', label: 'Desafíos' },

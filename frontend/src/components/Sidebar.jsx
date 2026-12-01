@@ -8,6 +8,7 @@ const NAV = [
   { to: '/challenges', icon: '🎯', label: 'Desafíos' },
   { to: '/achievements', icon: '🏆', label: 'Logros' },
   { to: '/chat', icon: '✨', label: 'Asistente IA' },
+  { to: '/focus', icon: '🍅', label: 'Concentración' },
   { to: '/goals', icon: '🚩', label: 'Objetivos' },
   { to: '/friends', icon: '👥', label: 'Amigos' },
   { to: '/battle', icon: '🐉', label: 'Combate'},

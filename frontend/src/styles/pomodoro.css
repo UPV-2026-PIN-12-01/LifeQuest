@@ -1,0 +1,46 @@
+.pomodoro-page .pomodoro-button {
+  border: 2px solid #4c1d95;
+  border-radius: 0.75rem;
+  background-color: #4c1d95;
+  color: #fff;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 0.75rem 1.5rem;
+}
+
+.pomodoro-page .pomodoro-button:hover:not(:disabled) {
+  border-color: #5b21b6;
+  background-color: #5b21b6;
+}
+
+.pomodoro-page .pomodoro-button:focus-visible {
+  outline: 3px solid #a78bfa;
+  outline-offset: 3px;
+}
+
+.pomodoro-page .pomodoro-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.pomodoro-page .pomodoro-button-danger {
+  border-color: #9f1239;
+  background-color: #9f1239;
+}
+
+.pomodoro-page .pomodoro-button-danger:hover:not(:disabled) {
+  border-color: #881337;
+  background-color: #881337;
+}
+
+.pomodoro-page .pomodoro-preset[aria-pressed="false"] {
+  border-color: #64748b;
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+.pomodoro-page .pomodoro-preset[aria-pressed="false"]:hover {
+  border-color: #334155;
+  background-color: #e2e8f0;
+}
