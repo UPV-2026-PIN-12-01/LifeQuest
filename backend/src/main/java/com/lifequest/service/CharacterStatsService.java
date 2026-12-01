@@ -58,6 +58,14 @@ public class CharacterStatsService {
 	}
 
 	@Transactional
+	public long addPomodoroXp(Long userId, int completedRounds) {
+		if (completedRounds < 1 || completedRounds > 30) {
+			throw new InvalidRequestException("Completed Pomodoro rounds must be between 1 and 30");
+		}
+		return addAwardedXp(userId, completedRounds * 5L);
+	}
+
+	@Transactional
 	long addAwardedXp(Long userId, long awardedXp) {
 		if (awardedXp <= 0) {
 			return 0;

@@ -12,6 +12,7 @@ import FriendProfilePage from '../pages/FriendProfilePage.jsx';
 import DashboardPage from '../pages/DashboardPage.jsx';
 import AchievementsPage from '../pages/AchievementsPage.jsx';
 import BattleDemo from '../pages/BattleDemo.jsx';
+import PomodoroPage from '../pages/PomodoroPage.jsx';
 
 import { hasSession } from '../services/session.js';
 
@@ -35,6 +36,7 @@ export default function AppRoutes() {
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/settings" element={<ProfilePage />} />
           <Route path="/battle" element={<BattleDemo />} />
+          <Route path="/focus" element={<PomodoroPage />} />
         </Route>
         <Route path="/profile" element={<Navigate to="/settings" replace />} />
       </Routes>

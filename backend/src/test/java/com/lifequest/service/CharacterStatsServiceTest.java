@@ -3,6 +3,7 @@ package com.lifequest.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
 
@@ -56,6 +57,24 @@ class CharacterStatsServiceTest {
 
 		assertThat(awardedXp).isEqualTo(23);
 		assertThat(stats.getXpCurrent()).isEqualTo(10L);
+	}
+
+	@Test
+	void pomodoroXpAddsExactlyFiveXpPerCompletedRound() {
+		CharacterStatsRepository repository = mock(CharacterStatsRepository.class);
+		UserStreakService streakService = mock(UserStreakService.class);
+		CharacterStats stats = new CharacterStats();
+		stats.setLevel(1);
+		stats.setXpCurrent(0L);
+		stats.setXpTotal(0L);
+		when(repository.findByUserId(7L)).thenReturn(Optional.of(stats));
+		when(repository.save(any(CharacterStats.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+		long awardedXp = service(repository, streakService).addPomodoroXp(7L, 2);
+
+		assertThat(awardedXp).isEqualTo(10L);
+		assertThat(stats.getXpCurrent()).isEqualTo(10L);
+		verify(streakService, never()).recordXpActivity(7L, false);
 	}
 
 	@Test
