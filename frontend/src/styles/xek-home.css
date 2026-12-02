@@ -1,0 +1,31 @@
+/* Figma 415:1353 Calendario de mes — 402×2659 artboard, skip dump nav. */
+.xek-home {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #fff;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
+  color: #060071;
+}
+
+.xek-home-scale {
+  width: var(--phone-width);
+  height: calc(2550 / 402 * var(--phone-width));
+  overflow: hidden;
+  background: #4b6dfe;
+}
+
+.xek-home-art {
+  position: relative;
+  width: 402px;
+  height: 2550px;
+  overflow: hidden;
+  background: #fff;
+  transform: scale(calc(var(--phone-width) / 402px));
+  transform-origin: top left;
+}
+
+.xek-home-art img {
+  max-width: none;
+}
