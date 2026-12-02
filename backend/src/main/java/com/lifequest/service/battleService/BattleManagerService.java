@@ -14,6 +14,7 @@ import com.lifequest.service.RewardService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -22,13 +23,14 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Comparator;
 import java.util.concurrent.ConcurrentHashMap;
-
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.*;
 
 @Service
 public class BattleManagerService {
-    //Considerar usar un Repositorio a futuro
+    //Considerar usar úna clase aparte a futuro
     private final Map<Integer, Battle> activeBattles = new ConcurrentHashMap<>();
+    private static final AtomicInteger idGenerator = new AtomicInteger(1);
     public static final double DEFENSE_CONSTANT = 0.5;
     public static final double TURN_STAMINA_RESTORED = 0.15;
     public static final double ATTACK_STAMINA_COST = 0.2;
@@ -41,10 +43,49 @@ public class BattleManagerService {
         this.rewardService = rewardService;
     }
 
-    public Battle createBattle(int id, Party partyA, Party partyB, int xp, int gold) {
+    public BattleStatusDto createNewBattle(Long creatorId, String type, Long typeId) {
+        if (creatorId == null || type == null || type.isBlank()) {
+            throw new IllegalArgumentException("creatorId y type son obligatorios");
+        }
+
+        Fighter me = resolveCreatorFighter(creatorId);
+        Fighter enemy = resolveEnemy(type, typeId);
+
+        List<PartyMember> allies = new ArrayList<>();
+        allies.add(new PartyMember(me));
+
+        List<PartyMember> enemies = new ArrayList<>();
+        enemies.add(new PartyMember(enemy));
+
+        Party partyA = new Party(allies);
+        Party partyB = new Party(enemies);
+
+        Battle battle = createBattle(idGenerator.get(), partyA, partyB, 100L, 100L);
+        List<String> trace = new ArrayList<>();
+
+        return buildStatusDto(battle, trace, "CREATED");
+    }
+
+    private Fighter resolveCreatorFighter(Long creatorId) {
+        // Sustituye esto por tu consulta real (ej. characterRepository / fighterService)
+        // y lanza una excepción si no existe el creador.
+        throw new UnsupportedOperationException("Resolver Fighter para creatorId=" + creatorId);
+    }
+
+    private Fighter resolveEnemy(String type, Long typeId) {
+        return switch (type.toLowerCase()) {
+            case "monster" -> new Monster(999L, "Diablo", 100L, 20, 20, 20, 200, 33);
+            case "boss" -> throw new UnsupportedOperationException("Tipo 'boss' aún no implementado (typeId=" + typeId + ")");
+            case "player" -> throw new UnsupportedOperationException("Tipo 'player' aún no implementado (typeId=" + typeId + ")");
+            case "raid" -> throw new UnsupportedOperationException("Tipo 'raid' aún no implementado (typeId=" + typeId + ")");
+            default -> throw new IllegalArgumentException("Tipo de combate no soportado: " + type);
+        };
+    }
+
+    public Battle createBattle(int id, Party partyA, Party partyB, Long xp, Long gold) {
         Battle battle = new Battle(id, partyA, partyB, xp, gold);
         setMonsterCommands(battle);
-        activeBattles.put(id, battle);
+        activeBattles.put(idGenerator.getAndIncrement(), battle);
         return battle;
     }
 
@@ -117,7 +158,14 @@ public class BattleManagerService {
             }
             if (commandsLeft == 0) {
                 setMonsterCommands(battle); //Darle comandos aquí por tenerlo preestablecido
-                return executeBattleTurn(battle);
+                BattleStatusDto result = executeBattleTurn(battle);
+                //Si no hay jugadores, se reclama sola
+                if  (battle.getPartyA().getPlayerMembers().size()==0 && battle.getWinner().equals(battle.getPartyA()) ||
+                     battle.getPartyB().getPlayerMembers().size()==0 && battle.getWinner().equals(battle.getPartyB())
+                    )
+                    claimAsMonster(battle.getId());
+
+                return result;
             }
             return buildStatusDto(battle, List.of(), "WAIT");
         } catch (Exception e) {
@@ -264,22 +312,18 @@ public class BattleManagerService {
         boolean allPartyAFainted = !partyAMembers.isEmpty() && fainted.containsAll(partyAMembers);
         boolean allPartyBFainted = !partyBMembers.isEmpty() && fainted.containsAll(partyBMembers);
         
-        //POR HACER: Que si una party solo tiene monstruos, se reclame solo
         if (allPartyAFainted) {
             battle.setFinished(true);
             battle.setWinner(battle.getPartyB());
-
-
         } else if (allPartyBFainted) {
             battle.setFinished(true);
             battle.setWinner(battle.getPartyA());
-
-            
         }
 
         battle.setnOfCommandsToStart(battle.getPartyA().getPlayerMembers().size() + battle.getPartyB().getPlayerMembers().size());
 
         String status = battle.isFinished() ? "FINISHED" : "OK";
+
         return buildStatusDto(battle, commandTrace, status);
     }
 
@@ -460,16 +504,33 @@ public class BattleManagerService {
     public BattleRewardDto claimReward(int battleId, Long userId) {
         Battle battle = findBattleById(battleId);
         if (battle == null || !battle.isFinished()) {
-            return new BattleRewardDto(0,0,"BAD");
+            return new BattleRewardDto(0L,0L,"BAD");
         }
 
         PartyMember member = findPartyMemberById(battle.getWinner().getMembers(), userId);
-        if (member==null) return new BattleRewardDto(0,0,"NOT_ALLOWED");
+        if (member==null) return new BattleRewardDto(0L,0L,"NOT_ALLOWED");
 
         //POR HACER: Que todos reciban
-        rewardService.claim(new Reward(), battle.getXpReward(), battle.getgoldReward(), null);
+        Reward reward = new Reward();
+        reward.setXpReward(battle.getXpReward());
+        reward.setGoldReward(battle.getGoldReward());
+        rewardService.claim(reward, battle.getXpReward(), battle.getGoldReward(), null);
+
+        for (PartyMember winner : battle.getWinner().getMembers()){
+            characterStatsService.addGold(winner.getMemberId(), battle.getGoldReward());
+            characterStatsService.addXp(winner.getMemberId(), battle.getXpReward());
+        }
+
+
         removeBattle(battleId); //Se elimina la batalla al terminar su ciclo
-        return new BattleRewardDto(battle.getXpReward(), battle.getgoldReward(),"OK");
+        return new BattleRewardDto(battle.getXpReward(), battle.getGoldReward(),"OK");
+    }
+
+    public void claimAsMonster(int battleId) {
+        Battle battle = findBattleById(battleId);
+        if (battle == null || !battle.isFinished()) return;
+
+        removeBattle(battleId);
     }
 
     public BattleStatusDto getBattleStatus(int battleId) {

@@ -41,6 +41,17 @@ public class BattleController {
         );
     }
 
+    @PostMapping("/create/monster/{monsterId}")
+    public ResponseEntity<BattleStatusDto> createBattle(@AuthenticationPrincipal Jwt jwt,
+                                                        @PathVariable Long monsterId
+    ){
+        Long userId = userService.getIdByAuthSubject(jwt.getSubject());
+        battleManagerService.createNewBattle(userId, "monster", monsterId);
+        return null;
+    }
+
+
+
     @PostMapping("/send/command/{command}/{battleId}")
     public ResponseEntity<BattleStatusDto> sendCommand(
             @PathVariable String command,

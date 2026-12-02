@@ -9,10 +9,10 @@ public class Battle {
     private int id;
     private boolean finished;
     private Party winner;
-        private int xpReward;
-    private int goldReward;
+    private Long xpReward;
+    private Long goldReward;
 
-    public Battle(int id, Party partyA, Party partyB, int xp, int gold){
+    public Battle(int id, Party partyA, Party partyB, Long xp, Long gold){
         this.id = id;
         this.partyA=partyA;
         this.partyB=partyB;
@@ -84,11 +84,11 @@ public class Battle {
         this.winner = winner;
     }
 
-    public int getXpReward(){
+    public Long getXpReward(){
         return this.xpReward;
     }
 
-    public int getgoldReward(){
+    public Long getGoldReward(){
         return this.goldReward;
     }
 }

@@ -254,7 +254,7 @@ export default function Combat({
     if (!battle || battle.status === "active" || rewarded.current) return
     rewarded.current = true
     if (battle.status === "victory")
-      //Completar
+      getJson("api/battle/claim/0")
       console.log(battle.enemy.goldReward);
       
     if (battle.enemy.kind === "monster") setMonsterAvailable(false)
