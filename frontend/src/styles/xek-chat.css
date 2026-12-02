@@ -1,0 +1,246 @@
+/* Figma 415:2341 Chat IA — 402×766 above the dump nav, into phone-app-body. */
+.guide-page.xek-chat {
+  display: block;
+  position: relative;
+  height: 100%;
+  min-height: 100%;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  color: #060071;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
+  background: #fff;
+}
+
+:root:has(.xek-chat) {
+  background: #d8d4e8;
+}
+
+.xek-chat-art {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+}
+
+.xek-chat-historial {
+  position: absolute;
+  left: calc(100% * 201 / 402);
+  top: 0;
+  width: calc(100% * 200.5 / 402);
+  height: calc(100% * 169.115 / 766);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.xek-chat-historial img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.xek-chat-avatar {
+  position: absolute;
+  left: calc(100% * 26 / 402);
+  top: calc(100% * 28 / 766);
+  width: calc(100% * 94.32 / 402);
+  aspect-ratio: 94.32 / 104;
+  height: auto;
+  overflow: visible;
+}
+
+.xek-chat-avatar-face {
+  position: absolute;
+  left: calc(100% * 6 / 94.32);
+  top: calc(100% * 8 / 104);
+  width: calc(100% * 88.32 / 94.32);
+  aspect-ratio: 88.32 / 96;
+  height: auto;
+  max-width: none;
+}
+
+.xek-chat-avatar-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100% * 79 / 94.32);
+  aspect-ratio: 1;
+  height: auto;
+  max-width: none;
+}
+
+.xek-chat-empty-icon {
+  position: absolute;
+  left: calc(100% * 185.84 / 402);
+  top: calc(100% * 313.35 / 766);
+  width: calc(100% * 31.3 / 402);
+  height: calc(100% * 31.3 / 766);
+}
+
+.xek-chat-empty-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.xek-chat-empty-title {
+  position: absolute;
+  top: calc(100% * 374 / 766);
+  left: 50%;
+  width: calc(100% * 261 / 402);
+  margin: 0;
+  transform: translateX(-50%);
+  color: #060071;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 45px;
+  text-align: center;
+}
+
+.xek-chat-messages {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: calc(100% * 130 / 766);
+  bottom: calc(100% * 100 / 766);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.xek-chat .guide-bubble.assistant {
+  background: #bad3ff;
+  color: #060071;
+}
+
+.xek-chat .guide-bubble.user {
+  background: #060071;
+  color: #fff;
+}
+
+.xek-chat .guide-proposal {
+  border-color: #060071;
+}
+
+.xek-chat .guide-btn-primary {
+  border-color: #060071;
+  background: #060071;
+}
+
+.xek-chat-composer {
+  position: absolute;
+  left: calc(100% * 11 / 402);
+  top: calc(100% * 678 / 766);
+  display: flex;
+  align-items: center;
+  width: calc(100% * 379 / 402);
+  height: calc(100% * 64 / 766);
+  padding: 0 8px 0 18px;
+  border: 0;
+  border-radius: 32px;
+  background: #060071;
+  box-sizing: border-box;
+}
+
+.xek-chat-add {
+  flex: 0 0 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.xek-chat-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  outline: none;
+}
+
+.xek-chat-input::placeholder {
+  color: #fff;
+  opacity: 1;
+}
+
+.xek-chat-mic {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 22px;
+  margin-right: 8px;
+}
+
+.xek-chat-send {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 41px;
+  height: 41px;
+  padding: 0;
+  border: 0;
+  border-radius: 20.5px;
+  background: #ff9f31;
+  cursor: pointer;
+}
+
+.xek-chat-send img {
+  width: 21px;
+  height: 21px;
+  transform: rotate(-45deg);
+}
+
+.xek-chat-add:disabled,
+.xek-chat-send:disabled,
+.xek-chat-input:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.xek-chat .guide-history {
+  display: none;
+}
+
+.xek-chat .guide-history.open {
+  position: absolute;
+  inset: 12px 12px 88px;
+  z-index: 5;
+  display: flex;
+  width: auto;
+  top: 12px;
+  bottom: 88px;
+  left: 12px;
+  right: 12px;
+  border: 0;
+  border-radius: 24px;
+  background: #fff38c;
+  color: #060071;
+}
+
+.xek-chat .guide-history-toggle {
+  display: none;
+}
+
+.xek-chat .guide-thread.active {
+  background: #fff;
+}
+
+.xek-chat .guide-new-chat {
+  border: 1px solid #060071;
+  background: #060071;
+  color: #fff;
+}
