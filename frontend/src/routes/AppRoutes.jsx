@@ -13,6 +13,7 @@ import DashboardPage from '../pages/DashboardPage.jsx';
 import AchievementsPage from '../pages/AchievementsPage.jsx';
 import BattleDemo from '../pages/BattleDemo.jsx';
 import FocusPage from '../pages/FocusPage.jsx';
+import RankingPage from '../pages/RankingPage.jsx';
 
 import { hasSession } from '../services/session.js';
 
@@ -31,6 +32,7 @@ export default function AppRoutes() {
           <Route path="/guide" element={<Navigate to="/chat" replace />} />
           <Route path="/goals" element={<GoalsPage />} />
           <Route path="/friends" element={<FriendsPage />} />
+          <Route path="/ranking" element={<RankingPage />} />
           <Route path="/friends/:friendUserId" element={<FriendProfilePage />} />
           <Route path="/focus" element={<FocusPage />} />
           <Route path="/home" element={<HomePage />} />

@@ -26,7 +26,7 @@
   height: var(--phone-height);
   overflow: hidden;
   position: relative;
-  background: #fff;
+  background: #1c1633;
   border-radius: 28px;
   box-shadow:
     0 0 0 10px #1c1633,
@@ -43,18 +43,45 @@
 }
 
 .phone-app {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  background: #fff;
+  background: transparent;
 }
 
 .phone-app-body {
   flex: 1 1 auto;
   min-height: 0;
+  height: 100%;
   overflow: auto;
   -webkit-overflow-scrolling: touch;
+}
+
+.phone-app-body > * {
+  box-sizing: border-box;
+  min-height: 100%;
+  padding-bottom: var(--phone-tab-h);
+}
+
+.phone-app-body > .xek-ranking {
+  height: 100%;
+  padding-bottom: 0;
+}
+
+/* Safari-on-iPhone: overlay indicator, no Windows gutter. Hide the native bar
+   inside the phone; content still scrolls. */
+.phone-shell,
+.phone-shell * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.phone-shell *::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 .phone-app-body .home-page,
@@ -64,10 +91,20 @@
 }
 
 .phone-tab-bar {
-  flex: 0 0 var(--phone-tab-h);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
   height: var(--phone-tab-h);
   padding: 8px 24px 12px;
   background: transparent;
+  pointer-events: none;
+}
+
+.phone-tab-bar-inner,
+.phone-tab {
+  pointer-events: auto;
 }
 
 .phone-tab-bar-inner {
