@@ -221,7 +221,7 @@
 
 .calendar-task-layout {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 16px;
 }
@@ -232,7 +232,7 @@
   border: 1px solid var(--lq-line);
   border-radius: 18px;
   background: var(--lq-surface);
-  width: 1100px;
+  width: 100%;
 }
 
 .task-table-panel {
@@ -241,8 +241,7 @@
   border: 1px solid var(--lq-line);
   border-radius: 18px;
   background: var(--lq-surface);
-  width: 1000px;
-  margin-left: 300px;
+  width: 100%;
 }
 
 .task-table-heading {
