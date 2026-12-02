@@ -1,0 +1,220 @@
+/* Figma 415:2996 Amigos — 402×887 artboard, skip dump nav. */
+.xek-friends {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #4b6dfe;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
+  color: #060071;
+}
+
+.xek-friends-scale {
+  width: var(--phone-width);
+  height: calc(887 / 402 * var(--phone-width));
+  overflow: hidden;
+  background: #4b6dfe;
+}
+
+.xek-friends-art {
+  position: relative;
+  width: 402px;
+  height: 887px;
+  overflow: hidden;
+  background: #fff;
+  transform: scale(calc(var(--phone-width) / 402px));
+  transform-origin: top left;
+}
+
+.xek-friends-pradera {
+  position: absolute;
+  left: -10px;
+  top: 616px;
+  z-index: 1;
+  display: block;
+  width: 424px;
+  max-width: none;
+  height: 340px;
+  object-fit: cover;
+  object-position: top;
+}
+
+.xek-friends-back {
+  position: absolute;
+  left: 40px;
+  top: 82px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 11px;
+  height: 21px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.xek-friends-back img {
+  display: block;
+  width: 11px;
+  height: 21px;
+  max-width: none;
+  transform: rotate(180deg);
+}
+
+.xek-friends-filtro {
+  position: absolute;
+  left: 71px;
+  top: 68px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  width: 257px;
+  height: 48px;
+  padding: 4px;
+  border-radius: 30px;
+  background: #bad3ff;
+  box-sizing: border-box;
+}
+
+.xek-friends-filtro a,
+.xek-friends-filtro button {
+  flex: 1;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 30px;
+  background: transparent;
+  color: #060071;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 40px;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.xek-friends-filtro .is-active {
+  background: #060071;
+  color: #fff;
+}
+
+.xek-friends-heading {
+  position: absolute;
+  left: 16px;
+  top: 148px;
+  z-index: 3;
+  width: 170px;
+}
+
+.xek-friends-heading p {
+  margin: 0;
+}
+
+.xek-friends-heading p:first-child {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.xek-friends-heading p:last-child {
+  margin-top: 4px;
+  color: #9a9999;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.xek-friends-list {
+  position: absolute;
+  left: 17px;
+  top: 220px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 370px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xek-friends-list li {
+  position: relative;
+  height: 75px;
+  border-radius: 51px;
+  background: #fff38c;
+}
+
+.xek-friends-list img {
+  position: absolute;
+  left: 15px;
+  top: 10px;
+  width: 56px;
+  height: 56px;
+  max-width: none;
+  border-radius: 28px;
+}
+
+.xek-friends-dot {
+  position: absolute;
+  left: 59px;
+  top: 53px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #9a9999;
+}
+
+.xek-friends-dot.is-on {
+  background: #22c55e;
+}
+
+.xek-friends-copy {
+  position: absolute;
+  left: 82px;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.xek-friends-name {
+  font-size: 16px;
+}
+
+.xek-friends-detail {
+  color: #4b6dfe;
+  font-size: 13px;
+}
+
+.xek-friends-pts {
+  position: absolute;
+  right: 18px;
+  top: 28px;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.xek-friends-requests {
+  position: absolute;
+  left: 195px;
+  top: 656px;
+  z-index: 3;
+  width: 194px;
+  color: #fff;
+  text-align: right;
+}
+
+.xek-friends-requests p {
+  margin: 0;
+}
+
+.xek-friends-requests p:first-child {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.xek-friends-requests p:last-child {
+  margin-top: 4px;
+  font-size: 16px;
+}

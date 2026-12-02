@@ -65,7 +65,8 @@
   padding-bottom: var(--phone-tab-h);
 }
 
-.phone-app-body > .xek-ranking {
+.phone-app-body > .xek-ranking,
+.phone-app-body > .xek-friends {
   height: 100%;
   padding-bottom: 0;
 }
