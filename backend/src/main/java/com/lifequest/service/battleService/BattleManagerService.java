@@ -263,13 +263,18 @@ public class BattleManagerService {
 
         boolean allPartyAFainted = !partyAMembers.isEmpty() && fainted.containsAll(partyAMembers);
         boolean allPartyBFainted = !partyBMembers.isEmpty() && fainted.containsAll(partyBMembers);
-
+        
+        //POR HACER: Que si una party solo tiene monstruos, se reclame solo
         if (allPartyAFainted) {
             battle.setFinished(true);
             battle.setWinner(battle.getPartyB());
+
+
         } else if (allPartyBFainted) {
             battle.setFinished(true);
             battle.setWinner(battle.getPartyA());
+
+            
         }
 
         battle.setnOfCommandsToStart(battle.getPartyA().getPlayerMembers().size() + battle.getPartyB().getPlayerMembers().size());
@@ -461,6 +466,7 @@ public class BattleManagerService {
         PartyMember member = findPartyMemberById(battle.getWinner().getMembers(), userId);
         if (member==null) return new BattleRewardDto(0,0,"NOT_ALLOWED");
 
+        //POR HACER: Que todos reciban
         rewardService.claim(new Reward(), battle.getXpReward(), battle.getgoldReward(), null);
         removeBattle(battleId); //Se elimina la batalla al terminar su ciclo
         return new BattleRewardDto(battle.getXpReward(), battle.getgoldReward(),"OK");

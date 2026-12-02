@@ -27,6 +27,8 @@ export default function CharacterOverviewView({
             <img
               src={playerClass.image}
               alt={playerClass.name}
+              decoding="async"
+              fetchPriority="high"
               className="w-full h-full object-contain drop-shadow-2xl"
             />
           )}

@@ -42,6 +42,12 @@ export default function CharacterView({
   useEffect(() => {
     let cancelled = false
 
+    Object.values(PLAYER_CLASS_META).forEach(({ image }) => {
+      if (!image) return;
+        const img = new Image();
+        img.src = image;
+    });
+
     getJson("/api/character/stats")
       .then((characterStats) => {
         if (!cancelled) {
