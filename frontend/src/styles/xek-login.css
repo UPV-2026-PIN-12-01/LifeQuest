@@ -1,0 +1,226 @@
+/* Figma 415:2029 inicio sesion — 402×949 mapped onto the phone. */
+.xek-login {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
+  color: #060071;
+}
+
+.xek-login-art {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+}
+
+.xek-login-art input,
+.xek-login-art button {
+  font-family: inherit;
+  font-variation-settings: 'wdth' 100;
+}
+
+.xek-login-montanas {
+  position: absolute;
+  left: calc(100% * -1 / 402);
+  top: calc(100% * 202 / 949);
+  width: calc(100% * 405 / 402);
+  height: calc(100% * 356 / 949);
+}
+
+.xek-login-pradera {
+  position: absolute;
+  left: 0;
+  top: calc(100% * 411 / 949);
+  width: calc(100% * 407 / 402);
+  height: calc(100% * 638 / 949);
+}
+
+.xek-login-montanas img,
+.xek-login-pradera img,
+.xek-login-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  display: block;
+}
+
+.xek-login-logo {
+  position: absolute;
+  inset: 8.43% 24.66% 82.61% 24.88%;
+}
+
+.xek-login-filtro {
+  position: absolute;
+  top: 55.32%;
+  bottom: 39.62%;
+  left: 50%;
+  display: flex;
+  align-items: stretch;
+  width: calc(100% * 294 / 402);
+  padding: 4px;
+  transform: translateX(-50%);
+  background: #060071;
+  border-radius: 30px;
+  box-sizing: border-box;
+}
+
+.xek-login-filtro-tab {
+  flex: 1;
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 30px;
+  background: transparent;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.xek-login-filtro-tab.is-active {
+  background: #fff;
+  color: #060071;
+}
+
+.xek-login-label-email,
+.xek-login-label-password {
+  position: absolute;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: normal;
+  white-space: nowrap;
+  color: #060071;
+}
+
+.xek-login-label-email {
+  top: calc(100% * 605 / 949);
+  left: calc(50% - 100% * 144 / 402);
+}
+
+.xek-login-label-password {
+  top: calc(100% * 692 / 949);
+  left: calc(50% - 100% * 145 / 402);
+}
+
+.xek-login-input-email,
+.xek-login-input-password {
+  position: absolute;
+  height: calc(100% * 48 / 949);
+  width: calc(100% * 294 / 402);
+  transform: translateX(-50%);
+  padding: 0 20px;
+  border: 1px solid #060071;
+  border-radius: 29px;
+  background: transparent;
+  color: #060071;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.xek-login-input-email {
+  top: calc(100% * 629 / 949);
+  left: calc(50% + 100% * 3 / 402);
+}
+
+.xek-login-input-password {
+  top: calc(100% * 718 / 949);
+  left: calc(50% + 100% * 2 / 402);
+  letter-spacing: 0.2em;
+}
+
+.xek-login-input-email::placeholder,
+.xek-login-input-password::placeholder {
+  color: #060071;
+  opacity: 1;
+}
+
+.xek-login-forgot {
+  position: absolute;
+  top: calc(100% * 776 / 949);
+  left: calc(50% - 100% * 3 / 402);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #060071;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: normal;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.xek-login-error {
+  position: absolute;
+  left: 50%;
+  top: calc(100% * 796 / 949);
+  width: calc(100% * 294 / 402);
+  margin: 0;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 600;
+  color: #b42318;
+  text-align: center;
+}
+
+.xek-login-submit {
+  position: absolute;
+  top: calc(100% * 818 / 949);
+  left: calc(50% + 100% * 2 / 402);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: calc(100% * 196 / 402);
+  padding: calc(100% * 10 / 949) calc(100% * 10 / 402);
+  transform: translateX(-50%);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.xek-login-submit span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: calc(37 / 949 * var(--phone-height));
+  border-radius: 36px;
+  background: #060071;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.xek-login-submit:disabled {
+  opacity: 0.6;
+}
+
+.signup-page--in-shell {
+  min-height: 100%;
+  height: 100%;
+  overflow: auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 16px 14px 20px;
+}
+
+.signup-page--in-shell .signup-marketing {
+  display: none;
+}
+
+.signup-page--in-shell .signup-card {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}

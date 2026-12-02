@@ -9,7 +9,12 @@ import { saveSession } from '../services/session.js'
 import { DEFAULT_PLAYER_CLASS } from '../utils/playerClasses.js'
 import { signupErrorFields } from '../utils/signupErrors.js'
 import { validateAccount, validatePhoto } from '../utils/validation.js'
+import PhoneShell from '../components/PhoneShell.jsx'
+import logo from '../assets/xek/logo.svg'
+import montanas from '../assets/xek/montanas.svg'
+import pradera from '../assets/xek/pradera.svg'
 import '../styles/signup.css'
+import '../styles/xek-login.css'
 
 export default function SignupPage() {
   const navigate = useNavigate()
@@ -185,47 +190,32 @@ export default function SignupPage() {
     }
   }
 
-  return (
-    <div className="signup-page">
-      <section className="signup-marketing">
-        <div className="signup-brand">
-          <span className="signup-brand-mark" aria-hidden="true">
-            <SwordIcon />
-          </span>
-          LifeQuest
-        </div>
-        <h1>
-          Convierte tus
-          <br />
-          <span className="signup-headline-accent">objetivos</span> en progreso
-        </h1>
-        <p className="signup-lead">
-          Organiza tu vida, completa tareas y evoluciona tu personaje. La
-          productividad nunca había sido tan épica.
-        </p>
-        <ul className="signup-perks">
-          <li>
-            <StarIcon />
-            Gana XP
-          </li>
-          <li>
-            <BagIcon />
-            Consigue Oro
-          </li>
-          <li>
-            <TrophyIcon />
-            Sube de Nivel
-          </li>
-        </ul>
-      </section>
+  if (tab === 'login') {
+    return (
+      <PhoneShell>
+        <XekLogin
+          email={loginEmail}
+          password={loginPassword}
+          error={loginError}
+          submitting={loginSubmitting}
+          onEmailChange={handleLoginFieldChange(setLoginEmail)}
+          onPasswordChange={handleLoginFieldChange(setLoginPassword)}
+          onSubmit={handleLoginSubmit}
+          onSignup={showSignup}
+        />
+      </PhoneShell>
+    )
+  }
 
+  return (
+    <PhoneShell>
+    <div className="signup-page signup-page--in-shell">
       <section className="signup-card">
         <div className="signup-tabs" role="tablist" aria-label="Acceso">
           <button
             type="button"
             role="tab"
-            aria-selected={tab === 'login'}
-            className={tab === 'login' ? 'is-active' : undefined}
+            aria-selected={false}
             onClick={showLogin}
           >
             Iniciar sesión
@@ -233,35 +223,15 @@ export default function SignupPage() {
           <button
             type="button"
             role="tab"
-            aria-selected={tab === 'signup'}
-            className={tab === 'signup' ? 'is-active' : undefined}
-            onClick={showSignup}
+            aria-selected
+            className="is-active"
           >
             Crear cuenta
           </button>
         </div>
 
         <div className="signup-panels">
-          <div
-            className={tab === 'login' ? undefined : 'signup-panel-inactive'}
-            aria-hidden={tab !== 'login'}
-            inert={tab !== 'login'}
-          >
-            <LoginForm
-              email={loginEmail}
-              password={loginPassword}
-              error={loginError}
-              submitting={loginSubmitting}
-              onEmailChange={handleLoginFieldChange(setLoginEmail)}
-              onPasswordChange={handleLoginFieldChange(setLoginPassword)}
-              onSubmit={handleLoginSubmit}
-            />
-          </div>
-          <div
-            className={tab === 'signup' ? undefined : 'signup-panel-inactive'}
-            aria-hidden={tab !== 'signup'}
-            inert={tab !== 'signup'}
-          >
+          <div>
             <ol className="signup-stepper" aria-label="Pasos del registro">
               <li className={step === 1 ? 'is-current' : 'is-done'}>
                 {step === 2 ? (
@@ -353,10 +323,11 @@ export default function SignupPage() {
         </div>
       </section>
     </div>
+    </PhoneShell>
   )
 }
 
-function LoginForm({
+function XekLogin({
   email,
   password,
   error,
@@ -364,18 +335,43 @@ function LoginForm({
   onEmailChange,
   onPasswordChange,
   onSubmit,
+  onSignup,
 }) {
   const emailId = useId()
   const passwordId = useId()
 
   return (
-    <form className="signup-login-stub" onSubmit={onSubmit} noValidate>
-      <header className="signup-card-header">
-        <h2>Bienvenido de vuelta</h2>
-        <p>Inicia sesión para continuar tu aventura</p>
-      </header>
-      <div className="signup-field">
-        <label className="signup-label" htmlFor={emailId}>
+    <div className="xek-login">
+      <form className="xek-login-art" onSubmit={onSubmit} noValidate>
+        <div className="xek-login-montanas" aria-hidden="true">
+          <img alt="" src={montanas} />
+        </div>
+        <div className="xek-login-pradera" aria-hidden="true">
+          <img alt="" src={pradera} />
+        </div>
+        <div className="xek-login-logo">
+          <img alt="xek." src={logo} />
+        </div>
+        <div className="xek-login-filtro" role="tablist" aria-label="Acceso">
+          <button
+            type="button"
+            role="tab"
+            aria-selected
+            className="xek-login-filtro-tab is-active"
+          >
+            Iniciar sesión
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={false}
+            className="xek-login-filtro-tab"
+            onClick={onSignup}
+          >
+            Registrarte
+          </button>
+        </div>
+        <label htmlFor={emailId} className="xek-login-label-email">
           Email
         </label>
         <input
@@ -383,14 +379,13 @@ function LoginForm({
           name="login-email"
           type="email"
           autoComplete="username"
-          placeholder="tú@email.com"
+          placeholder="tu@email.com"
           value={email}
           onChange={onEmailChange}
           disabled={submitting}
+          className="xek-login-input-email"
         />
-      </div>
-      <div className="signup-field">
-        <label className="signup-label" htmlFor={passwordId}>
+        <label htmlFor={passwordId} className="xek-login-label-password">
           Contraseña
         </label>
         <input
@@ -398,65 +393,24 @@ function LoginForm({
           name="login-password"
           type="password"
           autoComplete="current-password"
-          placeholder="••••••••"
+          placeholder="·······"
           value={password}
           onChange={onPasswordChange}
           disabled={submitting}
+          className="xek-login-input-password"
         />
-      </div>
-      {error && (
-        <p className="signup-form-error" role="alert">
-          {error}
-        </p>
-      )}
-      <button className="signup-primary" type="submit" disabled={submitting}>
-        {submitting ? 'Entrando…' : 'Iniciar sesión'}
-      </button>
-    </form>
-  )
-}
-
-function SwordIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-      <path
-        fill="currentColor"
-        d="M13.5 2.1 20 8.6l-1.4 1.4-1.8-1.8-8.2 8.2 2.1 2.1-1.4 1.4-2.1-2.1-1.6 1.6H4v-1.6l1.6-1.6-2.1-2.1 1.4-1.4 2.1 2.1 8.2-8.2-1.8-1.8L13.5 2.1z"
-      />
-    </svg>
-  )
-}
-
-function StarIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-      <path
-        fill="#F5C542"
-        d="m12 3 2.5 6.1L21 10l-4.5 4.1L17.8 21 12 17.6 6.2 21l1.3-6.9L3 10l6.5-.9L12 3z"
-      />
-    </svg>
-  )
-}
-
-function BagIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-      <path
-        fill="#E8B84A"
-        d="M8 8h8l1.5 11h-11L8 8zm2.2-3.2c.4-1.3 1.2-2.3 1.8-2.3s1.4 1 1.8 2.3L15 7h-6l1.2-2.2z"
-      />
-      <path fill="#C9922A" d="M10.5 10.2h3v1.6h-3z" />
-    </svg>
-  )
-}
-
-function TrophyIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-      <path
-        fill="#E8B84A"
-        d="M7 4h10v3a5 5 0 0 1-4 4.9V14h2v2H9v-2h2v-2.1A5 5 0 0 1 7 7V4zm-3 1h3v2H5a1 1 0 0 1-1-1V5zm13 0h3v2a1 1 0 0 1-1 1h-2V5zM8 19h8v2H8z"
-      />
-    </svg>
+        <button type="button" className="xek-login-forgot">
+          ¿Has olvidado tu contraseña?
+        </button>
+        {error && (
+          <p className="xek-login-error" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" disabled={submitting} className="xek-login-submit">
+          <span>{submitting ? 'Entrando…' : 'Siguiente'}</span>
+        </button>
+      </form>
+    </div>
   )
 }

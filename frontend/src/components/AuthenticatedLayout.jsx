@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
-import BottomNav from './BottomNav.jsx'
-import Sidebar from './Sidebar.jsx'
+import PhoneShell from './PhoneShell.jsx'
+import PhoneTabBar from './PhoneTabBar.jsx'
 import { clearSession } from '../services/session.js'
 import { getPlayerProfile } from '../services/player.js'
 import { DEFAULT_PLAYER_CLASS } from '../utils/playerClasses.js'
@@ -58,31 +58,13 @@ export default function AuthenticatedLayout() {
   }
 
   return (
-    <>
-      <Sidebar player={player} onLogout={handleLogout} />
-      <BottomNav />
-      <div className="min-h-screen pb-20 lg:ml-64 lg:pb-0">
-        {profileError && profileError.status !== 401 && (
-          <div
-            role="alert"
-            className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pt-4 text-sm text-rose-700 lg:px-6"
-          >
-            <span>
-              {profileError.status === 404
-                ? 'No se pudo encontrar el perfil del personaje.'
-                : 'No se pudo cargar el perfil del personaje.'}
-            </span>
-            <button
-              type="button"
-              onClick={refreshPlayer}
-              className="rounded-lg border border-rose-200 px-3 py-1.5 font-semibold"
-            >
-              Reintentar
-            </button>
-          </div>
-        )}
-        <Outlet context={{ player, refreshPlayer }} />
+    <PhoneShell>
+      <div className="phone-app">
+        <div className="phone-app-body">
+          <Outlet context={{ player, refreshPlayer, onLogout: handleLogout }} />
+        </div>
+        <PhoneTabBar />
       </div>
-    </>
+    </PhoneShell>
   )
 }
