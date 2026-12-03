@@ -21,6 +21,10 @@ public class Fighter {
 
     public Fighter(){}
 
+    public Long getId(){
+        return this.id;
+    }
+
     public Long getHp(){
         return this.hp;
     }

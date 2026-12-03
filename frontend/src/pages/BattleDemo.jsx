@@ -893,10 +893,10 @@ async function handleClaimBattleReward(payload) {
         <h3 className="font-bold">Reglas rápidas</h3>
         <div className="text-slate-500">
           <br></br>
-          <p>⚔️ Daño = Fuerza × 0,5 - Estamina rival x 0,25, redondeado hacia arriba.</p>
+          <p>⚔️ Daño = Fuerza × 0,5 - Estamina rival actual x 0,25, redondeado hacia arriba.</p>
           <p>🌿 Cada ataque consume Fuerza × 0,20 de estamina.</p>
-          <p>🧠 Conocimiento aumenta crítico 10%-100% y daño crítico x2-x4.</p>
-          <p>👟 Velocidad aumenta la agilidad</p>
+          <p>🧠 Conocimiento aumenta crítico.</p>
+          <p>👟 Velocidad aumenta la agilidad y probabilidad del rival a fallar.</p>
         </div>
       </div>
       {rewardToast && (

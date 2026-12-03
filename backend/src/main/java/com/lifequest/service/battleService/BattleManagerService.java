@@ -10,6 +10,7 @@ import com.lifequest.model.entity.Reward;
 import com.lifequest.model.entity.battleSystem.*;
 import com.lifequest.service.CharacterStatsService;
 import com.lifequest.service.RewardService;
+import com.lifequest.service.UserService;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -36,32 +37,46 @@ public class BattleManagerService {
     public static final double ATTACK_STAMINA_COST = 0.2;
     private final RewardService rewardService;
     private final MonsterCatalog monsterCatalog;
+    private final BossCatalog bossCatalog;
 
     private final CharacterStatsService characterStatsService;
+    private final UserService userService;
 
-    public BattleManagerService(CharacterStatsService characterStatsService, RewardService rewardService, MonsterCatalog monsterCatalog) {
+    public BattleManagerService(UserService userService, CharacterStatsService characterStatsService, RewardService rewardService, MonsterCatalog monsterCatalog, BossCatalog bossCatalog) {
+        this.userService = userService;
         this.characterStatsService = characterStatsService;
         this.rewardService = rewardService;
         this.monsterCatalog = monsterCatalog;
+        this.bossCatalog = bossCatalog;
     }
 
-    public BattleStatusDto createNewBattle(Long creatorId, String type, Long typeId) {
+    public BattleStatusDto createNewBattle(Long creatorId, String type, Long typeId) { //Refactorizar junto a los resolves para hacer las raids
         if (creatorId == null || type == null || type.isBlank()) {
             throw new IllegalArgumentException("creatorId y type son obligatorios");
         }
 
         Fighter me = resolveCreatorFighter(creatorId);
-        Fighter enemy = resolveEnemy(type, typeId);
+
+        int level = characterStatsService.getByUserId(creatorId).getLevel();
+
+        Fighter enemy = resolveEnemy(type, typeId, level);
 
         List<PartyMember> allies = new ArrayList<>();
-        allies.add(new PartyMember(me));
+        PartyMember allyMember = new PartyMember(me);
+        allyMember.setFighterType(me.getClass().getSimpleName());
+        allies.add(allyMember);
 
         List<PartyMember> enemies = new ArrayList<>();
-        enemies.add(new PartyMember(enemy));
+        PartyMember enemyMember = new PartyMember(enemy);
+        enemyMember.setFighterType(enemy.getClass().getSimpleName());
+        enemies.add(enemyMember); //Iterar para las raids
+
+        Long xpReward = monsterCatalog.getXpReward(typeId); //Para las raids, implementar una lista de enemigos monstruos/jefes que se sumen y den como resultado la xp y oro conjunta como reward
+        Long goldReward = monsterCatalog.getGoldReward(typeId);;
 
         for (PartyMember member : allies){
             member.setActualHp(member.getFighter().getHp());
-            member.setActualStamina(member.getFighter().getStamina());
+            member.setActualStamina(member.getFighter().getStamina());    
         }
         for (PartyMember member : enemies){
             member.setActualHp(member.getFighter().getHp());
@@ -71,7 +86,7 @@ public class BattleManagerService {
         Party partyA = new Party(allies);
         Party partyB = new Party(enemies);
 
-        Battle battle = createBattle(idGenerator.get(), partyA, partyB, 100L, 100L);
+        Battle battle = createBattle(idGenerator.get(), partyA, partyB, xpReward, goldReward);
         List<String> trace = new ArrayList<>();
         
         return buildStatusDto(battle, trace, "CREATED");
@@ -83,10 +98,10 @@ public class BattleManagerService {
         return creatorPlayer;
     }
 
-    private Fighter resolveEnemy(String type, Long typeId) {
+    private Fighter resolveEnemy(String type, Long typeId, int level) { //Implementar bien para las raids
         return switch (type.toLowerCase()) {
-            case "monster" -> monsterCatalog.getMonsterStatsById(typeId);
-            case "boss" -> throw new UnsupportedOperationException("Tipo 'boss' aún no implementado (typeId=" + typeId + ")");
+            case "monster" -> monsterCatalog.getMonsterStatsById(typeId, level);
+            case "boss" -> throw new UnsupportedOperationException("Tipo 'boss' aún no implementado (typeId=" + typeId + ")"); //Implementar con BossCatalog
             case "player" -> throw new UnsupportedOperationException("Tipo 'player' aún no implementado (typeId=" + typeId + ")");
             case "raid" -> throw new UnsupportedOperationException("Tipo 'raid' aún no implementado (typeId=" + typeId + ")");
             default -> throw new IllegalArgumentException("Tipo de combate no soportado: " + type);
@@ -329,7 +344,7 @@ public class BattleManagerService {
                         if (victimMember == null || getHp(victimMember) <= 0) {
                             continue;
                         }
-                        increaseHp(100, victimMember); //Por implementar bien
+                        increaseHp(100, victimMember); //Por implementar bien, a refactorizar para tener en Player.java un inventario propio
                     }
 
                     default -> throw new InvalidEnumException("No soportada: " + command.getType());
@@ -361,6 +376,7 @@ public class BattleManagerService {
             }
             if (getHp(entity) <= 0) {
                 fainted.add(entity);
+                commandTrace.add("¡"+entity.getFighter().getName()+" cayó derrotado!");
             } else {
                 int regenerated = (int) ((entity.getFighter().getStamina() - entity.getActualStamina())
                         * TURN_STAMINA_RESTORED);
@@ -376,16 +392,18 @@ public class BattleManagerService {
         if (allPartyAFainted) {
             battle.setFinished(true);
             battle.setWinner(battle.getPartyB());
+            commandTrace.add("¡El equipo rojo ha resultado victorioso!");
         } else if (allPartyBFainted) {
             battle.setFinished(true);
             battle.setWinner(battle.getPartyA());
+            commandTrace.add("¡El equipo azul ha resultado victorioso!");
         }
 
         battle.setnOfCommandsToStart(battle.getPartyA().getPlayerMembers().size() + battle.getPartyB().getPlayerMembers().size());
 
         String status = battle.isFinished() ? "FINISHED" : "OK";
 
-        return buildStatusDto(battle, commandTrace, status+" : "+commands.get(0).getType());
+        return buildStatusDto(battle, commandTrace, status+" : "+commands.get(0).getType()+" : "+commands.size());
     }
 
     private static BattleStatusDto buildStatusDto(Battle battle, List<String> trace, String status) {
@@ -464,34 +482,43 @@ public class BattleManagerService {
         return all;
     }
 
-    public void setMonsterCommands(Battle battle){
+    public void setMonsterCommands(Battle battle) {
         List<PartyMember> membersA = battle.getPartyA().getMembers();
-        List<PartyMember> membersB = battle.getPartyA().getMembers();
+        List<PartyMember> membersB = battle.getPartyB().getMembers();
 
-        for (PartyMember member : membersA) {
-            if (member.getClass().equals(Monster.class))
-            {
-                CommandType commandType = (member.getActuaStamina() >= member.getFighter().getStrength()*ATTACK_STAMINA_COST) ? CommandType.ATTACK : CommandType.DEFEND; //Logica de seleccion
-                member.setCommand(commandType, selectTargetLogic(battle.getPartyB().getMembers()));
-            }
-        }
-        for (PartyMember member : membersB) {
-            if (member.getClass().equals(Monster.class))
-            {
-                CommandType commandType = (member.getActuaStamina() >= member.getFighter().getStrength()*ATTACK_STAMINA_COST) ? CommandType.ATTACK : CommandType.DEFEND;
-                member.setCommand(commandType, selectTargetLogic(battle.getPartyA().getMembers()));
-            }
-        }
+        assignMonsterCommands(membersA, membersB);
+        assignMonsterCommands(membersB, membersA);
     }
 
-    private Fighter selectTargetLogic(List<PartyMember> possibleVictims){
-        //Seleccionar al jugador con menos vida
-        List<PartyMember> victims =  possibleVictims.stream()
-                                                    .filter(member-> member.getClass().equals(Player.class))
-                                                    .filter(member-> member.getActualHp()!=null)
-                                                    .sorted(Comparator.comparingLong(PartyMember::getActualHp).reversed())
-                                                    .toList();
-        return victims.get((int)(victims.size()*Math.random())-1).getFighter();
+    private void assignMonsterCommands(List<PartyMember> actors, List<PartyMember> enemies) {
+        for (PartyMember member : actors) {
+            if (member.getFighterType().equals("Monster") ||
+                member.getFighterType().equals("Boss") 
+            ) {
+                double staminaNeeded = member.getFighter().getStrength() * ATTACK_STAMINA_COST;
+                CommandType commandType = member.getActualStamina() >= staminaNeeded
+                        ? CommandType.ATTACK
+                        : CommandType.DEFEND;
+
+                Fighter target = selectTargetLogic(enemies);
+                if (target != null) {
+                    member.setCommand(commandType, target);
+                    System.out.println("Monster command: "+member.getCommand().toString());
+                }
+                
+            }else{
+                System.out.println(member.getFighter().getName()+" no es un monstruo");
+            }
+        }
+    }    
+
+    private Fighter selectTargetLogic(List<PartyMember> possibleVictims) {
+        return possibleVictims.stream()
+                .filter(member -> member.getFighterType().equals("Player"))
+                .filter(member -> member.getActualHp() != null && member.getActualHp() > 0)
+                .min(Comparator.comparingLong(PartyMember::getActualHp))
+                .map(PartyMember::getFighter)
+                .orElse(possibleVictims.getFirst().getFighter());
     }
 
     private static long getHp(PartyMember member) {

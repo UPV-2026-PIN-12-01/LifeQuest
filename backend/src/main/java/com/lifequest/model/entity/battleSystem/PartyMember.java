@@ -40,7 +40,7 @@ public class PartyMember {
     }
 
     public void setCommand(CommandType type, Fighter target){
-        this.command = new Command(type, 0, 10, this.fighter, target);
+        this.command = new Command(type, type.getPriority(), this.fighter.getSpeed(), this.fighter, target);
     }
 
     public Long getActualHp(){

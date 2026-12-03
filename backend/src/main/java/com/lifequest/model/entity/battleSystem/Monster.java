@@ -6,7 +6,7 @@ public class Monster extends Fighter {
 
     public Monster(Long id, String name, Long hp, int strength, int stamina, int speed, int wisdom, int roar) {
         super(
-            id,
+            id, //Conseguir que no se pueda confundir con el id de un jugador en el momento de seleccionar un ataque
             name != null ? name : "Monstruo",
             hp != null && hp > 0 ? hp : 1L,
             strength,

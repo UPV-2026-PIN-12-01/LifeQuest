@@ -78,4 +78,8 @@ public class Command implements Comparable<Command>{
             return 0;
     }
 
+    public String toString(){
+        return this.source.getName() + ":" + this.type.getLabel() + " -> " + this.target;
+    }
+
 }
