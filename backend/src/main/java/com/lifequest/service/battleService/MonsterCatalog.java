@@ -29,7 +29,7 @@ public class MonsterCatalog {
     public CharacterStatsDto stats[] = new CharacterStatsDto[MONSTER_NAMES.length];
 
     public final void setUp(){
-        //Monster table
+        //Monster table, hay que refactorizarlo
         stats[0] = new CharacterStatsDto(30, 10, 5, 5, 7);
         stats[1] = new CharacterStatsDto(40, 12, 8, 6, 7);
         stats[2] = new CharacterStatsDto(45, 10, 5, 5, 7);

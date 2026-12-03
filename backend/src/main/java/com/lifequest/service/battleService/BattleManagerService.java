@@ -28,7 +28,7 @@ import java.util.stream.*;
 
 @Service
 public class BattleManagerService {
-    //Considerar usar úna clase aparte a futuro
+    //Hay que refactorizar algunos métodos que no funcionen muy bien
     private final Map<Integer, Battle> activeBattles = new ConcurrentHashMap<>();
     private static final AtomicInteger idGenerator = new AtomicInteger(1);
     public static final double DEFENSE_CONSTANT = 0.5;
@@ -96,7 +96,6 @@ public class BattleManagerService {
     public Battle createBattle(int id, Party partyA, Party partyB, Long xp, Long gold) {
         Battle battle = new Battle(id, partyA, partyB, xp, gold);
         setMonsterCommands(battle);
-        battle.setnOfCommandsToStart(1); //Arreglar
         activeBattles.put(idGenerator.getAndIncrement(), battle);
         return battle;
     }

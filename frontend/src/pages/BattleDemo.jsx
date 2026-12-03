@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Link, Navigate, useNavigate, useOutletContext } from 'react-router-dom'
+import { Link, Navigate, Outlet, useNavigate, useOutletContext } from 'react-router-dom'
 import { ENEMIES } from "../data"
 import warriorImg from "../assets/warrior1.png"
 import { getJson, requestJson } from "../services/http"
+import ChallengeFormModal from '../components/challenges/ChallengeFormModal.jsx'
+import { invalidateCachedData, clearCachedData} from '../services/dataCache.js' // ajusta la ruta
+import '../styles/achievements.css'
+
 import {
   getBattle,
   createBattle,
@@ -80,12 +84,14 @@ function CombatStats({ strength, speed, intelligence, rivalIntelligence }) {
     </div>
   )
 }
-export default function Combat({
+export default function Battle({
   playerName,
   inventory = [{category:"poción", quantity:5}],
   onUsePotion,
   onReward,
+  globalBattleId,
 }) {
+  const [battleId, setBattleId] = useState(globalBattleId ?? 10);
   const [selected, setSelected] = useState(ENEMIES[0])
   const [battle, setBattle] = useState(null)
   const [logs, setLogs] = useState([])
@@ -93,9 +99,15 @@ export default function Combat({
   const [monsterAvailable, setMonsterAvailable] = useState(true)
   const [bossAvailable, setBossAvailable] = useState(true)
   const [stats, setStats] = useState(null)
+  const [rewardToast, setRewardToast] = useState(null);
   const logId = useRef(0)
   const rewarded = useRef(false)
   const [battleState, setBattleState] = useState(null)
+  const [busyBattleId, setBusyBattleId] = useState(null);
+  const [loadError, setLoadError] = useState(null);
+  const { refreshPlayer } = useOutletContext() ?? {}
+  const [refreshVersion, setRefreshVersion] = useState(0)
+
   const potions = useMemo(
     () =>
       inventory.filter((i) => i.category === "Poción" && (i.quantity ?? 0) > 0),
@@ -127,13 +139,15 @@ export default function Combat({
 
   async function handleCreateBattle(payload) {
     try {
-      const data = await createBattle(payload)
+      const data = await createBattle(payload);
       console.log(data);
-      setBattleState(data)
-      return data
+      const createdId = data?.battleId ?? data?.id;
+      setBattleState(data);
+      setBattleId(createdId);
+      return data;
     } catch (error) {
-      console.error('Error en handleCreateBattle:', error.status ?? '', error.message)
-      throw error
+      console.error("Error en handleCreateBattle:", error.status ?? "", error.message);
+      throw error;
     }
   }
 
@@ -166,33 +180,51 @@ async function handleInsertCommand(payload, targetId) {
 }
 
 // Si en algún sitio de BattleDemo.jsx ya llamas a handleInstertCommand:
-const handleInstertCommand = handleInsertCommand
+  const handleInstertCommand = handleInsertCommand
 
-  async function handleClaimBattleReward(payload) {
-    const battleId =
-      typeof payload === 'object' && payload !== null
-        ? payload.battleId ?? payload.id
-        : payload
+async function handleClaimBattleReward(payload) {
+  const battleId =
+    typeof payload === 'object' && payload !== null
+      ? payload.battleId ?? payload.id
+      : payload
 
-    if (battleId === undefined || battleId === null) {
-      console.warn('handleClaimBattleReward: falta battleId', payload)
-      return
-    }
-
-    try {
-      const data = await claimBattle(battleId)
-      if (data && typeof data === 'object') {
-        setBattleState(data)
-        console.log(data);
-      }
-      return data
-    } catch (error) {
-      console.log('claiming battleId:', battleId)
-      console.error('Error en handleClaimBattleReward:', error.status ?? '', error.message)
-      throw error
-    }
+  if (battleId === undefined || battleId === null) {
+    console.warn('handleClaimBattleReward: falta battleId', payload)
+    return
   }
 
+  setBusyBattleId(battleId)
+  setLoadError(null)
+
+  try {
+    const data = await claimBattle(battleId)
+    console.log('Respuesta claimBattle:', data)
+
+    clearCachedData()
+
+    if (data && typeof data === 'object') {
+      setBattleState(data)
+      setRewardToast({
+        xp: data.xp ?? data.rewardXp ?? 0,
+        gold: data.gold ?? data.rewardGold ?? 0,
+      })
+    }
+
+    console.log('typeof refreshPlayer:', typeof refreshPlayer)
+    if (typeof refreshPlayer === 'function') {
+      await refreshPlayer()
+    }
+
+    setRefreshVersion((version) => version + 1)
+    return data
+  } catch (error) {
+    console.error('Error en handleClaimBattleReward:', error.status ?? '', error.message, error)
+    setLoadError(error)
+    throw error
+  } finally {
+    setBusyBattleId(null)
+  }
+}
 
   function addLogs(entries) {
     setLogs((current) => [
@@ -393,7 +425,9 @@ const handleInstertCommand = handleInsertCommand
   if (battle) {
     const resultOpen = battle.status !== "active"
     return (
-      <div className="p-4 lg:p-6 max-w-6xl mx-auto">
+      <div>
+        <Outlet context={{ refreshPlayer }} />
+        <div className="p-4 lg:p-6 max-w-6xl mx-auto">
         <div className="flex items-center justify-between mb-5">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-indigo-500">
@@ -408,7 +442,7 @@ const handleInstertCommand = handleInsertCommand
           </div>
           <button
             type="button"
-            onClick={() => setBattle(null)}
+            onClick={() => {setBattle(null);}}
             className="button"
           >
             Abandonar
@@ -708,7 +742,13 @@ const handleInstertCommand = handleInsertCommand
               )}
               <button
                 type="button"
-                onClick={() => setBattle(null)}
+                onClick={async () => {
+                  const idToClaim =
+                    battleState?.battleId ?? battleState?.id ?? battle?.battleId ?? battle?.id ?? battleId
+                  console.log('CLICK CLAIM:', { battleId, battleState, idToClaim })
+                  await handleClaimBattleReward(idToClaim)
+                  setBattle(null)
+                }}
                 className="w-full mt-5 py-3 rounded-xl text-white font-semibold"
                 style={{ background: "var(--color-primary)" }}
               >
@@ -717,8 +757,9 @@ const handleInstertCommand = handleInsertCommand
             </div>
           </div>
         )}
+        </div>
       </div>
-    )
+     )
   }
   return (
     <div className="p-4 lg:p-6 max-w-6xl mx-auto">
@@ -858,6 +899,23 @@ const handleInstertCommand = handleInsertCommand
           <p>👟 Velocidad aumenta la agilidad</p>
         </div>
       </div>
+      {rewardToast && (
+        <div className="fixed bottom-4 right-4 z-50 rounded-2xl bg-slate-900 text-white px-4 py-3 shadow-lg">
+          <strong>¡Recompensa reclamada!</strong>
+          <p className="text-xs text-slate-300">
+            +{rewardToast.xp} XP · +{rewardToast.gold} oro
+          </p>
+          <button
+            type="button"
+            onClick={() => setRewardToast(null)}
+            className="text-xs underline mt-1"
+          >
+            Cerrar
+          </button>
+        </div>
+      )}
     </div>
+
+    
   )
 }
