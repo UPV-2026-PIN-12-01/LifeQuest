@@ -67,7 +67,11 @@
 
 .phone-app-body > .xek-ranking,
 .phone-app-body > .xek-friends,
-.phone-app-body > .xek-home {
+.phone-app-body > .xek-home,
+.phone-app-body > .xek-battle,
+.phone-app-body > .xek-battle-fight,
+.phone-app-body > .xek-focus,
+.phone-app-body > .xek-focus-run {
   height: 100%;
   padding-bottom: 0;
 }

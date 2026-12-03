@@ -1,0 +1,57 @@
+/* Figma 415:1784 Combate 402×2419 and 428:3113 Combate detalle 402×872. Skip dump nav. */
+.xek-battle,
+.xek-battle-fight {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
+  color: #060071;
+}
+
+.xek-battle {
+  background: #fff;
+}
+
+.xek-battle-fight {
+  background: #bad3ff;
+}
+
+.xek-battle-scale {
+  width: var(--phone-width);
+  height: calc(2419 / 402 * var(--phone-width));
+  overflow: hidden;
+  background: #fff;
+}
+
+.xek-battle-art {
+  position: relative;
+  width: 402px;
+  height: 2419px;
+  overflow: hidden;
+  background: #fff;
+  transform: scale(calc(var(--phone-width) / 402px));
+  transform-origin: top left;
+}
+
+.xek-battle-fight-scale {
+  width: var(--phone-width);
+  height: calc(872 / 402 * var(--phone-width));
+  overflow: hidden;
+  background: #bad3ff;
+}
+
+.xek-battle-fight-art {
+  position: relative;
+  width: 402px;
+  height: 872px;
+  overflow: hidden;
+  background: #bad3ff;
+  transform: scale(calc(var(--phone-width) / 402px));
+  transform-origin: top left;
+}
+
+.xek-battle-art img,
+.xek-battle-fight-art img {
+  max-width: none;
+}
