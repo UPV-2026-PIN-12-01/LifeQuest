@@ -1,0 +1,37 @@
+/* Figma 415:2358 Perfil - inventario 402x1472. Skip dump nav. */
+.xek-inventario {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #fff;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
+  color: #060071;
+}
+.xek-inventario-scale {
+  width: var(--phone-width);
+  height: calc(1472 / 402 * var(--phone-width));
+  overflow: hidden;
+  background: #fff;
+}
+.xek-inventario-art {
+  position: relative;
+  width: 402px;
+  height: 1472px;
+  overflow: hidden;
+  background: #fff;
+  transform: scale(calc(var(--phone-width) / 402px));
+  transform-origin: top left;
+}
+.xek-inventario-art img {
+  max-width: none;
+}
+.xek-inventario-art button {
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+}
