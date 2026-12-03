@@ -182,23 +182,32 @@ function DumpBody({
             </p>
             <div className="-translate-x-1/2 absolute contents left-[calc(50%+4.5px)] top-[1198px]" data-node-id="450:4162">
               <div className="-translate-x-1/2 absolute contents left-[calc(50%+85.25px)] top-[1198px]" data-node-id="450:4163" data-name="Sección de filtros">
-                <button type="button" onClick={() => onRange('hoy')} className="-translate-x-1/2 absolute contents left-[calc(50%+7.11px)] top-[1198px] border-0 bg-transparent p-0 cursor-pointer" data-node-id="450:4164" data-name="hoy">
-                  <div className="-translate-x-1/2 absolute h-[25.375px] left-[calc(50%+7.11px)] rounded-[30px] top-[1198px] w-[50.219px]" style={{ background: range === 'hoy' ? '#bad3ff' : 'transparent', border: range === 'hoy' ? undefined : '1px solid #152970' }} data-node-id="450:4165" />
-                  <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal h-[15px] leading-[normal] left-[calc(50%-6.66px)] text-[#152970] text-[16px] top-[1200.19px] w-[32.654px]" data-node-id="450:4166" style={{ fontVariationSettings: '"wdth" 100' }}>
-                    Hoy
-                  </p>
+                <button
+                  type="button"
+                  onClick={() => onRange('hoy')}
+                  className={`xek-focus-range -translate-x-1/2 absolute left-[calc(50%+7.11px)] top-[1198px] h-[25.375px] w-[50.219px] ${range === 'hoy' ? 'is-on' : 'is-off'}`}
+                  data-node-id="450:4164"
+                  data-name="hoy"
+                >
+                  Hoy
                 </button>
-                <button type="button" onClick={() => onRange('semana')} className="-translate-x-1/2 absolute contents left-[calc(50%+82.56px)] top-[1198px] border-0 bg-transparent p-0 cursor-pointer" data-node-id="450:4167" data-name="semana">
-                  <div className="-translate-x-1/2 absolute h-[25.375px] left-[calc(50%+80.79px)] rounded-[30px] top-[1198px] w-[81.306px]" style={{ background: range === 'semana' ? '#bad3ff' : 'transparent', border: range === 'semana' ? undefined : '1px solid #152970' }} data-node-id="450:4168" />
-                  <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal h-[24.167px] leading-[normal] left-[calc(50%+52.05px)] text-[#152970] text-[16px] top-[1200px] w-[72.937px]" data-node-id="450:4169" style={{ fontVariationSettings: '"wdth" 100' }}>
-                    Semana
-                  </p>
+                <button
+                  type="button"
+                  onClick={() => onRange('semana')}
+                  className={`xek-focus-range -translate-x-1/2 absolute left-[calc(50%+80.79px)] top-[1198px] h-[25.375px] w-[81.306px] ${range === 'semana' ? 'is-on' : 'is-off'}`}
+                  data-node-id="450:4167"
+                  data-name="semana"
+                >
+                  Semana
                 </button>
-                <button type="button" onClick={() => onRange('mes')} className="-translate-x-1/2 absolute contents left-[calc(50%+160.51px)] top-[1198px] border-0 bg-transparent p-0 cursor-pointer" data-node-id="450:4170" data-name="mes">
-                  <div className="-translate-x-1/2 absolute h-[25px] left-[calc(50%+160.51px)] rounded-[30px] top-[1198px] w-[56px]" style={{ background: range === 'mes' ? '#bad3ff' : 'transparent', border: range === 'mes' ? undefined : '1px solid #152970' }} data-node-id="450:4171" />
-                  <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal h-[15px] leading-[normal] left-[calc(50%+144.51px)] text-[#152970] text-[16px] top-[1200.19px] w-[32.246px]" data-node-id="450:4172" style={{ fontVariationSettings: '"wdth" 100' }}>
-                    Mes
-                  </p>
+                <button
+                  type="button"
+                  onClick={() => onRange('mes')}
+                  className={`xek-focus-range -translate-x-1/2 absolute left-[calc(50%+160.51px)] top-[1198px] h-[25px] w-[56px] ${range === 'mes' ? 'is-on' : 'is-off'}`}
+                  data-node-id="450:4170"
+                  data-name="mes"
+                >
+                  Mes
                 </button>
               </div>
               <div className="-translate-x-1/2 [word-break:break-word] absolute contents font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] left-[calc(50%+4.5px)] top-[1256.17px]" data-node-id="450:4173" data-name="estadísticas">
@@ -229,27 +238,24 @@ function DumpBody({
           </div>
           <div className="-translate-x-1/2 absolute contents left-1/2 top-[904px]" data-node-id="450:4182" data-name="rutinas">
             <div className="-translate-x-1/2 absolute contents left-1/2 top-[952px]" data-node-id="450:4183" data-name="ejemplos">
-              <button type="button" onClick={() => onRoutine('super')} className="-translate-x-1/2 absolute contents left-1/2 top-[1028px] border-0 bg-transparent p-0 cursor-pointer" data-node-id="450:4184">
-                <div className="-translate-x-1/2 absolute bg-[#fff38c] content-stretch flex flex-col h-[66px] items-start left-1/2 pb-[10px] pt-[15px] px-[26px] rounded-[42px] top-[1028px] w-[378px]" data-node-id="450:4185" style={routine === 'super' ? undefined : { background: '#fff', border: '2px solid #060071' }}>
-                  <div className="[word-break:break-word] content-stretch flex font-['Instrument_Sans:SemiBold'] font-semibold gap-[65px] items-center leading-[normal] relative shrink-0 text-[32px] whitespace-nowrap" data-node-id="450:4186" style={{ color: routine === 'super' ? '#ff9924' : '#060071' }}>
-                    <p className="relative shrink-0" data-node-id="450:4187" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      90/15
-                    </p>
-                    <p className="relative shrink-0" data-node-id="450:4188" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      Súper focus
-                    </p>
-                  </div>
-                </div>
+              <button
+                type="button"
+                onClick={() => onRoutine('super')}
+                className={`xek-focus-routine -translate-x-1/2 absolute left-1/2 top-[1028px] cursor-pointer ${routine === 'super' ? 'is-on' : 'is-off'}`}
+                data-node-id="450:4184"
+              >
+                <p data-node-id="450:4187">90/15</p>
+                <p data-node-id="450:4188">Súper focus</p>
               </button>
-              <button type="button" onClick={() => onRoutine('estudio')} className="-translate-x-1/2 absolute border-2 border-[#060071] border-solid content-stretch flex flex-col h-[66px] items-start left-1/2 pb-[10px] pt-[12px] px-[16px] rounded-[42px] top-[952px] w-[378px] cursor-pointer" data-node-id="450:4189" data-name="rutinicas" style={routine === 'estudio' ? { background: '#fff38c', borderColor: '#fff38c' } : { background: 'transparent' }}>
-                <div className="[word-break:break-word] content-stretch flex font-['Instrument_Sans:SemiBold'] font-semibold gap-[146px] items-center justify-center leading-[normal] relative shrink-0 text-[32px] w-full whitespace-nowrap" data-node-id="450:4190" style={{ color: routine === 'estudio' ? '#ff9924' : '#060071' }}>
-                  <p className="relative shrink-0" data-node-id="450:4191" style={{ fontVariationSettings: '"wdth" 100' }}>
-                    25/5
-                  </p>
-                  <p className="relative shrink-0" data-node-id="450:4192" style={{ fontVariationSettings: '"wdth" 100' }}>
-                    Estudio
-                  </p>
-                </div>
+              <button
+                type="button"
+                onClick={() => onRoutine('estudio')}
+                className={`xek-focus-routine -translate-x-1/2 absolute left-1/2 top-[952px] cursor-pointer ${routine === 'estudio' ? 'is-on' : 'is-off'}`}
+                data-node-id="450:4189"
+                data-name="rutinicas"
+              >
+                <p data-node-id="450:4191">25/5</p>
+                <p data-node-id="450:4192">Estudio</p>
               </button>
             </div>
             <p className="[word-break:break-word] absolute font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] left-[calc(50%-189px)] text-[#060071] text-[20px] top-[904px] whitespace-nowrap" data-node-id="450:4193" style={{ fontVariationSettings: '"wdth" 100' }}>

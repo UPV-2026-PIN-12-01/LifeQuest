@@ -56,7 +56,73 @@
   color: inherit;
   padding: 0;
   border: 0;
+  border-radius: 0;
   background: transparent;
   appearance: none;
   -webkit-appearance: none;
+}
+
+.xek-focus-art .xek-focus-routine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 378px;
+  height: 66px;
+  padding: 0 26px;
+  border-radius: 42px;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-size: 32px;
+  font-weight: 600;
+  font-variation-settings: 'wdth' 100;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.xek-focus-routine.is-on {
+  background: #fff38c;
+  color: #ff9924;
+}
+
+.xek-focus-routine.is-off {
+  background: #fff;
+  color: #060071;
+  border: 2px solid #060071;
+}
+
+.xek-focus-art .xek-focus-range {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0;
+  border-radius: 30px;
+  color: #152970;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.xek-focus-art .xek-focus-range.is-on {
+  background: #bad3ff;
+  border: 1px solid transparent;
+}
+
+.xek-focus-art .xek-focus-range.is-off {
+  background: transparent;
+  border: 1px solid #152970;
+}
+
+.xek-focus-art [data-name='botones de acción'] button,
+.xek-focus-run-art [data-name='botones de acción'] button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 97px;
+}
+
+.xek-focus-art [data-name='atacar'],
+.xek-focus-run-art [data-name='atacar'] {
+  border-radius: 48px;
 }

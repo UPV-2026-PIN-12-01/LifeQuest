@@ -47,18 +47,87 @@
   font-weight: 700;
 }
 
+.xek-heather-stat {
+  width: auto !important;
+  min-width: 14px;
+}
+
+.xek-sheet-hit {
+  position: absolute;
+  z-index: 6;
+}
+
+.xek-dump-items {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.xek-home-live-block a {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: #060071;
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .xek-home-dump-tasks {
   visibility: hidden;
   pointer-events: none;
 }
 
 .xek-home-live {
-  position: absolute;
-  left: 16px;
-  top: 1188px;
+  position: relative;
   z-index: 5;
-  width: 370px;
+  margin: 0 16px;
+  padding: 8px 0 calc(var(--phone-tab-h) + 12px);
   color: #060071;
+}
+
+.xek-home-live-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.xek-home-live-days button {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: #bad3ff;
+  color: #060071;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.xek-home-live-days .is-active {
+  background: #fff38c;
+}
+
+.xek-home-fab-menu {
+  position: absolute;
+  right: 72px;
+  bottom: 8px;
+  z-index: 6;
+  display: grid;
+  gap: 8px;
+}
+
+.xek-home-fab-menu a,
+.xek-home-fab-menu button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 20px;
+  background: #152970;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
 .xek-home-live-count,
@@ -157,12 +226,22 @@
 .xek-friends-search input {
   flex: 1;
   height: 40px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 20px;
+  padding: 0 16px;
+  border: 1.5px solid #4b6dfe;
+  border-radius: 30px;
   background: #fff;
   color: #060071;
   font: inherit;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.xek-friends-search input::placeholder {
+  color: #8c8383;
+}
+
+.xek-friends-search input:focus {
+  border-color: #060071;
 }
 
 .xek-friends-search button {

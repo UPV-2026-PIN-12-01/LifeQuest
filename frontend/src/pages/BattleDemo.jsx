@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { getJson } from '../services/http.js'
 import { heather } from '../utils/heather.js'
-import imgEllipse27 from '../assets/xek/battle/ellipse27.png'
 import imgUsers from '../assets/xek/battle/users.svg'
 import imgCastleTurret from '../assets/xek/battle/castle-turret.svg'
 import imgBannerCombate from '../assets/xek/battle/banner-combate.svg'
@@ -47,18 +46,67 @@ export default function BattleDemo() {
   )
 }
 
+function BattleStatRow({ label, value, cap }) {
+  return (
+    <div className="xek-battle-stat">
+      <div className="xek-battle-stat-label">
+        <span>{label}</span>
+        <strong>{value}</strong>
+      </div>
+      <div className="xek-battle-stat-track">
+        <div
+          className="xek-battle-stat-fill"
+          style={{ width: `${Math.min(100, (value / cap) * 100)}%` }}
+        />
+      </div>
+    </div>
+  )
+}
+
+function BattleStatList({ rows, cap, tone = 'player' }) {
+  const max = Math.max(cap ?? 20, ...rows.map((row) => Number(row.value) || 0), 1)
+  return (
+    <div className={`xek-battle-stats xek-battle-stats-${tone}`}>
+      {rows.map((row) => (
+        <BattleStatRow key={row.label} label={row.label} value={Number(row.value) || 0} cap={max} />
+      ))}
+    </div>
+  )
+}
+
+function BattleStatBars({ stats }) {
+  const hp = Number(stats.hp) || 0
+  const grid = [
+    { label: 'Inteligencia', value: Number(stats.wisdom) || 0 },
+    { label: 'Velocidad', value: Number(stats.speed) || 0 },
+    { label: 'Fuerza', value: Number(stats.strength) || 0 },
+    { label: 'Estamina', value: Number(stats.stamina) || 0 },
+  ]
+  const cap = Math.max(20, hp, ...grid.map((row) => row.value), 1)
+  return (
+    <div className="xek-battle-stats xek-battle-stats-player">
+      <BattleStatRow label="Vida" value={hp} cap={cap} />
+      <div className="xek-battle-stats-grid">
+        {grid.map((row) => (
+          <BattleStatRow key={row.label} label={row.label} value={row.value} cap={cap} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function CombateLobby({ onFight, h, stats }) {
   return (
     <div className="xek-battle">
       <div className="xek-battle-scale">
         <div className="xek-battle-art" data-node-id="415:1784" data-name="Combate">
-      <div className="absolute content-stretch flex items-center justify-between left-[18px] top-[448px] w-[368px]" data-node-id="428:3284" data-name="Amigos y tienda">
+      <div className="absolute content-stretch flex items-center justify-between left-[18px] top-[448px] w-[368px] z-[8]" data-node-id="428:3284" data-name="Amigos y tienda">
         <Link to="/friends" className="bg-[#bad3ff] content-stretch flex h-[46px] items-start pl-[10px] pr-[9px] py-[7px] relative rounded-[13px] shrink-0 w-[51px]" data-node-id="415:1787" aria-label="Amigos">
           <div className="relative shrink-0 size-[32px]" data-node-id="415:1788" data-name="Users">
             <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgUsers} />
           </div>
         </Link>
-        <Link to="/character/shop" className="bg-[#bad3ff] content-stretch flex h-[46px] items-center justify-center pl-[10px] pr-[9px] py-[7px] relative rounded-[13px] shrink-0 w-[51px]" data-node-id="613:4447" aria-label="Tienda">
+        <Link to="/character/inventory" className="bg-[#bad3ff] content-stretch flex h-[46px] items-center justify-center pl-[10px] pr-[9px] py-[7px] relative rounded-[13px] shrink-0 w-[51px]" data-node-id="613:4447" aria-label="Inventario">
           <div className="relative shrink-0 size-[32px]" data-node-id="613:4448" data-name="CastleTurret">
             <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCastleTurret} />
           </div>
@@ -69,77 +117,20 @@ function CombateLobby({ onFight, h, stats }) {
           <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgBannerCombate} />
         </div>
         <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid leading-[0] place-items-start relative shrink-0" data-node-id="428:3285" data-name="Estadísticas personaje">
-          <div className="col-1 grid-cols-[max-content] grid-rows-[max-content] inline-grid ml-0 mt-[344px] place-items-start relative row-1" data-node-id="415:1950" data-name="Stadísticas">
-            <div className="col-1 grid-cols-[max-content] grid-rows-[max-content] inline-grid ml-px mt-0 place-items-start relative row-1" data-node-id="415:1951">
-              <div className="col-1 grid-cols-[max-content] grid-rows-[max-content] inline-grid ml-0 mt-[20px] place-items-start relative row-1" data-node-id="415:1952">
-                <div className="bg-[#bad3ff] col-1 h-[12px] ml-0 mt-0 relative rounded-[34px] row-1 w-[369px]" data-node-id="415:1953" />
-                <div className="bg-[#4b6dfe] col-1 h-[12px] ml-0 mt-0 relative rounded-[34px] row-1 w-[343px]" data-node-id="415:1954" />
-              </div>
-              <p className="[word-break:break-word] col-1 font-['Inter:Regular'] font-normal leading-[normal] ml-0 mt-0 not-italic relative row-1 text-[#060071] text-[13px] w-[37px]" data-node-id="415:1955">
-                Vida
-              </p>
-              <p className="[word-break:break-word] col-1 font-['Inter:Regular'] font-normal leading-[normal] ml-[351px] mt-0 not-italic relative row-1 text-[#8d8989] text-[13px] w-[18px]" data-node-id="415:1956">
-                {stats.hp}
-              </p>
-            </div>
-            <div className="col-1 gap-x-[24px] gap-y-[16px] grid grid-cols-[repeat(2,minmax(0,1fr))] grid-rows-[repeat(2,minmax(0,1fr))] h-[82px] ml-0 mt-[48px] relative row-1 w-[370px]" data-node-id="415:1957">
-              <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid justify-self-stretch place-items-start relative self-start shrink-0" data-node-id="415:1958">
-                <div className="col-1 grid-cols-[max-content] grid-rows-[max-content] inline-grid ml-0 mt-[24px] place-items-start relative row-1" data-node-id="415:1959">
-                  <div className="bg-[#bad3ff] col-1 h-[12px] ml-[0.44px] mt-[24px] relative rounded-[34px] row-1 w-[172.558px]" data-node-id="415:1960" />
-                  <div className="bg-[#4b6dfe] col-1 h-[12px] ml-0 mt-[24px] relative rounded-[34px] row-1 w-[151.295px]" data-node-id="415:1961" />
-                </div>
-                <p className="[word-break:break-word] col-1 font-['Inter:Regular'] font-normal leading-[normal] ml-0 mt-0 not-italic relative row-1 text-[#060071] text-[13px] w-[81.235px]" data-node-id="415:1962">
-                  Inteligencia
-                </p>
-                <p className="[word-break:break-word] col-1 font-['Inter:Regular'] font-normal leading-[normal] ml-[154.45px] mt-0 not-italic relative row-1 text-[#8d8989] text-[13px] w-[18.052px]" data-node-id="415:1963">
-                  {stats.wisdom}
-                </p>
-              </div>
-              <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid justify-self-stretch place-items-start relative self-start shrink-0" data-node-id="415:1964">
-                <div className="col-1 grid-cols-[max-content] grid-rows-[max-content] inline-grid ml-[197.5px] mt-[24px] place-items-start relative row-1" data-node-id="415:1965">
-                  <div className="bg-[#bad3ff] col-1 h-[12px] ml-[197.5px] mt-[24px] relative rounded-[34px] row-1 w-[172.5px]" data-node-id="415:1966" />
-                  <div className="bg-[#4b6dfe] col-1 h-[12px] ml-[197.98px] mt-[24px] relative rounded-[34px] row-1 w-[122.724px]" data-node-id="415:1967" />
-                </div>
-                <p className="[word-break:break-word] col-1 font-['Inter:Regular'] font-normal leading-[normal] ml-[197px] mt-0 not-italic relative row-1 text-[#060071] text-[13px] w-[85px]" data-node-id="415:1968">
-                  Velocidad
-                </p>
-                <p className="[word-break:break-word] col-1 font-['Inter:Regular'] font-normal leading-[normal] ml-[352.2px] mt-0 not-italic relative row-1 text-[#8d8989] text-[13px] w-[17.049px]" data-node-id="415:1969">
-                  {stats.speed}
-                </p>
-              </div>
-              <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid justify-self-stretch place-items-start relative self-start shrink-0" data-node-id="415:1970">
-                <div className="col-1 grid-cols-[max-content] grid-rows-[max-content] inline-grid ml-0 mt-[73px] place-items-start relative row-1" data-node-id="415:1971">
-                  <div className="bg-[#bad3ff] col-1 h-[12px] ml-[0.92px] mt-[73px] relative rounded-[34px] row-1 w-[172.08px]" data-node-id="415:1972" />
-                  <div className="bg-[#4b6dfe] col-1 h-[12px] ml-0 mt-[73px] relative rounded-[34px] row-1 w-[88.76px]" data-node-id="415:1973" />
-                </div>
-                <p className="[word-break:break-word] col-1 font-['Inter:Regular'] font-normal leading-[normal] ml-[0.92px] mt-[49px] not-italic relative row-1 text-[#060071] text-[13px] w-[56.82px]" data-node-id="415:1974">
-                  Fuerza
-                </p>
-                <p className="[word-break:break-word] col-1 font-['Inter:Regular'] font-normal leading-[normal] ml-[151.01px] mt-[49px] not-italic relative row-1 text-[#8d8989] text-[13px] w-[21.061px]" data-node-id="415:1975">
-                  {stats.strength}
-                </p>
-              </div>
-              <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid justify-self-stretch place-items-start relative self-start shrink-0" data-node-id="415:1976">
-                <div className="col-1 grid-cols-[max-content] grid-rows-[max-content] inline-grid ml-[197px] mt-[73px] place-items-start relative row-1" data-node-id="415:1977">
-                  <div className="bg-[#bad3ff] col-1 h-[12px] ml-[197px] mt-[73px] relative rounded-[34px] row-1 w-[173px]" data-node-id="415:1978" />
-                  <div className="bg-[#4b6dfe] col-1 h-[12px] ml-[197px] mt-[73px] relative rounded-[34px] row-1 w-[110.043px]" data-node-id="415:1979" />
-                </div>
-                <p className="[word-break:break-word] col-1 font-['Inter:Regular'] font-normal leading-[normal] ml-[197px] mt-[49px] not-italic relative row-1 text-[#060071] text-[13px] w-[57.123px]" data-node-id="415:1980">
-                  Estamina
-                </p>
-                <p className="[word-break:break-word] col-1 font-['Inter:Regular'] font-normal leading-[normal] ml-[352.41px] mt-[49px] not-italic relative row-1 text-[#8d8989] text-[13px] w-[17.049px]" data-node-id="415:1981">
-                  {stats.stamina}
-                </p>
-              </div>
-            </div>
+          <div className="col-1 ml-0 mt-[344px] relative row-1" data-node-id="415:1950" data-name="Stadísticas">
+            <BattleStatBars stats={stats} />
           </div>
           <div className="col-1 h-[306px] ml-[68px] mt-0 relative row-1 w-[283px]" data-node-id="415:1982" data-name="Arquera dibujo">
             <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgArqueraDibujo} />
           </div>
         </div>
         <div className="content-stretch flex flex-col gap-[56px] items-end relative shrink-0 w-[372px]" data-node-id="428:3290">
-          <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid leading-[0] place-items-start relative shrink-0" data-node-id="415:1791" data-name="Jefes de la semana">
-            <div className="col-1 h-[472px] ml-[14px] mt-[56px] relative row-1 w-[337px]" data-node-id="580:2675" data-name="Component 5">
+          <div className="xek-battle-week" data-node-id="415:1791" data-name="Jefes de la semana">
+            <div className="xek-battle-week-head" data-node-id="415:1792" data-name="Jefes de la semana título">
+              <p>Jefes de la semana</p>
+              <p>3/3</p>
+            </div>
+            <div className="xek-battle-week-deck" data-node-id="580:2675" data-name="Component 5">
               <div className="absolute contents inset-[5.08%_21.48%_4.92%_0]" data-node-id="I580:2675;580:2508" data-name="Tarjeta — Bichillo">
                 <div className="absolute bg-[#4b6dfe] inset-[5.08%_21.48%_4.92%_0] rounded-[27px]" data-node-id="I580:2675;580:2509" />
                 <div className="[word-break:break-word] absolute contents inset-[8.33%_52.2%_73.41%_5.88%] text-[#fff38c]" data-node-id="I580:2675;580:2510">
@@ -163,49 +154,16 @@ function CombateLobby({ onFight, h, stats }) {
                     92
                   </p>
                 </div>
-                <div className="absolute contents inset-[62.86%_26.82%_19.6%_6.14%]" data-node-id="I580:2675;580:2519">
-                  <div className="absolute contents inset-[62.86%_26.82%_33.33%_6.14%]" data-node-id="I580:2675;580:2520">
-                    <div className="[word-break:break-word] absolute contents font-['Instrument_Sans:Regular'] font-normal inset-[62.86%_26.82%_34.81%_6.14%] leading-[normal] text-[#fff38c] text-[9px]" data-node-id="I580:2675;580:2521">
-                      <p className="absolute inset-[62.86%_72.05%_34.81%_6.14%]" data-node-id="I580:2675;580:2522" style={{ fontVariationSettings: '"wdth" 100' }}>
-                        Inteligencia
-                      </p>
-                      <p className="absolute inset-[62.86%_26.82%_34.81%_69.97%]" data-node-id="I580:2675;580:2523" style={{ fontVariationSettings: '"wdth" 100' }}>
-                        22
-                      </p>
-                    </div>
-                    <div className="absolute bg-[#fff38c] inset-[65.91%_26.82%_33.33%_6.14%] rounded-[11.7px]" data-node-id="I580:2675;580:2524" />
-                    <div className="absolute bg-[#fff38c] inset-[65.91%_75.96%_33.33%_6.14%] rounded-[11.7px]" data-node-id="I580:2675;580:2525" />
-                  </div>
-                  <div className="absolute contents inset-[67.44%_26.82%_28.75%_6.14%]" data-node-id="I580:2675;580:2526">
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[67.44%_80.94%_30.23%_6.55%] leading-[normal] text-[#fff38c] text-[9px]" data-node-id="I580:2675;580:2527" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      Fuerza
-                    </p>
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[67.44%_26.82%_30.23%_69.97%] leading-[normal] text-[#fff38c] text-[9px]" data-node-id="I580:2675;580:2528" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      86
-                    </p>
-                    <div className="absolute bg-[#fff38c] inset-[70.49%_26.82%_28.75%_6.14%] rounded-[11.7px]" data-node-id="I580:2675;580:2529" />
-                    <div className="absolute bg-[#fff38c] inset-[70.49%_36.71%_28.75%_6.14%] rounded-[11.7px]" data-node-id="I580:2675;580:2530" />
-                  </div>
-                  <div className="absolute contents inset-[72.01%_26.82%_24.17%_6.14%]" data-node-id="I580:2675;580:2531">
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[72.01%_75.28%_25.66%_6.14%] leading-[normal] text-[#fff38c] text-[9px]" data-node-id="I580:2675;580:2532" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      Velocidad
-                    </p>
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[72.01%_26.82%_25.66%_69.97%] leading-[normal] text-[#fff38c] text-[9px]" data-node-id="I580:2675;580:2533" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      48
-                    </p>
-                    <div className="absolute bg-[#fff38c] inset-[75.06%_26.82%_24.17%_6.14%] rounded-[11.7px]" data-node-id="I580:2675;580:2534" />
-                    <div className="absolute bg-[#fff38c] inset-[75.06%_63.68%_24.17%_6.14%] rounded-[11.7px]" data-node-id="I580:2675;580:2535" />
-                  </div>
-                  <div className="absolute contents inset-[76.59%_26.82%_19.6%_6.14%]" data-node-id="I580:2675;580:2536">
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[76.59%_76.49%_21.08%_6.14%] leading-[normal] text-[#fff38c] text-[9px]" data-node-id="I580:2675;580:2537" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      Estamina
-                    </p>
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[76.59%_26.82%_21.08%_69.7%] leading-[normal] text-[#fff38c] text-[9px]" data-node-id="I580:2675;580:2538" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      70
-                    </p>
-                    <div className="absolute bg-[#fff38c] inset-[79.64%_26.82%_19.6%_6.14%] rounded-[11.7px]" data-node-id="I580:2675;580:2539" />
-                    <div className="absolute bg-[#fff38c] inset-[79.64%_47.66%_19.6%_6.14%] rounded-[11.7px]" data-node-id="I580:2675;580:2540" />
-                  </div>
+                <div className="absolute inset-[62.86%_26.82%_19.6%_6.14%]" data-node-id="I580:2675;580:2519">
+                  <BattleStatList
+                    tone="week"
+                    rows={[
+                      { label: 'Inteligencia', value: 22 },
+                      { label: 'Fuerza', value: 86 },
+                      { label: 'Velocidad', value: 48 },
+                      { label: 'Estamina', value: 70 },
+                    ]}
+                  />
                 </div>
                 <div className="absolute inset-[30.25%_37.59%_40.7%_18.96%]" data-node-id="I580:2675;580:2541">
                   <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup122} />
@@ -235,49 +193,16 @@ function CombateLobby({ onFight, h, stats }) {
                     92
                   </p>
                 </div>
-                <div className="absolute contents inset-[63.31%_5.58%_18.37%_24.41%]" data-node-id="I580:2675;580:2571">
-                  <div className="absolute contents inset-[63.31%_5.58%_32.71%_24.41%]" data-node-id="I580:2675;580:2572">
-                    <div className="[word-break:break-word] absolute contents font-['Instrument_Sans:Regular'] font-normal inset-[63.31%_5.58%_34.36%_24.41%] leading-[normal] text-[#fff38c] text-[9.4px]" data-node-id="I580:2675;580:2573">
-                      <p className="absolute inset-[63.31%_52.82%_34.36%_24.41%]" data-node-id="I580:2675;580:2574" style={{ fontVariationSettings: '"wdth" 100' }}>
-                        Inteligencia
-                      </p>
-                      <p className="absolute inset-[63.31%_5.58%_34.36%_91.07%]" data-node-id="I580:2675;580:2575" style={{ fontVariationSettings: '"wdth" 100' }}>
-                        22
-                      </p>
-                    </div>
-                    <div className="absolute bg-[#fff38c] inset-[66.5%_5.58%_32.71%_24.41%] rounded-[12.22px]" data-node-id="I580:2675;580:2576" />
-                    <div className="absolute bg-[#fff38c] inset-[66.5%_56.9%_32.71%_24.41%] rounded-[12.22px]" data-node-id="I580:2675;580:2577" />
-                  </div>
-                  <div className="absolute contents inset-[68.09%_5.58%_27.93%_24.41%]" data-node-id="I580:2675;580:2578">
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[68.09%_62.09%_29.58%_24.83%] leading-[normal] text-[#fff38c] text-[9.4px]" data-node-id="I580:2675;580:2579" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      Fuerza
-                    </p>
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[68.09%_5.58%_29.58%_91.07%] leading-[normal] text-[#fff38c] text-[9.4px]" data-node-id="I580:2675;580:2580" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      86
-                    </p>
-                    <div className="absolute bg-[#fff38c] inset-[71.28%_5.58%_27.93%_24.41%] rounded-[12.22px]" data-node-id="I580:2675;580:2581" />
-                    <div className="absolute bg-[#fff38c] inset-[71.28%_15.9%_27.93%_24.41%] rounded-[12.22px]" data-node-id="I580:2675;580:2582" />
-                  </div>
-                  <div className="absolute contents inset-[72.87%_5.58%_23.15%_24.41%]" data-node-id="I580:2675;580:2583">
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[72.87%_56.19%_24.8%_24.41%] leading-[normal] text-[#fff38c] text-[9.4px]" data-node-id="I580:2675;580:2584" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      Velocidad
-                    </p>
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[72.87%_5.58%_24.8%_91.07%] leading-[normal] text-[#fff38c] text-[9.4px]" data-node-id="I580:2675;580:2585" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      48
-                    </p>
-                    <div className="absolute bg-[#fff38c] inset-[76.06%_5.58%_23.15%_24.41%] rounded-[12.22px]" data-node-id="I580:2675;580:2586" />
-                    <div className="absolute bg-[#fff38c] inset-[76.06%_44.07%_23.15%_24.41%] rounded-[12.22px]" data-node-id="I580:2675;580:2587" />
-                  </div>
-                  <div className="absolute contents inset-[77.65%_5.58%_18.37%_24.41%]" data-node-id="I580:2675;580:2588">
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[77.65%_57.45%_20.02%_24.41%] leading-[normal] text-[#fff38c] text-[9.4px]" data-node-id="I580:2675;580:2589" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      Estamina
-                    </p>
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[77.65%_5.58%_20.02%_90.8%] leading-[normal] text-[#fff38c] text-[9.4px]" data-node-id="I580:2675;580:2590" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      70
-                    </p>
-                    <div className="absolute bg-[#fff38c] inset-[80.83%_5.58%_18.37%_24.41%] rounded-[12.22px]" data-node-id="I580:2675;580:2591" />
-                    <div className="absolute bg-[#fff38c] inset-[80.83%_27.34%_18.37%_24.41%] rounded-[12.22px]" data-node-id="I580:2675;580:2592" />
-                  </div>
+                <div className="absolute inset-[63.31%_5.58%_18.37%_24.41%]" data-node-id="I580:2675;580:2571">
+                  <BattleStatList
+                    tone="week"
+                    rows={[
+                      { label: 'Inteligencia', value: 22 },
+                      { label: 'Fuerza', value: 86 },
+                      { label: 'Velocidad', value: 48 },
+                      { label: 'Estamina', value: 70 },
+                    ]}
+                  />
                 </div>
                 <div className="absolute inset-[27.26%_10.8%_38.67%_38.91%]" data-node-id="I580:2675;580:2593">
                   <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup183} />
@@ -307,62 +232,21 @@ function CombateLobby({ onFight, h, stats }) {
                     120
                   </p>
                 </div>
-                <div className="absolute contents inset-[64.19%_12.76%_16.31%_12.76%]" data-node-id="I580:2675;580:2623">
-                  <div className="absolute contents inset-[64.19%_12.76%_31.57%_12.76%]" data-node-id="I580:2675;580:2624">
-                    <div className="[word-break:break-word] absolute contents font-['Instrument_Sans:Regular'] font-normal inset-[64.19%_12.76%_33.26%_12.76%] leading-[normal] text-[10px] text-white" data-node-id="I580:2675;580:2625">
-                      <p className="absolute inset-[64.19%_63.01%_33.26%_12.76%]" data-node-id="I580:2675;580:2626" style={{ fontVariationSettings: '"wdth" 100' }}>
-                        Inteligencia
-                      </p>
-                      <p className="absolute inset-[64.19%_12.76%_33.26%_83.68%]" data-node-id="I580:2675;580:2627" style={{ fontVariationSettings: '"wdth" 100' }}>
-                        22
-                      </p>
-                    </div>
-                    <div className="absolute bg-white inset-[67.58%_12.76%_31.57%_12.76%] rounded-[13px]" data-node-id="I580:2675;580:2628" />
-                    <div className="absolute bg-[#4b6dfe] inset-[67.58%_67.36%_31.57%_12.76%] rounded-[13px]" data-node-id="I580:2675;580:2629" />
-                  </div>
-                  <div className="absolute contents inset-[69.28%_12.76%_26.48%_12.76%]" data-node-id="I580:2675;580:2630">
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[69.28%_72.88%_28.18%_13.21%] leading-[normal] text-[10px] text-white" data-node-id="I580:2675;580:2631" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      Fuerza
-                    </p>
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[69.28%_12.76%_28.18%_83.68%] leading-[normal] text-[10px] text-white" data-node-id="I580:2675;580:2632" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      86
-                    </p>
-                    <div className="absolute bg-white inset-[72.67%_12.76%_26.48%_12.76%] rounded-[13px]" data-node-id="I580:2675;580:2633" />
-                    <div className="absolute bg-[#4b6dfe] inset-[72.67%_23.74%_26.48%_12.76%] rounded-[13px]" data-node-id="I580:2675;580:2634" />
-                  </div>
-                  <div className="absolute contents inset-[74.36%_12.76%_21.4%_12.76%]" data-node-id="I580:2675;580:2635">
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[74.36%_66.6%_23.09%_12.76%] leading-[normal] text-[10px] text-white" data-node-id="I580:2675;580:2636" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      Velocidad
-                    </p>
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[74.36%_12.76%_23.09%_83.68%] leading-[normal] text-[10px] text-white" data-node-id="I580:2675;580:2637" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      48
-                    </p>
-                    <div className="absolute bg-white inset-[77.75%_12.76%_21.4%_12.76%] rounded-[13px]" data-node-id="I580:2675;580:2638" />
-                    <div className="absolute bg-[#4b6dfe] inset-[77.75%_53.71%_21.4%_12.76%] rounded-[13px]" data-node-id="I580:2675;580:2639" />
-                  </div>
-                  <div className="absolute contents inset-[79.45%_12.76%_16.31%_12.76%]" data-node-id="I580:2675;580:2640">
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[79.45%_67.95%_18.01%_12.76%] leading-[normal] text-[10px] text-white" data-node-id="I580:2675;580:2641" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      Estamina
-                    </p>
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[79.45%_12.76%_18.01%_83.38%] leading-[normal] text-[10px] text-white" data-node-id="I580:2675;580:2642" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      70
-                    </p>
-                    <div className="absolute bg-white inset-[82.84%_12.76%_16.31%_12.76%] rounded-[13px]" data-node-id="I580:2675;580:2643" />
-                    <div className="absolute bg-[#4b6dfe] inset-[82.84%_35.91%_16.31%_12.76%] rounded-[13px]" data-node-id="I580:2675;580:2644" />
-                  </div>
+                <div className="absolute inset-[64.19%_12.76%_16.31%_12.76%]" data-node-id="I580:2675;580:2623">
+                  <BattleStatList
+                    tone="night"
+                    rows={[
+                      { label: 'Inteligencia', value: 22 },
+                      { label: 'Fuerza', value: 86 },
+                      { label: 'Velocidad', value: 48 },
+                      { label: 'Estamina', value: 70 },
+                    ]}
+                  />
                 </div>
                 <div className="absolute h-[199.617px] left-[90px] top-[102px] w-[153px]" data-node-id="I580:2675;580:2667" data-name="image 41 [Vectorized]">
                   <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgImage41Vectorized} />
                 </div>
               </div>
-            </div>
-            <div className="[word-break:break-word] col-1 font-['Instrument_Sans:SemiBold'] font-semibold grid-cols-[max-content] grid-rows-[max-content] inline-grid ml-0 mt-0 place-items-start relative row-1 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="415:1792" data-name="Jefes de la semana título">
-              <p className="col-1 leading-[normal] ml-0 mt-0 relative row-1" data-node-id="415:1793" style={{ fontVariationSettings: '"wdth" 100' }}>
-                Jefes de la semana
-              </p>
-              <p className="col-1 leading-[normal] ml-[340px] mt-0 relative row-1" data-node-id="415:1794" style={{ fontVariationSettings: '"wdth" 100' }}>
-                3/3
-              </p>
             </div>
           </div>
           <div className="content-stretch flex flex-col gap-[32px] items-start relative shrink-0 w-full" data-node-id="415:1796" data-name="Jefes de la semana">
@@ -398,47 +282,16 @@ function CombateLobby({ onFight, h, stats }) {
                     56
                   </p>
                 </div>
-                <div className="absolute contents inset-[81.72%_3.5%_4.15%_51.48%]" data-node-id="I580:562;580:420" data-name="stats">
-                  <div className="[word-break:break-word] absolute contents font-['Instrument_Sans:Regular'] font-normal inset-[81.72%_4.04%_16.44%_51.48%] leading-[normal] text-[10px] text-white whitespace-nowrap" data-node-id="I580:562;580:421">
-                    <p className="absolute inset-[81.72%_33.96%_16.44%_51.48%]" data-node-id="I580:562;580:422" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      Inteligencia
-                    </p>
-                    <p className="absolute inset-[81.72%_4.04%_16.44%_92.99%]" data-node-id="I580:562;580:423" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      75
-                    </p>
-                  </div>
-                  <div className="absolute bg-white inset-[84.18%_3.77%_15.21%_51.48%] rounded-[13px]" data-node-id="I580:562;580:424" />
-                  <div className="absolute bg-white inset-[87.71%_3.77%_11.67%_51.48%] rounded-[13px]" data-node-id="I580:562;580:425" />
-                  <div className="absolute bg-[#ff9924] inset-[84.18%_14.02%_15.21%_51.48%] rounded-[13px]" data-node-id="I580:562;580:426" />
-                  <div className="absolute bg-[#ff9924] inset-[87.71%_4.85%_11.67%_51.48%] rounded-[13px]" data-node-id="I580:562;580:427" />
-                  <div className="[word-break:break-word] absolute contents font-['Instrument_Sans:Regular'] font-normal inset-[85.41%_3.77%_12.75%_51.48%] leading-[normal] text-[10px] text-white whitespace-nowrap" data-node-id="I580:562;580:428">
-                    <p className="absolute inset-[85.41%_40.16%_12.75%_51.48%]" data-node-id="I580:562;580:429" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      Fuerza
-                    </p>
-                    <p className="absolute inset-[85.41%_3.77%_12.75%_92.99%]" data-node-id="I580:562;580:430" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      97
-                    </p>
-                  </div>
-                  <div className="absolute contents inset-[89.09%_3.5%_7.83%_51.48%]" data-node-id="I580:562;580:431">
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[89.09%_36.12%_9.06%_51.48%] leading-[normal] text-[10px] text-white whitespace-nowrap" data-node-id="I580:562;580:432" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      Velocidad
-                    </p>
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[89.09%_3.5%_9.06%_92.99%] leading-[normal] text-[10px] text-white whitespace-nowrap" data-node-id="I580:562;580:433" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      50
-                    </p>
-                    <div className="absolute bg-white inset-[91.55%_3.77%_7.83%_51.48%] rounded-[13px]" data-node-id="I580:562;580:434" />
-                    <div className="absolute bg-[#ff9924] inset-[91.55%_25.61%_7.83%_51.48%] rounded-[13px]" data-node-id="I580:562;580:435" />
-                  </div>
-                  <div className="absolute contents inset-[92.78%_3.77%_4.15%_51.48%]" data-node-id="I580:562;580:436">
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[92.78%_36.93%_5.38%_51.48%] leading-[normal] text-[10px] text-white whitespace-nowrap" data-node-id="I580:562;580:437" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      Estamina
-                    </p>
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[92.78%_4.04%_5.38%_91.64%] leading-[normal] text-[10px] text-white whitespace-nowrap" data-node-id="I580:562;580:438" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      170
-                    </p>
-                    <div className="absolute bg-[#9a9999] inset-[95.24%_3.77%_4.15%_51.48%] rounded-[13px]" data-node-id="I580:562;580:439" />
-                    <div className="absolute bg-[#ff9924] inset-[95.24%_3.77%_4.15%_51.48%] rounded-[13px]" data-node-id="I580:562;580:440" />
-                  </div>
+                <div className="absolute inset-[81.72%_3.5%_4.15%_51.48%]" data-node-id="I580:562;580:420" data-name="stats">
+                  <BattleStatList
+                    tone="boss"
+                    rows={[
+                      { label: 'Inteligencia', value: 75 },
+                      { label: 'Fuerza', value: 97 },
+                      { label: 'Velocidad', value: 98 },
+                      { label: 'Estamina', value: 170 },
+                    ]}
+                  />
                 </div>
                 <div className="absolute inset-[80.18%_56.87%_3.73%_13.21%]" data-node-id="I580:562;580:441" data-name="goblin">
                   <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGoblin} />
@@ -467,47 +320,16 @@ function CombateLobby({ onFight, h, stats }) {
                     115
                   </p>
                 </div>
-                <div className="absolute contents inset-[47.16%_2.96%_38.71%_51.75%]" data-node-id="I580:562;580:471" data-name="estadísticas">
-                  <div className="[word-break:break-word] absolute contents font-['Instrument_Sans:Regular'] font-normal inset-[47.16%_3.23%_51%_51.75%] leading-[normal] text-[10px] text-white whitespace-nowrap" data-node-id="I580:562;580:472">
-                    <p className="absolute inset-[47.16%_33.69%_51%_51.75%]" data-node-id="I580:562;580:473" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      Inteligencia
-                    </p>
-                    <p className="absolute inset-[47.16%_3.23%_51%_93.26%]" data-node-id="I580:562;580:474" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      80
-                    </p>
-                  </div>
-                  <div className="absolute bg-white inset-[49.62%_3.5%_49.77%_51.75%] rounded-[13px]" data-node-id="I580:562;580:475" />
-                  <div className="absolute bg-[#9a9999] inset-[53.15%_3.5%_46.24%_51.75%] rounded-[13px]" data-node-id="I580:562;580:476" />
-                  <div className="absolute bg-[#ff9924] inset-[49.62%_11.32%_49.77%_51.75%] rounded-[13px]" data-node-id="I580:562;580:477" />
-                  <div className="absolute bg-[#ff9924] inset-[53.15%_2.96%_46.24%_51.75%] rounded-[13px]" data-node-id="I580:562;580:478" />
-                  <div className="[word-break:break-word] absolute contents font-['Instrument_Sans:Regular'] font-normal inset-[50.84%_3.5%_47.31%_51.75%] leading-[normal] text-[10px] text-white whitespace-nowrap" data-node-id="I580:562;580:479">
-                    <p className="absolute inset-[50.84%_39.89%_47.31%_51.75%]" data-node-id="I580:562;580:480" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      Fuerza
-                    </p>
-                    <p className="absolute inset-[50.84%_3.5%_47.31%_91.91%]" data-node-id="I580:562;580:481" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      150
-                    </p>
-                  </div>
-                  <div className="absolute contents inset-[54.53%_3.23%_42.4%_51.75%]" data-node-id="I580:562;580:482">
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[54.53%_35.85%_43.63%_51.75%] leading-[normal] text-[10px] text-white whitespace-nowrap" data-node-id="I580:562;580:483" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      Velocidad
-                    </p>
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[54.53%_3.23%_43.63%_93.26%] leading-[normal] text-[10px] text-white whitespace-nowrap" data-node-id="I580:562;580:484" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      68
-                    </p>
-                    <div className="absolute bg-white inset-[56.99%_3.5%_42.4%_51.75%] rounded-[13px]" data-node-id="I580:562;580:485" />
-                    <div className="absolute bg-[#ff9924] inset-[56.99%_22.91%_42.4%_51.75%] rounded-[13px]" data-node-id="I580:562;580:486" />
-                  </div>
-                  <div className="absolute contents inset-[58.22%_3.23%_38.71%_51.75%]" data-node-id="I580:562;580:487">
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[58.22%_36.66%_39.94%_51.75%] leading-[normal] text-[10px] text-white whitespace-nowrap" data-node-id="I580:562;580:488" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      Estamina
-                    </p>
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[58.22%_3.23%_39.94%_91.91%] leading-[normal] text-[10px] text-white whitespace-nowrap" data-node-id="I580:562;580:489" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      100
-                    </p>
-                    <div className="absolute bg-[#9a9999] inset-[60.68%_3.5%_38.71%_51.75%] rounded-[13px]" data-node-id="I580:562;580:490" />
-                    <div className="absolute bg-[#ff9924] inset-[60.68%_3.5%_38.71%_51.75%] rounded-[13px]" data-node-id="I580:562;580:491" />
-                  </div>
+                <div className="absolute inset-[47.16%_2.96%_38.71%_51.75%]" data-node-id="I580:562;580:471" data-name="estadísticas">
+                  <BattleStatList
+                    tone="boss"
+                    rows={[
+                      { label: 'Inteligencia', value: 80 },
+                      { label: 'Fuerza', value: 150 },
+                      { label: 'Velocidad', value: 68 },
+                      { label: 'Estamina', value: 100 },
+                    ]}
+                  />
                 </div>
                 <div className="absolute inset-[44.55%_55.76%_38.79%_15.36%]" data-node-id="I580:562;580:492" data-name="ilustración">
                   <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIlustracion} />
@@ -536,47 +358,16 @@ function CombateLobby({ onFight, h, stats }) {
                     360
                   </p>
                 </div>
-                <div className="absolute contents inset-[12.6%_3.5%_73.27%_51.75%]" data-node-id="I580:562;580:521" data-name="estadísticas">
-                  <div className="[word-break:break-word] absolute contents font-['Instrument_Sans:Regular'] font-normal inset-[12.6%_3.5%_85.56%_51.75%] leading-[normal] text-[10px] text-white whitespace-nowrap" data-node-id="I580:562;580:522">
-                    <p className="absolute inset-[12.6%_33.69%_85.56%_51.75%]" data-node-id="I580:562;580:523" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      Inteligencia
-                    </p>
-                    <p className="absolute inset-[12.6%_3.5%_85.56%_93.26%]" data-node-id="I580:562;580:524" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      95
-                    </p>
-                  </div>
-                  <div className="absolute bg-[#bad3ff] inset-[15.05%_3.5%_84.33%_51.75%] rounded-[13px]" data-node-id="I580:562;580:525" />
-                  <div className="absolute bg-white inset-[18.59%_3.5%_80.8%_51.75%] rounded-[13px]" data-node-id="I580:562;580:526" />
-                  <div className="absolute bg-[#ff9924] inset-[15.05%_7.28%_84.33%_51.75%] rounded-[13px]" data-node-id="I580:562;580:527" />
-                  <div className="absolute bg-[#ff9924] inset-[18.59%_4.58%_80.8%_51.75%] rounded-[13px]" data-node-id="I580:562;580:528" />
-                  <div className="[word-break:break-word] absolute contents font-['Instrument_Sans:Regular'] font-normal inset-[16.28%_3.5%_81.87%_51.75%] leading-[normal] text-[10px] text-white whitespace-nowrap" data-node-id="I580:562;580:529">
-                    <p className="absolute inset-[16.28%_39.89%_81.87%_51.75%]" data-node-id="I580:562;580:530" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      Fuerza
-                    </p>
-                    <p className="absolute inset-[16.28%_3.5%_81.87%_91.91%]" data-node-id="I580:562;580:531" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      108
-                    </p>
-                  </div>
-                  <div className="absolute contents inset-[19.97%_3.5%_76.96%_51.75%]" data-node-id="I580:562;580:532">
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[19.97%_35.85%_78.19%_51.75%] leading-[normal] text-[10px] text-white whitespace-nowrap" data-node-id="I580:562;580:533" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      Velocidad
-                    </p>
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[19.97%_3.5%_78.19%_93.26%] leading-[normal] text-[10px] text-white whitespace-nowrap" data-node-id="I580:562;580:534" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      76
-                    </p>
-                    <div className="absolute bg-white inset-[22.43%_3.5%_76.96%_51.75%] rounded-[13px]" data-node-id="I580:562;580:535" />
-                    <div className="absolute bg-[#ff9924] inset-[22.43%_14.02%_76.96%_51.75%] rounded-[13px]" data-node-id="I580:562;580:536" />
-                  </div>
-                  <div className="absolute contents inset-[23.66%_3.5%_73.27%_51.75%]" data-node-id="I580:562;580:537">
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[23.66%_36.66%_74.5%_51.75%] leading-[normal] text-[10px] text-white whitespace-nowrap" data-node-id="I580:562;580:538" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      Estamina
-                    </p>
-                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal inset-[23.66%_3.5%_74.5%_91.91%] leading-[normal] text-[10px] text-white whitespace-nowrap" data-node-id="I580:562;580:539" style={{ fontVariationSettings: '"wdth" 100' }}>
-                      190
-                    </p>
-                    <div className="absolute bg-[#9a9999] inset-[26.11%_3.5%_73.27%_51.75%] rounded-[13px]" data-node-id="I580:562;580:540" />
-                    <div className="absolute bg-[#ff9924] inset-[26.11%_3.5%_73.27%_51.75%] rounded-[13px]" data-node-id="I580:562;580:541" />
-                  </div>
+                <div className="absolute inset-[12.6%_3.5%_73.27%_51.75%]" data-node-id="I580:562;580:521" data-name="estadísticas">
+                  <BattleStatList
+                    tone="boss"
+                    rows={[
+                      { label: 'Inteligencia', value: 95 },
+                      { label: 'Fuerza', value: 108 },
+                      { label: 'Velocidad', value: 76 },
+                      { label: 'Estamina', value: 190 },
+                    ]}
+                  />
                 </div>
                 <div className="absolute inset-[11.21%_55.8%_72.53%_13.75%]" data-node-id="I580:562;580:542" data-name="ilustración">
                   <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIlustracion1} />
@@ -587,6 +378,7 @@ function CombateLobby({ onFight, h, stats }) {
         </div>
       </div>
       <div className="absolute h-[133px] left-[17px] top-[64px] w-[370px]" data-node-id="415:1785" data-name="heather">
+        <Link to="/character" className="xek-heather-profile" aria-label="Perfil" />
         <div className="[word-break:break-word] absolute content-stretch flex flex-col inset-[11.28%_58.11%_55.64%_25.95%] items-start leading-[normal]" data-node-id="I415:1785;217:779">
           <p className="font-['Instrument_Sans:SemiBold'] font-semibold relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="I415:1785;217:780" style={{ fontVariationSettings: '"wdth" 100' }}>
             {h.name}
@@ -599,7 +391,7 @@ function CombateLobby({ onFight, h, stats }) {
           </div>
         </div>
         <div className="absolute inset-[0_78.65%_40.6%_0]" data-node-id="I415:1785;217:782">
-          <img alt="" className="absolute block inset-0 max-w-none size-full" height="79" src={imgEllipse27} width="79" />
+          <img alt="" className="absolute block inset-0 max-w-none size-full" height="79" src={h.face} width="79" />
         </div>
         <div className="absolute content-stretch flex gap-[16px] inset-[47.37%_0.15%_35.76%_72.16%] items-center" data-node-id="I415:1785;217:783">
           <div className="content-stretch flex gap-[4px] items-center relative shrink-0" data-node-id="I415:1785;217:784">
@@ -656,18 +448,18 @@ function CombateFight({ onBack, name, level, stamina }) {
           </div>
         </div>
       </div>
-      <div className="-translate-x-1/2 absolute contents left-[calc(50%+0.5px)] top-[700px]" data-node-id="428:3118" data-name="botones de acción">
-        <div className="-translate-x-1/2 absolute bg-[#fff38c] content-stretch flex h-[52px] items-center justify-center left-[calc(50%-91px)] pl-[45px] pr-[44px] py-[14px] rounded-[97px] top-[700px] w-[178px]" data-node-id="428:3119" data-name="defender">
+      <div className="-translate-x-1/2 absolute contents left-[calc(50%+0.5px)] top-[618px]" data-node-id="428:3118" data-name="botones de acción">
+        <div className="-translate-x-1/2 absolute bg-[#fff38c] content-stretch flex h-[52px] items-center justify-center left-[calc(50%-91px)] pl-[45px] pr-[44px] py-[14px] rounded-[97px] top-[618px] w-[178px]" data-node-id="428:3119" data-name="defender">
           <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[#ff9924] text-[20px] whitespace-nowrap" data-node-id="428:3120" style={{ fontVariationSettings: '"wdth" 100' }}>
             Defender
           </p>
         </div>
-        <div className="-translate-x-1/2 absolute bg-[#bad3ff] content-stretch flex h-[52px] items-center justify-center left-[calc(50%+91.5px)] pl-[62px] pr-[61px] py-[14px] rounded-[97px] top-[700px] w-[177px]" data-node-id="428:3121" data-name="Curar">
+        <div className="-translate-x-1/2 absolute bg-[#bad3ff] content-stretch flex h-[52px] items-center justify-center left-[calc(50%+91.5px)] pl-[62px] pr-[61px] py-[14px] rounded-[97px] top-[618px] w-[177px]" data-node-id="428:3121" data-name="Curar">
           <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="428:3122" style={{ fontVariationSettings: '"wdth" 100' }}>
             Curar x3
           </p>
         </div>
-        <div className="-translate-x-1/2 absolute bg-[#ff9924] content-stretch flex h-[80px] items-center justify-center left-[calc(50%+0.5px)] pb-[26px] pl-[137px] pr-[149px] pt-[25px] rounded-[48px] top-[768px] w-[361px]" data-node-id="428:3123" data-name="atacar">
+        <div className="-translate-x-1/2 absolute bg-[#ff9924] content-stretch flex h-[80px] items-center justify-center left-[calc(50%+0.5px)] pb-[26px] pl-[137px] pr-[149px] pt-[25px] rounded-[48px] top-[686px] w-[361px]" data-node-id="428:3123" data-name="atacar">
           <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[#ffe177] text-[24px] whitespace-nowrap" data-node-id="428:3124" style={{ fontVariationSettings: '"wdth" 100' }}>
             Atacar
           </p>

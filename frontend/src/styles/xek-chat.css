@@ -26,11 +26,12 @@
 
 .xek-chat-historial {
   position: absolute;
-  left: calc(100% * 201 / 402);
+  left: calc(100% * 236 / 402);
   top: 0;
-  width: calc(100% * 200.5 / 402);
-  height: calc(100% * 169.115 / 766);
+  width: calc(100% * 166 / 402);
+  height: calc(100% * 148 / 766);
   padding: 0;
+  overflow: hidden;
   border: 0;
   background: transparent;
   cursor: pointer;
@@ -46,6 +47,7 @@
   position: absolute;
   left: calc(100% * 26 / 402);
   top: calc(100% * 28 / 766);
+  z-index: 3;
   width: calc(100% * 94.32 / 402);
   aspect-ratio: 94.32 / 104;
   height: auto;
@@ -54,12 +56,14 @@
 
 .xek-chat-avatar-face {
   position: absolute;
-  left: calc(100% * 6 / 94.32);
-  top: calc(100% * 8 / 104);
-  width: calc(100% * 88.32 / 94.32);
-  aspect-ratio: 88.32 / 96;
+  left: 0;
+  top: 0;
+  width: calc(100% * 79 / 94.32);
+  aspect-ratio: 1;
   height: auto;
   max-width: none;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .xek-chat-avatar-ring {
@@ -105,7 +109,7 @@
   left: 16px;
   right: 16px;
   top: calc(100% * 130 / 766);
-  bottom: calc(100% * 100 / 766);
+  bottom: calc(var(--phone-tab-h) + 80px);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -135,11 +139,13 @@
 .xek-chat-composer {
   position: absolute;
   left: calc(100% * 11 / 402);
-  top: calc(100% * 678 / 766);
+  top: auto;
+  bottom: calc(var(--phone-tab-h) + 8px);
+  z-index: 4;
   display: flex;
   align-items: center;
   width: calc(100% * 379 / 402);
-  height: calc(100% * 64 / 766);
+  height: 64px;
   padding: 0 8px 0 18px;
   border: 0;
   border-radius: 32px;
@@ -217,12 +223,12 @@
 
 .xek-chat .guide-history.open {
   position: absolute;
-  inset: 12px 12px 88px;
+  inset: 12px 12px calc(var(--phone-tab-h) + 88px);
   z-index: 5;
   display: flex;
   width: auto;
   top: 12px;
-  bottom: 88px;
+  bottom: calc(var(--phone-tab-h) + 88px);
   left: 12px;
   right: 12px;
   border: 0;

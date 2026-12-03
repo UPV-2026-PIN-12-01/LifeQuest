@@ -4,7 +4,6 @@ import { useMarketBoard } from '../hooks/useMarketBoard.js'
 import { heather } from '../utils/heather.js'
 import '../styles/character.css'
 import '../styles/xek-live.css'
-import imgEllipse27 from '../assets/xek/tienda/ellipse27.png'
 import imgImage39Vectorized from '../assets/xek/tienda/image39.svg'
 import imgImage39Vectorized1 from '../assets/xek/tienda/image392.svg'
 import imgFireSimple from '../assets/xek/tienda/fire-simple.svg'
@@ -43,6 +42,7 @@ export default function TiendaPage() {
           <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgImage39Vectorized} />
         </div>
         <div className="absolute h-[133px] left-[12px] top-[65px] w-[370px]" data-node-id="415:2680" data-name="heather">
+          <Link to="/character" className="xek-heather-profile" aria-label="Perfil" />
           <div className="[word-break:break-word] absolute content-stretch flex flex-col inset-[11.28%_58.11%_55.64%_25.95%] items-start leading-[normal]" data-node-id="I415:2680;217:779">
             <p className="font-['Instrument_Sans:SemiBold'] font-semibold relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="I415:2680;217:780" style={{ fontVariationSettings: '"wdth" 100' }}>
               {player?.username || 'Paquito'}
@@ -55,7 +55,7 @@ export default function TiendaPage() {
             </div>
           </div>
           <div className="absolute inset-[0_78.65%_40.6%_0]" data-node-id="I415:2680;217:782">
-            <img alt="" className="absolute block inset-0 max-w-none size-full" height="79" src={imgEllipse27} width="79" />
+            <img alt="" className="absolute block inset-0 max-w-none size-full" height="79" src={h.face} width="79" />
           </div>
           <div className="absolute content-stretch flex gap-[16px] inset-[47.37%_0.15%_35.76%_72.16%] items-center" data-node-id="I415:2680;217:783">
             <div className="content-stretch flex gap-[4px] items-center relative shrink-0" data-node-id="I415:2680;217:784">

@@ -2,7 +2,6 @@ import { Link, useOutletContext } from 'react-router-dom'
 import LogrosSheet from '../components/xek/LogrosSheet.jsx'
 import { heather } from '../utils/heather.js'
 import '../styles/xek-live.css'
-import imgEllipse27 from '../assets/xek/perfil/ellipse27.png'
 import imgUnion from '../assets/xek/perfil/union.svg'
 import imgFlecha from '../assets/xek/perfil/flecha.svg'
 import imgUnion1 from '../assets/xek/perfil/union1.svg'
@@ -25,7 +24,8 @@ export default function PerfilPage() {
       <div className="xek-perfil-scale">
         <div className="xek-perfil-art" data-node-id="415:1737" data-name="Perfil - base">
 <div className="absolute contents left-[-65px] top-[605px]" data-node-id="428:3842" data-name="Deslizables">
-        <Link to="/character/inventory" className="absolute contents left-[-0.5px] top-[605px]" data-node-id="428:3840" data-name="Inventario" aria-label="Inventario">
+        <Link to="/character/inventory" className="xek-sheet-hit left-0 top-[605px] h-[140px] w-[402px]" aria-label="Inventario" />
+        <Link to="/character/inventory" className="absolute contents left-[-0.5px] top-[605px]" data-node-id="428:3840" data-name="Inventario">
           <div className="absolute h-[483px] left-[-0.5px] top-[605px] w-[403px]" data-node-id="415:1739" data-name="Union">
             <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgUnion} />
           </div>
@@ -40,7 +40,8 @@ export default function PerfilPage() {
             </div>
           </div>
         </Link>
-        <Link to="/dashboard" className="absolute contents left-[-65px] top-[731.5px]" data-node-id="428:3841" data-name="Dashboard" aria-label="Dashboard">
+        <Link to="/dashboard" className="xek-sheet-hit left-0 top-[745px] h-[140px] w-[402px]" aria-label="Dashboard" />
+        <Link to="/dashboard" className="absolute contents left-[-65px] top-[731.5px]" data-node-id="428:3841" data-name="Dashboard">
           <div className="absolute h-[3154.786px] left-[-65px] top-[731.5px] w-[514px]" data-node-id="415:1742" data-name="Union">
             <div className="absolute inset-[0.83%_9.05%_85.26%_12.55%]">
               <img alt="" className="block max-w-none size-full" src={imgUnion1} />
@@ -75,6 +76,7 @@ export default function PerfilPage() {
         </Link>
       </div>
       <div className="absolute h-[133px] left-[16px] top-[67px] w-[370px]" data-node-id="415:1746" data-name="heather">
+        <Link to="/character" className="xek-heather-profile" aria-label="Perfil" />
         <div className="[word-break:break-word] absolute content-stretch flex flex-col inset-[11.28%_58.11%_55.64%_25.95%] items-start leading-[normal]" data-node-id="I415:1746;217:779">
           <p className="font-['Instrument_Sans:SemiBold'] font-semibold relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="I415:1746;217:780" style={{ fontVariationSettings: '"wdth" 100' }}>
             {h.name}
@@ -87,7 +89,7 @@ export default function PerfilPage() {
           </div>
         </div>
         <div className="absolute inset-[0_78.65%_40.6%_0]" data-node-id="I415:1746;217:782">
-          <img alt="" className="absolute block inset-0 max-w-none size-full" height="79" src={imgEllipse27} width="79" />
+          <img alt="" className="absolute block inset-0 max-w-none size-full" height="79" src={h.face} width="79" />
         </div>
         <div className="absolute content-stretch flex gap-[16px] inset-[47.37%_0.15%_35.76%_72.16%] items-center" data-node-id="I415:1746;217:783">
           <div className="content-stretch flex gap-[4px] items-center relative shrink-0" data-node-id="I415:1746;217:784">

@@ -8,8 +8,8 @@ import {
   searchPlayers,
   sendFriendRequest,
 } from '../services/friends.js'
+import { playerAvatar } from '../utils/playerClasses.js'
 import atras from '../assets/xek/ranking/atras.svg'
-import ellipse32 from '../assets/xek/ranking/ellipse32.png'
 import pradera from '../assets/xek/ranking/pradera.svg'
 import '../styles/xek-friends.css'
 import '../styles/xek-live.css'
@@ -135,7 +135,7 @@ export default function FriendsPage() {
                 const player = hit.player ?? hit
                 return (
                   <li key={player.userId}>
-                    <img alt="" src={ellipse32} />
+                    <img alt="" src={playerAvatar(player)} />
                     <span className="xek-friends-copy">
                       <span className="xek-friends-name">{player.playerName}</span>
                       <span className="xek-friends-detail">
@@ -156,7 +156,7 @@ export default function FriendsPage() {
               {friends.map((friend) => (
                 <li key={friend.userId}>
                   <Link to={`/friends/${friend.userId}`}>
-                    <img alt="" src={friend.profileUrl || ellipse32} />
+                    <img alt="" src={playerAvatar(friend)} />
                     <span className="xek-friends-copy">
                       <span className="xek-friends-name">{friend.playerName}</span>
                       <span className="xek-friends-detail">
@@ -206,7 +206,7 @@ export default function FriendsPage() {
 export function PlayerSummary({ player }) {
   return (
     <div className="friend-summary">
-      <AvatarDisplay avatar={player.profileUrl || player.userIcon || '⚔️'} size={44} />
+      <AvatarDisplay avatar={playerAvatar(player)} size={44} />
       <div>
         <strong>{player.playerName}</strong>
         <span className="friends-muted">

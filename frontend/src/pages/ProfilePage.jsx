@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import { getJson, patchForm, patchJson } from '../services/http.js'
 import UserIconPicker from '../components/UserIconPicker.jsx'
-import { classById } from '../utils/playerClasses.js'
+import { classById, classPortrait } from '../utils/playerClasses.js'
 import { validatePhoto, validateProfile } from '../utils/validation.js'
 import '../styles/profile.css'
 
@@ -190,7 +190,7 @@ export default function ProfilePage() {
   }
 
   const classIcon = userIcon || classById(playerClass).icon
-  const faceUrl = profileUrl || photoPreview
+  const faceUrl = profileUrl || photoPreview || classPortrait(playerClass)
 
   return (
     <main className="profile-page">

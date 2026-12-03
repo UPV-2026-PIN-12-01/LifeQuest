@@ -8,8 +8,7 @@ import historialArt from '../assets/xek/chat/historial.svg'
 import iconoArt from '../assets/xek/chat/icono.svg'
 import sendArt from '../assets/xek/chat/arrow-up-right.svg'
 import micArt from '../assets/xek/chat/vector.svg'
-import avatarFace from '../assets/xek/chat/image39.svg'
-import avatarRing from '../assets/xek/chat/foto.svg'
+import { playerAvatar } from '../utils/playerClasses.js'
 import '../styles/guide.css'
 import '../styles/xek-chat.css'
 
@@ -366,10 +365,9 @@ export default function GuidePage() {
   return (
     <main className="guide-page xek-chat">
       <div className="xek-chat-art">
-        <div className="xek-chat-avatar" aria-hidden="true">
-          <img className="xek-chat-avatar-face" alt="" src={avatarFace} />
-          <img className="xek-chat-avatar-ring" alt="" src={avatarRing} />
-        </div>
+        <Link to="/character" className="xek-chat-avatar" aria-label="Perfil">
+          <img className="xek-chat-avatar-face" alt="" src={playerAvatar(player)} />
+        </Link>
         <button
           type="button"
           className="xek-chat-historial"

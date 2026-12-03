@@ -1,3 +1,5 @@
+import { playerAvatar } from './playerClasses.js'
+
 export function heather(player) {
   const level = Number(player?.level) || 1
   const xp = Number(player?.xp) || 0
@@ -12,5 +14,6 @@ export function heather(player) {
     streak,
     xpLabel: `${xp}/${xpGoal} XP`,
     xpPercent: Math.min(100, Math.round((xp / xpGoal) * 100)),
+    face: playerAvatar(player),
   }
 }

@@ -7,7 +7,6 @@ import { heather } from '../utils/heather.js'
 import { getChallenges } from '../services/challenges.js'
 import { weekRangeLabel } from '../utils/week.js'
 import '../styles/xek-live.css'
-import imgEllipse27 from '../assets/xek/dashboard/ellipse27.png'
 import imgImage39Vectorized from '../assets/xek/dashboard/image39.svg'
 import imgFireSimple from '../assets/xek/dashboard/fire-simple.svg'
 import imgGroup68 from '../assets/xek/dashboard/group68.svg'
@@ -35,6 +34,7 @@ export default function DashboardPage() {
       <div className="xek-dashboard-scale">
         <div className="xek-dashboard-art" data-node-id="415:2564" data-name="Perfil - dashboard">
 <div className="absolute h-[133px] left-[16px] top-[67px] w-[370px]" data-node-id="415:2598" data-name="heather">
+        <Link to="/character" className="xek-heather-profile" aria-label="Perfil" />
         <div className="[word-break:break-word] absolute content-stretch flex flex-col inset-[11.28%_58.11%_55.64%_25.95%] items-start leading-[normal]" data-node-id="I415:2598;217:779">
           <p className="font-['Instrument_Sans:SemiBold'] font-semibold relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="I415:2598;217:780" style={{ fontVariationSettings: '"wdth" 100' }}>
             {h.name}
@@ -47,7 +47,7 @@ export default function DashboardPage() {
           </div>
         </div>
         <div className="absolute inset-[0_78.65%_40.6%_0]" data-node-id="I415:2598;217:782">
-          <img alt="" className="absolute block inset-0 max-w-none size-full" height="79" src={imgEllipse27} width="79" />
+          <img alt="" className="absolute block inset-0 max-w-none size-full" height="79" src={h.face} width="79" />
         </div>
         <div className="absolute content-stretch flex gap-[16px] inset-[47.37%_0.15%_35.76%_72.16%] items-center" data-node-id="I415:2598;217:783">
           <div className="content-stretch flex gap-[4px] items-center relative shrink-0" data-node-id="I415:2598;217:784">
@@ -252,10 +252,10 @@ export default function DashboardPage() {
             </div>
           </div>
           <p className="[word-break:break-word] absolute font-['Instrument_Sans:Medium'] font-medium leading-[normal] left-[calc(50%-160.71px)] text-[#060071] text-[20px] top-[656.29px] whitespace-nowrap" data-node-id="415:2617" style={{ fontVariationSettings: '"wdth" 100' }}>
-            Trabajo
+            Trabajo {summary.work}
           </p>
           <p className="[word-break:break-word] absolute font-['Instrument_Sans:Medium'] font-medium leading-[normal] left-[calc(50%+90px)] text-[20px] text-white top-[661px] whitespace-nowrap" data-node-id="415:2618" style={{ fontVariationSettings: '"wdth" 100' }}>
-            Estudio
+            Estudio {summary.study}
           </p>
         </div>
       </div>

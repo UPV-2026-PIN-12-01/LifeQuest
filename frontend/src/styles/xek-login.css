@@ -144,22 +144,6 @@
   opacity: 1;
 }
 
-.xek-login-forgot {
-  position: absolute;
-  top: calc(100% * 776 / 949);
-  left: calc(50% - 100% * 3 / 402);
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #060071;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: normal;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
 .xek-login-error {
   position: absolute;
   left: 50%;

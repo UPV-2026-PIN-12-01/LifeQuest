@@ -4,7 +4,6 @@ import { useMarketBoard } from '../hooks/useMarketBoard.js'
 import { heather } from '../utils/heather.js'
 import '../styles/character.css'
 import '../styles/xek-live.css'
-import imgEllipse27 from '../assets/xek/inventario/ellipse27.png'
 import imgImage39Vectorized from '../assets/xek/inventario/image39.svg'
 import imgFireSimple from '../assets/xek/inventario/fire-simple.svg'
 import imgGroup68 from '../assets/xek/inventario/group68.svg'
@@ -35,6 +34,7 @@ export default function InventarioPage() {
       <div className="xek-inventario-scale">
         <div className="xek-inventario-art" data-node-id="415:2358" data-name="Perfil - inventario">
 <div className="absolute h-[133px] left-[16px] top-[67px] w-[370px]" data-node-id="415:2392" data-name="heather">
+        <Link to="/character" className="xek-heather-profile" aria-label="Perfil" />
         <div className="[word-break:break-word] absolute content-stretch flex flex-col inset-[11.28%_58.11%_55.64%_25.95%] items-start leading-[normal]" data-node-id="I415:2392;217:779">
           <p className="font-['Instrument_Sans:SemiBold'] font-semibold relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="I415:2392;217:780" style={{ fontVariationSettings: '"wdth" 100' }}>
             {player?.username || 'Paquito'}
@@ -47,7 +47,7 @@ export default function InventarioPage() {
           </div>
         </div>
         <div className="absolute inset-[0_78.65%_40.6%_0]" data-node-id="I415:2392;217:782">
-          <img alt="" className="absolute block inset-0 max-w-none size-full" height="79" src={imgEllipse27} width="79" />
+          <img alt="" className="absolute block inset-0 max-w-none size-full" height="79" src={h.face} width="79" />
         </div>
         <div className="absolute content-stretch flex gap-[16px] inset-[47.37%_0.15%_35.76%_72.16%] items-center" data-node-id="I415:2392;217:783">
           <div className="content-stretch flex gap-[4px] items-center relative shrink-0" data-node-id="I415:2392;217:784">
@@ -91,7 +91,7 @@ export default function InventarioPage() {
           <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgPraderaInventario} />
         </div>
         <div className="absolute contents left-[29px] top-[196px]" data-node-id="415:2400" data-name="Inventario">
-          <div className="absolute contents left-[29px] top-[512px]" data-node-id="415:2405" data-name="inventario items">
+          <div className="xek-dump-items absolute contents left-[29px] top-[512px]" data-node-id="415:2405" data-name="inventario items">
             <div className="absolute contents left-[31px] top-[512px]" data-node-id="415:2406" data-name="Inventario">
               <p className="[word-break:break-word] absolute font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] left-[31px] text-[20px] text-white top-[512px] whitespace-nowrap" data-node-id="415:2407" style={{ fontVariationSettings: '"wdth" 100' }}>
                 Inventario
@@ -260,7 +260,8 @@ export default function InventarioPage() {
           </p>
         </div>
       </div>
-      <Link to="/dashboard" className="absolute contents left-0 top-[1016px]" data-node-id="428:3855" data-name="Dashboard" aria-label="Dashboard">
+      <Link to="/dashboard" className="xek-sheet-hit left-0 top-[1016px] h-[140px] w-[402px]" aria-label="Dashboard" />
+      <Link to="/dashboard" className="absolute contents left-0 top-[1016px]" data-node-id="428:3855" data-name="Dashboard">
         <div className="absolute h-[310.999px] left-0 top-[1016px] w-[403px]" data-node-id="415:2438" data-name="Union">
           <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgUnion} />
         </div>

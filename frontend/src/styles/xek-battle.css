@@ -19,7 +19,7 @@
 
 .xek-battle-scale {
   width: var(--phone-width);
-  height: calc(2419 / 402 * var(--phone-width));
+  height: calc(2364 / 402 * var(--phone-width));
   overflow: hidden;
   background: #fff;
 }
@@ -27,7 +27,7 @@
 .xek-battle-art {
   position: relative;
   width: 402px;
-  height: 2419px;
+  height: 2364px;
   overflow: hidden;
   background: #fff;
   transform: scale(calc(var(--phone-width) / 402px));
@@ -54,4 +54,127 @@
 .xek-battle-art img,
 .xek-battle-fight-art img {
   max-width: none;
+}
+
+.xek-battle-art [data-name='Amigos y tienda'] {
+  z-index: 8;
+}
+
+.xek-battle-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 370px;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
+}
+
+.xek-battle-stats-player {
+  gap: 16px;
+}
+
+.xek-battle-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 24px;
+}
+
+.xek-battle-stats-boss,
+.xek-battle-stats-week,
+.xek-battle-stats-night {
+  width: 100%;
+  height: 100%;
+  gap: 3px;
+  justify-content: space-between;
+}
+
+.xek-battle-stat-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 2px;
+  color: #060071;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.xek-battle-stat-label strong {
+  color: #152970;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.xek-battle-stat-track {
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 34px;
+  background: #bad3ff;
+}
+
+.xek-battle-stat-fill {
+  height: 100%;
+  border-radius: 34px;
+  background: #4b6dfe;
+}
+
+.xek-battle-stats-boss .xek-battle-stat-label,
+.xek-battle-stats-boss .xek-battle-stat-label strong,
+.xek-battle-stats-week .xek-battle-stat-label,
+.xek-battle-stats-week .xek-battle-stat-label strong,
+.xek-battle-stats-night .xek-battle-stat-label,
+.xek-battle-stats-night .xek-battle-stat-label strong {
+  color: #fff;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.xek-battle-stats-week .xek-battle-stat-label,
+.xek-battle-stats-week .xek-battle-stat-label strong {
+  color: #fff38c;
+}
+
+.xek-battle-stats-boss .xek-battle-stat-track,
+.xek-battle-stats-week .xek-battle-stat-track,
+.xek-battle-stats-night .xek-battle-stat-track {
+  height: 4px;
+  background: #fff;
+}
+
+.xek-battle-stats-boss .xek-battle-stat-fill {
+  background: #ff9924;
+}
+
+.xek-battle-stats-week .xek-battle-stat-fill {
+  background: #fff38c;
+}
+
+.xek-battle-stats-night .xek-battle-stat-fill {
+  background: #4b6dfe;
+}
+
+.xek-battle-week {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 372px;
+}
+
+.xek-battle-week-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: #060071;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  font-variation-settings: 'wdth' 100;
+}
+
+.xek-battle-week-deck {
+  position: relative;
+  width: 337px;
+  height: 472px;
+  margin: 0 auto;
 }

@@ -1,0 +1,153 @@
+/* Registrarte — same landscape, field rhythm and CTA as Iniciar sesión. */
+.xek-signup-label,
+.xek-signup-class-label {
+  position: absolute;
+  left: calc(50% - 100% * 144 / 402);
+  z-index: 2;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: normal;
+  white-space: nowrap;
+  color: #060071;
+}
+
+.xek-signup-label-1,
+.xek-signup-class-label {
+  top: calc(100% * 578 / 949);
+}
+
+.xek-signup-label-2 {
+  top: calc(100% * 654 / 949);
+}
+
+.xek-signup-label-3 {
+  top: calc(100% * 730 / 949);
+}
+
+.xek-signup-label-name {
+  top: calc(100% * 708 / 949);
+}
+
+.xek-signup-input {
+  position: absolute;
+  left: calc(50% + 100% * 3 / 402);
+  z-index: 2;
+  height: calc(100% * 48 / 949);
+  width: calc(100% * 294 / 402);
+  transform: translateX(-50%);
+  padding: 0 20px;
+  border: 1px solid #060071;
+  border-radius: 29px;
+  background: transparent;
+  color: #060071;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.xek-signup-input-1 {
+  top: calc(100% * 598 / 949);
+}
+
+.xek-signup-input-2 {
+  top: calc(100% * 674 / 949);
+}
+
+.xek-signup-input-3 {
+  top: calc(100% * 750 / 949);
+}
+
+.xek-signup-input-name {
+  top: calc(100% * 728 / 949);
+  height: calc(100% * 40 / 949);
+}
+
+.xek-signup-input::placeholder {
+  color: #060071;
+  opacity: 1;
+}
+
+.xek-signup-input[aria-invalid='true'] {
+  border-color: #b42318;
+}
+
+.xek-signup-input-3[type='password'] {
+  letter-spacing: 0.2em;
+}
+
+.xek-signup-classes {
+  position: absolute;
+  top: calc(100% * 598 / 949);
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  width: calc(100% * 294 / 402);
+  transform: translateX(-50%);
+}
+
+.xek-login-art .xek-signup-classes button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #060071;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.xek-signup-classes img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  pointer-events: none;
+  box-sizing: border-box;
+  border: 2px solid transparent;
+}
+
+.xek-signup-classes button.is-active img {
+  border-color: #060071;
+}
+
+.xek-login-art .xek-signup-classes button:hover:not(:disabled) img {
+  border-color: #060071;
+}
+
+.xek-login-art .xek-signup-back {
+  position: absolute;
+  top: calc(100% * 776 / 949);
+  left: calc(50% - 100% * 3 / 402);
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #060071;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: normal;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.xek-signup-error {
+  position: absolute;
+  left: 50%;
+  top: calc(100% * 796 / 949);
+  z-index: 2;
+  width: calc(100% * 294 / 402);
+  margin: 0;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 600;
+  color: #b42318;
+  text-align: center;
+}

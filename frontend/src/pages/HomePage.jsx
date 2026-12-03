@@ -1,9 +1,9 @@
+import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import HomeLiveAgenda from '../components/xek/HomeLiveAgenda.jsx'
 import { useWeekTasks } from '../hooks/useWeekTasks.js'
 import { heather } from '../utils/heather.js'
 import '../styles/xek-live.css'
-import imgEllipse27 from '../assets/xek/home/ellipse27.png'
 import imgPradera from '../assets/xek/home/pradera.svg'
 import imgVector20 from '../assets/xek/home/vector20.svg'
 import imgGroup91 from '../assets/xek/home/group91.svg'
@@ -30,7 +30,12 @@ import '../styles/xek-home.css'
 export default function HomePage() {
   const { player } = useOutletContext()
   const { tasks, replaceTask, reload } = useWeekTasks()
+  const [form, setForm] = useState(null)
+  const [fabOpen, setFabOpen] = useState(false)
   const h = heather(player)
+  const today = new Date()
+  const weekday = today.toLocaleDateString('es-ES', { weekday: 'long' })
+  const dayMonth = `${today.getDate()}/${today.getMonth() + 1}`
   return (
     <div className="xek-home">
       <div className="xek-home-scale">
@@ -384,22 +389,16 @@ export default function HomePage() {
       </div>
       <div className="absolute left-[298px] rounded-[32.5px] size-[65px] top-[1100px]" data-node-id="415:1640" data-name="+">
         <div className="absolute bottom-0 h-[239px] right-0 w-[171px]" data-node-id="I415:1640;357:1044">
-          <div className="absolute bg-[#152970] content-stretch flex h-[50px] items-center justify-center left-[106px] opacity-0 overflow-clip pl-[27px] pr-[28px] py-[13px] rounded-[52px] top-[181.5px] w-[65px]" data-node-id="I415:1640;357:1045">
-            <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[20px] text-white whitespace-nowrap" data-node-id="I415:1640;357:1046" style={{ fontVariationSettings: '"wdth" 100' }}>
-              Añadir tarea
-            </p>
-          </div>
-          <div className="absolute bg-[#152970] content-stretch flex h-[50px] items-center justify-center left-[106px] opacity-0 overflow-clip pb-[15px] pt-[11px] px-[14px] rounded-[52px] top-[181.5px] w-[65px]" data-node-id="I415:1640;357:1047">
-            <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[20px] text-white whitespace-nowrap" data-node-id="I415:1640;357:1048" style={{ fontVariationSettings: '"wdth" 100' }}>
-              Añadir objetivo
-            </p>
-          </div>
-          <div className="absolute bg-[#152970] content-stretch flex h-[50px] items-center justify-center left-[106px] opacity-0 overflow-clip pl-[18px] pr-[16px] py-[13px] rounded-[52px] top-[181.5px] w-[65px]" data-node-id="I415:1640;357:1049">
-            <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[20px] text-white whitespace-nowrap" data-node-id="I415:1640;357:1050" style={{ fontVariationSettings: '"wdth" 100' }}>
-              Añadir desafío
-            </p>
-          </div>
-          <button className="absolute bg-[#152970] bottom-0 content-stretch cursor-pointer flex flex-col items-end justify-end pl-[22px] pr-[21px] py-[8px] right-0 rounded-[32.5px] size-[65px]" data-node-id="I415:1640;357:1051">
+          {fabOpen ? (
+            <div className="xek-home-fab-menu">
+              <button type="button" onClick={() => { setForm({ task: null }); setFabOpen(false) }}>
+                Añadir tarea
+              </button>
+              <Link to="/goals" onClick={() => setFabOpen(false)}>Añadir objetivo</Link>
+              <Link to="/challenges" onClick={() => setFabOpen(false)}>Añadir desafío</Link>
+            </div>
+          ) : null}
+          <button type="button" onClick={() => setFabOpen((open) => !open)} aria-label="Añadir" className="absolute bg-[#152970] bottom-0 content-stretch cursor-pointer flex flex-col items-end justify-end pl-[22px] pr-[21px] py-[8px] right-0 rounded-[32.5px] size-[65px]" data-node-id="I415:1640;357:1051">
             <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[40px] text-left text-white whitespace-nowrap" data-node-id="I415:1640;357:1052" style={{ fontVariationSettings: '"wdth" 100' }}>
               +
             </p>
@@ -414,14 +413,14 @@ export default function HomePage() {
       <div className="absolute contents left-[15px] top-[459px]" data-node-id="428:3273" data-name="Calendario">
         <div className="[word-break:break-word] absolute contents font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] left-[15px] top-[459px]" data-node-id="415:1449" data-name="Día">
           <p className="absolute left-[16px] text-[#ff9924] text-[128px] top-[506px] w-[331px]" data-node-id="415:1450" style={{ fontVariationSettings: '"wdth" 100' }}>
-            16/11
+            {dayMonth}
           </p>
           <p className="absolute left-[15px] text-[#060071] text-[32px] top-[487px] whitespace-nowrap" data-node-id="415:1451" style={{ fontVariationSettings: '"wdth" 100' }}>
-            Miércoles
+            {weekday.charAt(0).toUpperCase() + weekday.slice(1)}
           </p>
           <div className="absolute contents left-[15px] text-[#152970] text-[16px] top-[459px] whitespace-nowrap" data-node-id="415:1452">
             <p className="absolute left-[346px] top-[459px]" data-node-id="415:1453" style={{ fontVariationSettings: '"wdth" 100' }}>
-              2026
+              {today.getFullYear()}
             </p>
             <p className="absolute left-[15px] top-[459px]" data-node-id="415:1454" style={{ fontVariationSettings: '"wdth" 100' }}>
               hoy
@@ -693,6 +692,7 @@ export default function HomePage() {
         <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgBanner} />
       </div>
       <div className="absolute h-[133px] left-[16px] top-[65px] w-[370px]" data-node-id="415:1372" data-name="heather">
+        <Link to="/character" className="xek-heather-profile" aria-label="Perfil" />
         <div className="[word-break:break-word] absolute content-stretch flex flex-col inset-[11.28%_58.11%_55.64%_25.95%] items-start leading-[normal]" data-node-id="I415:1372;217:779">
           <p className="font-['Instrument_Sans:SemiBold'] font-semibold relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="I415:1372;217:780" style={{ fontVariationSettings: '"wdth" 100' }}>
             {h.name}
@@ -705,7 +705,7 @@ export default function HomePage() {
           </div>
         </div>
         <div className="absolute inset-[0_78.65%_40.6%_0]" data-node-id="I415:1372;217:782">
-          <img alt="" className="absolute block inset-0 max-w-none size-full" height="79" src={imgEllipse27} width="79" />
+          <img alt="" className="absolute block inset-0 max-w-none size-full" height="79" src={h.face} width="79" />
         </div>
         <div className="absolute content-stretch flex gap-[16px] inset-[47.37%_0.15%_35.76%_72.16%] items-center" data-node-id="I415:1372;217:783">
           <div className="content-stretch flex gap-[4px] items-center relative shrink-0" data-node-id="I415:1372;217:784">
@@ -744,9 +744,16 @@ export default function HomePage() {
           <img alt="" className="absolute left-[10px] top-[11px] h-[20px] w-[22px] max-w-none" src={imgVector2} />
         </Link>
       </div>
-      <HomeLiveAgenda player={player} tasks={tasks} onTaskChanged={replaceTask} onReload={reload} />
         </div>
       </div>
+      <HomeLiveAgenda
+        player={player}
+        tasks={tasks}
+        onTaskChanged={replaceTask}
+        onReload={reload}
+        form={form}
+        setForm={setForm}
+      />
     </div>
   )
 }

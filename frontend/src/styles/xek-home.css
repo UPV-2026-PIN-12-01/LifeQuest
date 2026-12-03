@@ -3,7 +3,7 @@
   height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
-  background: #fff;
+  background: #4b6dfe;
   font-family: 'Instrument Sans', system-ui, sans-serif;
   font-variation-settings: 'wdth' 100;
   color: #060071;
@@ -11,7 +11,7 @@
 
 .xek-home-scale {
   width: var(--phone-width);
-  height: calc(2550 / 402 * var(--phone-width));
+  height: calc(1172 / 402 * var(--phone-width));
   overflow: hidden;
   background: #4b6dfe;
 }
@@ -19,7 +19,7 @@
 .xek-home-art {
   position: relative;
   width: 402px;
-  height: 2550px;
+  height: 1172px;
   overflow: hidden;
   background: #fff;
   transform: scale(calc(var(--phone-width) / 402px));
