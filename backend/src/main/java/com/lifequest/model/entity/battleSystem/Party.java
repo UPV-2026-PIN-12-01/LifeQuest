@@ -1,6 +1,7 @@
 package com.lifequest.model.entity.battleSystem;
 
 import java.util.List;
+import java.util.Objects;
 
 public class Party {
     public List<PartyMember> members;
@@ -28,15 +29,15 @@ public class Party {
     }
 
     public List<Player> getPlayerMembers() {
-    if (this.getMembers() == null) {
-        return List.of();
-    }
+        if (this.getMembers() == null) {
+            return List.of();
+        }
 
-    return this.getMembers().stream()
-            .filter(member -> member != null
-                    && "Player".equals(member.getFighterType())
-                    && member.getFighter() instanceof Player)
-            .map(member -> (Player) member.getFighter())
-            .toList();
+        return this.getMembers().stream()
+                .filter(Objects::nonNull)
+                .map(PartyMember::getFighter)
+                .filter(Player.class::isInstance)
+                .map(Player.class::cast)
+                .toList();
     }
 }

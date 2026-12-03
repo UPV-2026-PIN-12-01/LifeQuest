@@ -101,8 +101,42 @@ public class BattleManagerService {
         return battle;
     }
 
-    public Command createCommand(CommandType type) {
-        return new Command(type, 0, 0, null, null);
+    public Command createCommand(Battle battle, CommandType type, Long userId, Long targetId) {
+        Objects.requireNonNull(battle, "battle no puede ser null");
+        Objects.requireNonNull(type, "type no puede ser null");
+        Objects.requireNonNull(userId, "userId no puede ser null");
+
+        List<PartyMember> members = new ArrayList<>();
+        if (battle.getPartyA() != null && battle.getPartyA().getMembers() != null) {
+            members.addAll(battle.getPartyA().getMembers());
+        }
+        if (battle.getPartyB() != null && battle.getPartyB().getMembers() != null) {
+            members.addAll(battle.getPartyB().getMembers());
+        }
+
+        Fighter source = resolveFighterById(members, userId);
+        if (source == null) {
+            throw new IllegalArgumentException("No se encontró el combatiente origen con id=" + userId);
+        }
+
+        Fighter target = targetId != null ? resolveFighterById(members, targetId) : null;
+        if (targetId != null && target == null) {
+            throw new IllegalArgumentException("No se encontró el combatiente objetivo con id=" + targetId);
+        }
+
+        return new Command(type, 0, source.getSpeed(), source, target);
+    }
+
+    private Fighter resolveFighterById(List<PartyMember> members, Long id) {
+        if (members == null || id == null) {
+            return null;
+        }
+        return members.stream()
+                .filter(Objects::nonNull)
+                .filter(member -> id.equals(member.getMemberId())) // adjust getter if named getId()
+                .map(PartyMember::getFighter) // remove .map(...) if PartyMember already is or extends Fighter
+                .findFirst()
+                .orElse(null);
     }
 
     public Battle findBattleById(int battleId) {
@@ -170,17 +204,30 @@ public class BattleManagerService {
             if (commandsLeft < 0) {
                 return buildStatusDto(battle, List.of(), "BAD_COMMAND_N:" + battle.getnOfCommandsToStart());
             }
-            if (commandsLeft == 0) {
-                setMonsterCommands(battle); //Darle comandos aquí por tenerlo preestablecido
-                BattleStatusDto result = executeBattleTurn(battle);
-                //Si no hay jugadores, se reclama sola
-                if  (battle.getPartyA().getPlayerMembers().size()==0 && battle.getWinner()!=null && battle.getWinner().equals(battle.getPartyA()) ||
-                     battle.getPartyB().getPlayerMembers().size()==0 && battle.getWinner()!=null && battle.equals(battle.getPartyB())
-                    )
-                    claimAsMonster(battle.getId());
+                if (commandsLeft == 0) {
+                    setMonsterCommands(battle);
+                    BattleStatusDto result = executeBattleTurn(battle);
 
-                return result;
-            }
+                    if (battle.isFinished() && battle.getWinner() != null) {
+                        Party partyA = battle.getPartyA();
+                        Party partyB = battle.getPartyB();
+                        Party winner = battle.getWinner();
+
+                        boolean partyAWonWithoutPlayers = partyA != null
+                                && winner.equals(partyA)
+                                && partyA.getPlayerMembers().isEmpty();
+
+                        boolean partyBWonWithoutPlayers = partyB != null
+                                && winner.equals(partyB)
+                                && partyB.getPlayerMembers().isEmpty();
+
+                        if (partyAWonWithoutPlayers || partyBWonWithoutPlayers) {
+                            claimAsMonster(battle.getId());
+                        }
+                    }
+
+                    return result;
+                }
             return buildStatusDto(battle, List.of(), "WAIT");
         } catch (Exception e) {
             System.out.println("Error al insertar comando: " + e.getMessage());
@@ -519,26 +566,36 @@ public class BattleManagerService {
     public BattleRewardDto claimReward(int battleId, Long userId) {
         Battle battle = findBattleById(battleId);
         if (battle == null || !battle.isFinished()) {
-            return new BattleRewardDto(0L,0L,"BAD");
+            return new BattleRewardDto(0L, 0L, "BAD");
+        }
+
+        if (battle.getWinner() == null || battle.getWinner().getMembers() == null) {
+            return new BattleRewardDto(0L, 0L, "BAD");
         }
 
         PartyMember member = findPartyMemberById(battle.getWinner().getMembers(), userId);
-        if (member==null) return new BattleRewardDto(0L,0L,"NOT_ALLOWED");
-
-        //POR HACER: Que todos reciban
-        Reward reward = new Reward();
-        reward.setXpReward(battle.getXpReward());
-        reward.setGoldReward(battle.getGoldReward());
-        rewardService.claim(reward, battle.getXpReward(), battle.getGoldReward(), null);
-
-        for (PartyMember winner : battle.getWinner().getMembers()){
-            characterStatsService.addGold(winner.getMemberId(), battle.getGoldReward());
-            characterStatsService.addXp(winner.getMemberId(), battle.getXpReward());
+        if (member == null) {
+            return new BattleRewardDto(0L, 0L, "NOT_ALLOWED");
         }
 
+        long xp = battle.getXpReward();
+        long gold = battle.getGoldReward();
 
-        removeBattle(battleId); //Se elimina la batalla al terminar su ciclo
-        return new BattleRewardDto(battle.getXpReward(), battle.getGoldReward(),"OK");
+        Reward reward = new Reward();
+        reward.setXpReward(xp);
+        reward.setGoldReward(gold);
+        rewardService.claim(reward, xp, gold, Instant.now());
+
+        for (PartyMember winner : battle.getWinner().getMembers()) {
+            if (winner == null || winner.getMemberId() == null) {
+                continue;
+            }
+            characterStatsService.addGold(winner.getMemberId(), gold);
+            characterStatsService.addXp(winner.getMemberId(), xp);
+        }
+
+        removeBattle(battleId);
+        return new BattleRewardDto(xp, gold, "OK");
     }
 
     public void claimAsMonster(int battleId) {

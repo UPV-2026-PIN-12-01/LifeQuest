@@ -137,17 +137,15 @@ export default function Combat({
     }
   }
 
-async function handleInsertCommand(payload) {
+async function handleInsertCommand(payload, targetId) {
   const isObject = typeof payload === 'object' && payload !== null
   const battleId = isObject
     ? payload.battleId ?? payload.id ?? battleState?.battleId
     : battleState?.battleId
 
   const rawCommand = isObject ? (payload.command ?? payload) : payload
-  const command =
-    typeof rawCommand === 'string'
-      ? { action: rawCommand } // cambia 'action' a 'type' si tu DTO en Java usa 'type'
-      : rawCommand
+  const resolvedTargetId =
+    targetId ?? (isObject ? (payload.targetId ?? rawCommand?.targetId) : undefined)
 
   if (battleId === undefined || battleId === null) {
     console.warn('handleInsertCommand: falta battleId', payload)
@@ -155,10 +153,10 @@ async function handleInsertCommand(payload) {
   }
 
   try {
-    const data = await insertCommand(battleId, command)
+    const data = await insertCommand(battleId, rawCommand, resolvedTargetId)
     if (data && typeof data === 'object') {
       setBattleState(data)
-      console.log(data);
+      console.log(data)
     }
     return data
   } catch (error) {
@@ -189,6 +187,7 @@ const handleInstertCommand = handleInsertCommand
       }
       return data
     } catch (error) {
+      console.log('claiming battleId:', battleId)
       console.error('Error en handleClaimBattleReward:', error.status ?? '', error.message)
       throw error
     }
@@ -334,8 +333,7 @@ const handleInstertCommand = handleInsertCommand
     if (!battle || battle.status === "active" || rewarded.current) return
     rewarded.current = true
     if (battle.status === "victory"){
-      handleInsertCommand('ATTACK');
-      handleClaimBattleReward(1);
+      handleInsertCommand('ATTACK', 3);
     }
       
       

@@ -52,11 +52,12 @@ public class BattleController {
 
 
 
-    @PostMapping("/send/command/{command}/{battleId}")
+    @PostMapping("/send/command/{command}/{targetId}/{battleId}")
     public ResponseEntity<BattleStatusDto> sendCommand(
             @PathVariable String command,
             @PathVariable int battleId,
-            @AuthenticationPrincipal Jwt jwt
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long targetId
     ) {
         if (jwt == null) {   
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
@@ -88,7 +89,7 @@ public class BattleController {
         Long userId = userService.getIdByAuthSubject(jwt.getSubject());
         BattleStatusDto status = battleManagerService.instertBattleCommand(
                 battle,
-                battleManagerService.createCommand(commandType),
+                battleManagerService.createCommand(battle, commandType, userId, targetId),
                 userId
         );
         return ResponseEntity.ok(status);

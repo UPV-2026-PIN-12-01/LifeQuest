@@ -15,16 +15,33 @@ export function createBattle(monsterIdOrRequest) {
   })
 }
 
-export function insertCommand(battleId, commandOrPayload) {
+export function insertCommand(battleId, commandOrPayload, targetId) {
   const rawCommand =
     typeof commandOrPayload === 'object' && commandOrPayload !== null
       ? commandOrPayload.command ?? commandOrPayload.action ?? commandOrPayload.type
       : commandOrPayload
 
+  const resolvedTargetId =
+    targetId ??
+    (typeof commandOrPayload === 'object' && commandOrPayload !== null
+      ? commandOrPayload.targetId
+      : undefined)
+
+  if (
+    battleId === undefined ||
+    battleId === null ||
+    resolvedTargetId === undefined ||
+    resolvedTargetId === null ||
+    resolvedTargetId === ''
+  ) {
+    throw new Error('insertCommand requiere battleId y targetId válidos')
+  }
+
   const command = encodeURIComponent(String(rawCommand ?? ''))
+  const target = encodeURIComponent(String(resolvedTargetId))
   const id = encodeURIComponent(String(battleId))
 
-  return requestJson(`/api/battle/send/command/${command}/${id}`, {
+  return requestJson(`/api/battle/send/command/${command}/${target}/${id}`, {
     method: 'POST',
   })
 }

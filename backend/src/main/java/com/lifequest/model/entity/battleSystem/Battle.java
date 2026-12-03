@@ -21,7 +21,7 @@ public class Battle {
         this.finished = false;
         this.winner = null;
         this.xpReward = xp;
-        this.goldReward = gold;
+        this.goldReward = gold; 
     }
 
     public int insertCommand(Command command, PartyMember member){
