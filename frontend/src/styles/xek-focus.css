@@ -1,0 +1,62 @@
+/* Figma 450:4130 Concentración 402×1747. Concentrado is the same dump cropped to timer+actions. Skip dump nav. */
+.xek-focus,
+.xek-focus-run {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #fff;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
+  color: #060071;
+}
+
+.xek-focus-scale {
+  width: var(--phone-width);
+  height: calc(1747 / 402 * var(--phone-width));
+  overflow: hidden;
+  background: #fff;
+}
+
+.xek-focus-art {
+  position: relative;
+  width: 402px;
+  height: 1747px;
+  overflow: hidden;
+  background: #fff;
+  transform: scale(calc(var(--phone-width) / 402px));
+  transform-origin: top left;
+}
+
+.xek-focus-run-scale {
+  width: var(--phone-width);
+  height: calc(850 / 402 * var(--phone-width));
+  overflow: hidden;
+  background: #fff;
+}
+
+.xek-focus-run-art {
+  position: relative;
+  width: 402px;
+  height: 850px;
+  overflow: hidden;
+  background: #fff;
+  transform: scale(calc(var(--phone-width) / 402px));
+  transform-origin: top left;
+}
+
+.xek-focus-art img,
+.xek-focus-run-art img {
+  max-width: none;
+}
+
+/* App.css `button` is unlayered and beats Tailwind utilities. */
+.xek-focus-art button,
+.xek-focus-run-art button {
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+}
