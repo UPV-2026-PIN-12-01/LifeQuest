@@ -1,4 +1,7 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate, useOutletContext } from 'react-router-dom'
+import { heather } from '../utils/heather.js'
+import '../styles/xek-live.css'
 import atras from '../assets/xek/ranking/atras.svg'
 import ellipse31 from '../assets/xek/ranking/ellipse31.png'
 import ellipse32 from '../assets/xek/ranking/ellipse32.png'
@@ -20,6 +23,10 @@ const ROWS = [
 
 export default function RankingPage() {
   const navigate = useNavigate()
+  const { player } = useOutletContext()
+  const h = heather(player)
+  const [query, setQuery] = useState('')
+  const rows = ROWS.filter((row) => row.name.toLowerCase().includes(query.trim().toLowerCase()))
 
   return (
     <div className="xek-ranking">
@@ -68,8 +75,8 @@ export default function RankingPage() {
             <p className="xek-podium-pts">16.840 pts</p>
           </div>
           <div className="xek-ranking-you">
-            <p className="xek-ranking-you-name">Paquito</p>
-            <p className="xek-ranking-you-meta">Nivel 7 · 4.820 pts </p>
+            <p className="xek-ranking-you-name">{h.name}</p>
+            <p className="xek-ranking-you-meta">Nivel {h.level} · 4.820 pts </p>
             <p className="xek-ranking-you-top">Top 12%</p>
             <div className="xek-ranking-you-bar" aria-hidden="true">
               <span />
@@ -78,13 +85,19 @@ export default function RankingPage() {
             <p className="xek-ranking-you-label">Tu posición</p>
             <p className="xek-ranking-you-rank">#87</p>
           </div>
-          <p className="xek-ranking-search">Buscar jugador</p>
+          <input
+            className="xek-ranking-search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Buscar jugador"
+            aria-label="Buscar jugador"
+          />
           <div className="xek-ranking-found">
             <p>Aventureros</p>
-            <p>15 jugadores encontrados</p>
+            <p>{rows.length} jugadores encontrados</p>
           </div>
           <ul className="xek-ranking-list">
-            {ROWS.map((row) => (
+            {rows.map((row) => (
               <li key={row.rank}>
                 <span className="xek-ranking-list-rank">#{row.rank}</span>
                 <img alt="" src={row.avatar} />

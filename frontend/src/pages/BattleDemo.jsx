@@ -1,5 +1,7 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useOutletContext } from 'react-router-dom'
+import { getJson } from '../services/http.js'
+import { heather } from '../utils/heather.js'
 import imgEllipse27 from '../assets/xek/battle/ellipse27.png'
 import imgUsers from '../assets/xek/battle/users.svg'
 import imgCastleTurret from '../assets/xek/battle/castle-turret.svg'
@@ -29,11 +31,23 @@ import imgGroup266 from '../assets/xek/battle/group266.svg'
 import '../styles/xek-battle.css'
 
 export default function BattleDemo() {
+  const { player } = useOutletContext()
   const [fight, setFight] = useState(false)
-  return fight ? <CombateFight onBack={() => setFight(false)} /> : <CombateLobby onFight={() => setFight(true)} />
+  const [stats, setStats] = useState({ hp: 0, wisdom: 0, speed: 0, strength: 0, stamina: 0 })
+  useEffect(() => {
+    getJson('/api/character/stats')
+      .then(setStats)
+      .catch(() => {})
+  }, [])
+  const h = heather(player)
+  return fight ? (
+    <CombateFight onBack={() => setFight(false)} name={h.name} level={h.level} stamina={stats.stamina} />
+  ) : (
+    <CombateLobby onFight={() => setFight(true)} h={h} stats={stats} />
+  )
 }
 
-function CombateLobby({ onFight }) {
+function CombateLobby({ onFight, h, stats }) {
   return (
     <div className="xek-battle">
       <div className="xek-battle-scale">
@@ -44,7 +58,7 @@ function CombateLobby({ onFight }) {
             <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgUsers} />
           </div>
         </Link>
-        <Link to="/character" className="bg-[#bad3ff] content-stretch flex h-[46px] items-center justify-center pl-[10px] pr-[9px] py-[7px] relative rounded-[13px] shrink-0 w-[51px]" data-node-id="613:4447" aria-label="Tienda">
+        <Link to="/character/shop" className="bg-[#bad3ff] content-stretch flex h-[46px] items-center justify-center pl-[10px] pr-[9px] py-[7px] relative rounded-[13px] shrink-0 w-[51px]" data-node-id="613:4447" aria-label="Tienda">
           <div className="relative shrink-0 size-[32px]" data-node-id="613:4448" data-name="CastleTurret">
             <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCastleTurret} />
           </div>
@@ -65,7 +79,7 @@ function CombateLobby({ onFight }) {
                 Vida
               </p>
               <p className="[word-break:break-word] col-1 font-['Inter:Regular'] font-normal leading-[normal] ml-[351px] mt-0 not-italic relative row-1 text-[#8d8989] text-[13px] w-[18px]" data-node-id="415:1956">
-                90
+                {stats.hp}
               </p>
             </div>
             <div className="col-1 gap-x-[24px] gap-y-[16px] grid grid-cols-[repeat(2,minmax(0,1fr))] grid-rows-[repeat(2,minmax(0,1fr))] h-[82px] ml-0 mt-[48px] relative row-1 w-[370px]" data-node-id="415:1957">
@@ -78,7 +92,7 @@ function CombateLobby({ onFight }) {
                   Inteligencia
                 </p>
                 <p className="[word-break:break-word] col-1 font-['Inter:Regular'] font-normal leading-[normal] ml-[154.45px] mt-0 not-italic relative row-1 text-[#8d8989] text-[13px] w-[18.052px]" data-node-id="415:1963">
-                  82
+                  {stats.wisdom}
                 </p>
               </div>
               <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid justify-self-stretch place-items-start relative self-start shrink-0" data-node-id="415:1964">
@@ -90,7 +104,7 @@ function CombateLobby({ onFight }) {
                   Velocidad
                 </p>
                 <p className="[word-break:break-word] col-1 font-['Inter:Regular'] font-normal leading-[normal] ml-[352.2px] mt-0 not-italic relative row-1 text-[#8d8989] text-[13px] w-[17.049px]" data-node-id="415:1969">
-                  66
+                  {stats.speed}
                 </p>
               </div>
               <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid justify-self-stretch place-items-start relative self-start shrink-0" data-node-id="415:1970">
@@ -102,7 +116,7 @@ function CombateLobby({ onFight }) {
                   Fuerza
                 </p>
                 <p className="[word-break:break-word] col-1 font-['Inter:Regular'] font-normal leading-[normal] ml-[151.01px] mt-[49px] not-italic relative row-1 text-[#8d8989] text-[13px] w-[21.061px]" data-node-id="415:1975">
-                  50
+                  {stats.strength}
                 </p>
               </div>
               <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid justify-self-stretch place-items-start relative self-start shrink-0" data-node-id="415:1976">
@@ -114,7 +128,7 @@ function CombateLobby({ onFight }) {
                   Estamina
                 </p>
                 <p className="[word-break:break-word] col-1 font-['Inter:Regular'] font-normal leading-[normal] ml-[352.41px] mt-[49px] not-italic relative row-1 text-[#8d8989] text-[13px] w-[17.049px]" data-node-id="415:1981">
-                  58
+                  {stats.stamina}
                 </p>
               </div>
             </div>
@@ -575,9 +589,9 @@ function CombateLobby({ onFight }) {
       <div className="absolute h-[133px] left-[17px] top-[64px] w-[370px]" data-node-id="415:1785" data-name="heather">
         <div className="[word-break:break-word] absolute content-stretch flex flex-col inset-[11.28%_58.11%_55.64%_25.95%] items-start leading-[normal]" data-node-id="I415:1785;217:779">
           <p className="font-['Instrument_Sans:SemiBold'] font-semibold relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="I415:1785;217:780" style={{ fontVariationSettings: '"wdth" 100' }}>
-            Paquito
+            {h.name}
           </p>
-          <p className="font-['Instrument_Sans:Regular'] font-normal min-w-full relative shrink-0 text-[#8c8383] text-[16px] w-[min-content] whitespace-pre-wrap" data-node-id="I415:1785;217:781" style={{ fontVariationSettings: '"wdth" 100' }}>{`Nivel  5`}</p>
+          <p className="font-['Instrument_Sans:Regular'] font-normal min-w-full relative shrink-0 text-[#8c8383] text-[16px] w-[min-content] whitespace-pre-wrap" data-node-id="I415:1785;217:781" style={{ fontVariationSettings: '"wdth" 100' }}>{h.levelLabel}</p>
         </div>
         <div className="absolute contents inset-[6.02%_74.51%_21.8%_1.62%]" data-node-id="I415:1785;426:1888">
           <div className="absolute inset-[6.02%_74.51%_21.8%_1.62%]" data-node-id="I415:1785;426:1889" data-name="image 39 [Vectorized]">
@@ -593,7 +607,7 @@ function CombateLobby({ onFight }) {
               <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFireSimple} />
             </div>
             <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold h-[18px] leading-[normal] relative shrink-0 text-[13px] text-black w-[14px]" data-node-id="I415:1785;217:787" style={{ fontVariationSettings: '"wdth" 100' }}>
-              12
+              {h.streak}
             </p>
           </div>
           <div className="content-stretch flex gap-[4px] items-center relative shrink-0" data-node-id="I415:1785;217:788">
@@ -601,7 +615,7 @@ function CombateLobby({ onFight }) {
               <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup68} />
             </div>
             <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold h-[16px] leading-[normal] relative shrink-0 text-[13px] text-black w-[24px]" data-node-id="I415:1785;217:792" style={{ fontVariationSettings: '"wdth" 100' }}>
-              432
+              {h.gold}
             </p>
           </div>
         </div>
@@ -615,7 +629,7 @@ function CombateLobby({ onFight }) {
               Barra de experiencia
             </p>
             <p className="relative shrink-0 text-[#8d8989]" data-node-id="I415:1785;217:799">
-              2340/3000 XP
+              {h.xpLabel}
             </p>
           </div>
         </div>
@@ -630,7 +644,7 @@ function CombateLobby({ onFight }) {
   )
 }
 
-function CombateFight({ onBack }) {
+function CombateFight({ onBack, name, level, stamina }) {
   return (
     <div className="xek-battle-fight">
       <div className="xek-battle-fight-scale">
@@ -718,7 +732,7 @@ function CombateFight({ onBack }) {
                     Estamina
                   </p>
                   <p className="relative shrink-0" data-node-id="428:3193" style={{ fontVariationSettings: '"wdth" 100' }}>
-                    50
+                    {stamina}
                   </p>
                 </div>
               </div>
@@ -726,10 +740,10 @@ function CombateFight({ onBack }) {
           </div>
           <div className="[word-break:break-word] absolute content-stretch flex flex-col items-start leading-[normal] left-[245px] text-[16px] text-right top-[558px] w-[143px]" data-node-id="428:3194">
             <p className="font-['Instrument_Sans:SemiBold'] font-semibold relative shrink-0 text-[#060071] w-full" data-node-id="428:3195" style={{ fontVariationSettings: '"wdth" 100' }}>
-              Paquito
+              {name}
             </p>
             <p className="font-['Instrument_Sans:Medium'] font-medium relative shrink-0 text-white w-full" data-node-id="428:3196" style={{ fontVariationSettings: '"wdth" 100' }}>
-              Nivel 8
+              Nivel {level}
             </p>
           </div>
         </div>
@@ -816,7 +830,7 @@ function CombateFight({ onBack }) {
         <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid leading-[0] place-items-start relative shrink-0" data-node-id="428:3218">
           <div className="bg-[#fff38c] col-1 content-stretch flex h-[40px] items-center justify-center ml-0 mt-0 pl-[34px] pr-[33px] py-[9px] relative rounded-[100px] row-1 w-[169px]" data-node-id="428:3219">
             <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[#060071] text-[16px] whitespace-nowrap" data-node-id="428:3220" style={{ fontVariationSettings: '"wdth" 100' }}>
-              Tu turno, Paquito
+              Tu turno, {name}
             </p>
           </div>
         </div>

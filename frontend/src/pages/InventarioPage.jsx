@@ -1,4 +1,9 @@
-import { Link } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
+import CharacterInventoryView from '../components/character/CharacterInventoryView.jsx'
+import { useMarketBoard } from '../hooks/useMarketBoard.js'
+import { heather } from '../utils/heather.js'
+import '../styles/character.css'
+import '../styles/xek-live.css'
 import imgEllipse27 from '../assets/xek/inventario/ellipse27.png'
 import imgImage39Vectorized from '../assets/xek/inventario/image39.svg'
 import imgFireSimple from '../assets/xek/inventario/fire-simple.svg'
@@ -22,6 +27,9 @@ import imgUnion1 from '../assets/xek/inventario/union1.svg'
 import '../styles/xek-inventario.css'
 
 export default function InventarioPage() {
+  const { player } = useOutletContext()
+  const board = useMarketBoard()
+  const h = heather(player)
   return (
     <div className="xek-inventario">
       <div className="xek-inventario-scale">
@@ -29,9 +37,9 @@ export default function InventarioPage() {
 <div className="absolute h-[133px] left-[16px] top-[67px] w-[370px]" data-node-id="415:2392" data-name="heather">
         <div className="[word-break:break-word] absolute content-stretch flex flex-col inset-[11.28%_58.11%_55.64%_25.95%] items-start leading-[normal]" data-node-id="I415:2392;217:779">
           <p className="font-['Instrument_Sans:SemiBold'] font-semibold relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="I415:2392;217:780" style={{ fontVariationSettings: '"wdth" 100' }}>
-            Paquito
+            {player?.username || 'Paquito'}
           </p>
-          <p className="font-['Instrument_Sans:Regular'] font-normal min-w-full relative shrink-0 text-[#8c8383] text-[16px] w-[min-content] whitespace-pre-wrap" data-node-id="I415:2392;217:781" style={{ fontVariationSettings: '"wdth" 100' }}>{`Nivel  5`}</p>
+          <p className="font-['Instrument_Sans:Regular'] font-normal min-w-full relative shrink-0 text-[#8c8383] text-[16px] w-[min-content] whitespace-pre-wrap" data-node-id="I415:2392;217:781" style={{ fontVariationSettings: '"wdth" 100' }}>{h.levelLabel}</p>
         </div>
         <div className="absolute contents inset-[6.02%_74.51%_21.8%_1.62%]" data-node-id="I415:2392;426:1888">
           <div className="absolute inset-[6.02%_74.51%_21.8%_1.62%]" data-node-id="I415:2392;426:1889" data-name="image 39 [Vectorized]">
@@ -47,7 +55,7 @@ export default function InventarioPage() {
               <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFireSimple} />
             </div>
             <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold h-[18px] leading-[normal] relative shrink-0 text-[13px] text-black w-[14px]" data-node-id="I415:2392;217:787" style={{ fontVariationSettings: '"wdth" 100' }}>
-              12
+              {h.streak}
             </p>
           </div>
           <div className="content-stretch flex gap-[4px] items-center relative shrink-0" data-node-id="I415:2392;217:788">
@@ -55,7 +63,7 @@ export default function InventarioPage() {
               <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup68} />
             </div>
             <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold h-[16px] leading-[normal] relative shrink-0 text-[13px] text-black w-[24px]" data-node-id="I415:2392;217:792" style={{ fontVariationSettings: '"wdth" 100' }}>
-              432
+              {board.currentStats.gold}
             </p>
           </div>
         </div>
@@ -69,7 +77,7 @@ export default function InventarioPage() {
               Barra de experiencia
             </p>
             <p className="relative shrink-0 text-[#8d8989]" data-node-id="I415:2392;217:799">
-              2340/3000 XP
+              {h.xpLabel}
             </p>
           </div>
         </div>
@@ -267,6 +275,25 @@ export default function InventarioPage() {
         <p className="[word-break:break-word] absolute font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] left-[281.5px] text-[#060071] text-[24px] top-[1251px] whitespace-nowrap" data-node-id="415:2443" style={{ fontVariationSettings: '"wdth" 100' }}>
           Logros
         </p>
+      </div>
+      {board.feedback ? <p className="xek-live-feedback">{board.feedback}</p> : null}
+      <div className="xek-live-panel">
+        <p className="xek-live-gold">{board.currentStats.gold} oro</p>
+        {board.marketError ? <p className="xek-live-error" role="alert">{board.marketError}</p> : null}
+        <CharacterInventoryView
+          tab="inventory"
+          market={board.market}
+          marketLoading={board.marketLoading}
+          gold={board.currentStats.gold}
+          level={board.currentStats.level}
+          filter={board.filter}
+          setFilter={board.setFilter}
+          onBuy={board.buy}
+          onSell={board.sell}
+          onToggleEquip={board.toggleEquip}
+          onUpgrade={board.upgrade}
+          busy={board.pendingAction}
+        />
       </div>
         </div>
       </div>

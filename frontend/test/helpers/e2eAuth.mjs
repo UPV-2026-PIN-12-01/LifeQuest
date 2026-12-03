@@ -53,7 +53,7 @@ export async function signupAndLogin() {
   if (!profileRes.ok) {
     throw new Error(`profile ${profileRes.status} ${JSON.stringify(profile)}`)
   }
-  return { email, password, session, userId: profile.userId }
+  return { email, password, session, userId: profile.userId, playerName }
 }
 
 export async function seedGoldAndLevel(userId, { gold, level }) {
@@ -103,6 +103,40 @@ export async function marketRequest(session, path, options) {
     )
   }
   return result.payload
+}
+
+export async function createTaskApi(session, title) {
+  const pad = (value) => String(value).padStart(2, '0')
+  const start = new Date()
+  start.setDate(start.getDate() + 1)
+  start.setHours(10, 0, 0, 0)
+  const end = new Date(start)
+  end.setHours(10, 30, 0, 0)
+  const iso = `${start.getFullYear()}-${pad(start.getMonth() + 1)}-${pad(start.getDate())}`
+  const hhmm = (date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`
+  const response = await fetch(`${apiOrigin}/api/players/me/tasks`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${session.access_token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      title,
+      description: '',
+      icon: '⚔️',
+      color: 'blue',
+      date: iso,
+      startTime: hhmm(start),
+      endTime: hhmm(end),
+      priority: 'medium',
+      activityType: 'STUDY',
+    }),
+  })
+  const payload = await response.json().catch(() => null)
+  if (!response.ok) {
+    throw new Error(`create task ${response.status} ${JSON.stringify(payload)}`)
+  }
+  return payload
 }
 
 export async function openAs(page, session, path) {

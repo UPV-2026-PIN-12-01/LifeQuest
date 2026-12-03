@@ -332,10 +332,12 @@
   width: 207px;
   height: 33px;
   margin: 0;
-  padding: 8px 43px 9px 16px;
+  padding: 8px 16px 9px;
   border: 1px solid #fff;
   border-radius: 30px;
   color: #fff;
+  background: transparent;
+  font: inherit;
   font-size: 13px;
   box-sizing: border-box;
 }

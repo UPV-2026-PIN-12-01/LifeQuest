@@ -1,4 +1,7 @@
-import { Link } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
+import LogrosSheet from '../components/xek/LogrosSheet.jsx'
+import { heather } from '../utils/heather.js'
+import '../styles/xek-live.css'
 import imgEllipse27 from '../assets/xek/perfil/ellipse27.png'
 import imgUnion from '../assets/xek/perfil/union.svg'
 import imgFlecha from '../assets/xek/perfil/flecha.svg'
@@ -15,6 +18,8 @@ import imgVector from '../assets/xek/perfil/vector.svg'
 import '../styles/xek-perfil.css'
 
 export default function PerfilPage() {
+  const { player } = useOutletContext()
+  const h = heather(player)
   return (
     <div className="xek-perfil">
       <div className="xek-perfil-scale">
@@ -72,9 +77,9 @@ export default function PerfilPage() {
       <div className="absolute h-[133px] left-[16px] top-[67px] w-[370px]" data-node-id="415:1746" data-name="heather">
         <div className="[word-break:break-word] absolute content-stretch flex flex-col inset-[11.28%_58.11%_55.64%_25.95%] items-start leading-[normal]" data-node-id="I415:1746;217:779">
           <p className="font-['Instrument_Sans:SemiBold'] font-semibold relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="I415:1746;217:780" style={{ fontVariationSettings: '"wdth" 100' }}>
-            Paquito
+            {h.name}
           </p>
-          <p className="font-['Instrument_Sans:Regular'] font-normal min-w-full relative shrink-0 text-[#8c8383] text-[16px] w-[min-content] whitespace-pre-wrap" data-node-id="I415:1746;217:781" style={{ fontVariationSettings: '"wdth" 100' }}>{`Nivel  5`}</p>
+          <p className="font-['Instrument_Sans:Regular'] font-normal min-w-full relative shrink-0 text-[#8c8383] text-[16px] w-[min-content] whitespace-pre-wrap" data-node-id="I415:1746;217:781" style={{ fontVariationSettings: '"wdth" 100' }}>{h.levelLabel}</p>
         </div>
         <div className="absolute contents inset-[6.02%_74.51%_21.8%_1.62%]" data-node-id="I415:1746;426:1888">
           <div className="absolute inset-[6.02%_74.51%_21.8%_1.62%]" data-node-id="I415:1746;426:1889" data-name="image 39 [Vectorized]">
@@ -90,7 +95,7 @@ export default function PerfilPage() {
               <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFireSimple} />
             </div>
             <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold h-[18px] leading-[normal] relative shrink-0 text-[13px] text-black w-[14px]" data-node-id="I415:1746;217:787" style={{ fontVariationSettings: '"wdth" 100' }}>
-              12
+              {h.streak}
             </p>
           </div>
           <div className="content-stretch flex gap-[4px] items-center relative shrink-0" data-node-id="I415:1746;217:788">
@@ -98,7 +103,7 @@ export default function PerfilPage() {
               <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup68} />
             </div>
             <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold h-[16px] leading-[normal] relative shrink-0 text-[13px] text-black w-[24px]" data-node-id="I415:1746;217:792" style={{ fontVariationSettings: '"wdth" 100' }}>
-              432
+              {h.gold}
             </p>
           </div>
         </div>
@@ -112,7 +117,7 @@ export default function PerfilPage() {
               Barra de experiencia
             </p>
             <p className="relative shrink-0 text-[#8d8989]" data-node-id="I415:1746;217:799">
-              2340/3000 XP
+              {h.xpLabel}
             </p>
           </div>
         </div>
@@ -121,6 +126,7 @@ export default function PerfilPage() {
           <img alt="" className="absolute left-[10px] top-[11px] h-[20px] w-[22px] max-w-none" src={imgVector} />
         </Link>
       </div>
+      <LogrosSheet />
         </div>
       </div>
     </div>

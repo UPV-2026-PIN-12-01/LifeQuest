@@ -1,4 +1,12 @@
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useOutletContext } from 'react-router-dom'
+import TaskFormModal from '../components/home/TaskFormModal.jsx'
+import LogrosSheet from '../components/xek/LogrosSheet.jsx'
+import { useWeekTasks } from '../hooks/useWeekTasks.js'
+import { heather } from '../utils/heather.js'
+import { getChallenges } from '../services/challenges.js'
+import { weekRangeLabel } from '../utils/week.js'
+import '../styles/xek-live.css'
 import imgEllipse27 from '../assets/xek/dashboard/ellipse27.png'
 import imgImage39Vectorized from '../assets/xek/dashboard/image39.svg'
 import imgFireSimple from '../assets/xek/dashboard/fire-simple.svg'
@@ -8,9 +16,20 @@ import imgVector from '../assets/xek/dashboard/vector.svg'
 import imgPraderaDashboard from '../assets/xek/dashboard/pradera-dashboard.svg'
 import imgUnion from '../assets/xek/dashboard/union.svg'
 import imgGrafico from '../assets/xek/dashboard/grafico.svg'
+import '../styles/home.css'
 import '../styles/xek-dashboard.css'
 
+const DIFFICULTY_LABEL = { high: 'Difícil', medium: 'Media', low: 'Fácil' }
+
 export default function DashboardPage() {
+  const { player } = useOutletContext()
+  const [adding, setAdding] = useState(false)
+  const [challengeCount, setChallengeCount] = useState(0)
+  const { weekStart, summary, reload } = useWeekTasks()
+  const h = heather(player)
+  useEffect(() => {
+    getChallenges(false).then((items) => setChallengeCount(items.length)).catch(() => {})
+  }, [])
   return (
     <div className="xek-dashboard">
       <div className="xek-dashboard-scale">
@@ -18,9 +37,9 @@ export default function DashboardPage() {
 <div className="absolute h-[133px] left-[16px] top-[67px] w-[370px]" data-node-id="415:2598" data-name="heather">
         <div className="[word-break:break-word] absolute content-stretch flex flex-col inset-[11.28%_58.11%_55.64%_25.95%] items-start leading-[normal]" data-node-id="I415:2598;217:779">
           <p className="font-['Instrument_Sans:SemiBold'] font-semibold relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="I415:2598;217:780" style={{ fontVariationSettings: '"wdth" 100' }}>
-            Paquito
+            {h.name}
           </p>
-          <p className="font-['Instrument_Sans:Regular'] font-normal min-w-full relative shrink-0 text-[#8c8383] text-[16px] w-[min-content] whitespace-pre-wrap" data-node-id="I415:2598;217:781" style={{ fontVariationSettings: '"wdth" 100' }}>{`Nivel  5`}</p>
+          <p className="font-['Instrument_Sans:Regular'] font-normal min-w-full relative shrink-0 text-[#8c8383] text-[16px] w-[min-content] whitespace-pre-wrap" data-node-id="I415:2598;217:781" style={{ fontVariationSettings: '"wdth" 100' }}>{h.levelLabel}</p>
         </div>
         <div className="absolute contents inset-[6.02%_74.51%_21.8%_1.62%]" data-node-id="I415:2598;426:1888">
           <div className="absolute inset-[6.02%_74.51%_21.8%_1.62%]" data-node-id="I415:2598;426:1889" data-name="image 39 [Vectorized]">
@@ -36,7 +55,7 @@ export default function DashboardPage() {
               <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFireSimple} />
             </div>
             <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold h-[18px] leading-[normal] relative shrink-0 text-[13px] text-black w-[14px]" data-node-id="I415:2598;217:787" style={{ fontVariationSettings: '"wdth" 100' }}>
-              12
+              {h.streak}
             </p>
           </div>
           <div className="content-stretch flex gap-[4px] items-center relative shrink-0" data-node-id="I415:2598;217:788">
@@ -44,7 +63,7 @@ export default function DashboardPage() {
               <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup68} />
             </div>
             <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold h-[16px] leading-[normal] relative shrink-0 text-[13px] text-black w-[24px]" data-node-id="I415:2598;217:792" style={{ fontVariationSettings: '"wdth" 100' }}>
-              432
+              {h.gold}
             </p>
           </div>
         </div>
@@ -58,7 +77,7 @@ export default function DashboardPage() {
               Barra de experiencia
             </p>
             <p className="relative shrink-0 text-[#8d8989]" data-node-id="I415:2598;217:799">
-              2340/3000 XP
+              {h.xpLabel}
             </p>
           </div>
         </div>
@@ -72,7 +91,7 @@ export default function DashboardPage() {
       </div>
       <div className="[word-break:break-word] absolute contents font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] left-[151px] text-white top-[185px] whitespace-nowrap" data-node-id="458:3877" data-name="Títulos">
         <p className="absolute left-[151px] text-[20px] top-[246px]" data-node-id="415:2675" style={{ fontVariationSettings: '"wdth" 100' }}>
-          Semana: 14 nov - 20 nov
+          Semana: {weekRangeLabel(weekStart)}
         </p>
         <p className="absolute left-[250px] text-[24px] top-[185px]" data-node-id="415:2607" style={{ fontVariationSettings: '"wdth" 100' }}>
           Dashboard
@@ -93,7 +112,7 @@ export default function DashboardPage() {
             No superados
           </p>
           <p className="[word-break:break-word] absolute font-['Instrument_Sans:Bold'] font-bold h-[42.922px] leading-[normal] left-[calc(50%+141.35px)] text-[#060071] text-[40px] top-[1679.29px] w-[28.557px]" data-node-id="415:2666" style={{ fontVariationSettings: '"wdth" 100' }}>
-            1
+            {summary.notDone}
           </p>
         </div>
         <div className="-translate-x-1/2 absolute contents left-[calc(50%-101.5px)] top-[1497px]" data-node-id="415:2647" data-name="Desafíos creados">
@@ -103,7 +122,7 @@ export default function DashboardPage() {
             <p className="leading-[normal]">creados</p>
           </div>
           <p className="[word-break:break-word] absolute font-['Instrument_Sans:Bold'] font-bold h-[44px] leading-[normal] left-[calc(50%-62px)] text-[#060071] text-[40px] top-[1674px] w-[25px]" data-node-id="415:2650" style={{ fontVariationSettings: '"wdth" 100' }}>
-            7
+            {challengeCount}
           </p>
         </div>
         <div className="-translate-x-1/2 absolute contents left-[calc(50%+89px)] top-[1497.29px]" data-node-id="415:2659" data-name="Completos">
@@ -112,7 +131,7 @@ export default function DashboardPage() {
             Completos
           </p>
           <p className="[word-break:break-word] absolute font-['Instrument_Sans:Bold'] font-bold h-[42.922px] leading-[normal] left-[calc(50%+130.65px)] text-[#060071] text-[40px] top-[1559.48px] w-[28.557px]" data-node-id="415:2662" style={{ fontVariationSettings: '"wdth" 100' }}>
-            3
+            {summary.completed}
           </p>
         </div>
         <div className="-translate-x-1/2 absolute contents left-[calc(50%+1px)] top-[1172.29px]" data-node-id="415:2619" data-name="Tareas completadas por día">
@@ -178,6 +197,12 @@ export default function DashboardPage() {
           <p className="[word-break:break-word] absolute font-['Instrument_Sans:Bold'] font-bold h-[42.922px] leading-[normal] left-[calc(50%-64.51px)] text-[#060071] text-[40px] top-[1110.48px] w-[25.367px]" data-node-id="415:2658" style={{ fontVariationSettings: '"wdth" 100' }}>
             +
           </p>
+          <button
+            type="button"
+            className="absolute left-[calc(50%-185px)] top-[1048px] z-[5] h-[113px] w-[167px] border-0 bg-transparent cursor-pointer"
+            aria-label="Añadir tarea"
+            onClick={() => setAdding(true)}
+          />
         </div>
         <div className="-translate-x-1/2 absolute contents left-[calc(50%+88.81px)] top-[960.29px]" data-node-id="415:2651" data-name="Dificultad frecuente">
           <div className="-translate-x-1/2 absolute bg-[#bad3ff] h-[201px] left-[calc(50%+88.81px)] rounded-[21px] top-[960.29px] w-[187.625px]" data-node-id="415:2652" />
@@ -186,7 +211,7 @@ export default function DashboardPage() {
             <p className="leading-[normal]">frecuente</p>
           </div>
           <p className="[word-break:break-word] absolute font-['Instrument_Sans:Bold'] font-bold h-[52px] leading-[normal] left-[calc(50%+49px)] text-[#060071] text-[40px] top-[1101px] w-[116px]" data-node-id="415:2654" style={{ fontVariationSettings: '"wdth" 100' }}>
-            Difícil
+            {DIFFICULTY_LABEL[summary.frequent] ?? '—'}
           </p>
         </div>
         <div className="-translate-x-1/2 absolute contents left-[calc(50%+88.5px)] top-[841.29px]" data-node-id="415:2667" data-name="Completas">
@@ -195,7 +220,7 @@ export default function DashboardPage() {
             Completas
           </p>
           <p className="[word-break:break-word] absolute font-['Instrument_Sans:Bold'] font-bold h-[41.023px] leading-[normal] left-[calc(50%+130.67px)] text-[#060071] text-[40px] top-[900.73px] w-[29.333px]" data-node-id="415:2670" style={{ fontVariationSettings: '"wdth" 100' }}>
-            7
+            {summary.completed}
           </p>
         </div>
         <div className="-translate-x-1/2 absolute contents left-[calc(50%-100.5px)] top-[841px]" data-node-id="415:2643" data-name="Sin completar">
@@ -204,7 +229,7 @@ export default function DashboardPage() {
             Sin completar
           </p>
           <p className="[word-break:break-word] absolute font-['Instrument_Sans:Bold'] font-bold h-[74.45px] leading-[normal] left-[calc(50%-63.06px)] text-[#060071] text-[40px] top-[948.88px] w-[25.671px]" data-node-id="415:2646" style={{ fontVariationSettings: '"wdth" 100' }}>
-            7
+            {summary.pending}
           </p>
         </div>
         <div className="-translate-x-1/2 absolute contents left-[calc(50%-1.5px)] top-[704.29px]" data-node-id="415:2612" data-name="Tareas activas">
@@ -214,7 +239,7 @@ export default function DashboardPage() {
               Tareas activas
             </p>
             <p className="[word-break:break-word] absolute font-['Instrument_Sans:Bold'] font-bold leading-[normal] left-[calc(50%+94.24px)] text-[#060071] text-[40px] top-[775.29px] w-[70.665px]" data-node-id="415:2616" style={{ fontVariationSettings: '"wdth" 100' }}>
-              2/5
+              {summary.pending}/{summary.total || 0}
             </p>
           </div>
         </div>
@@ -234,6 +259,17 @@ export default function DashboardPage() {
           </p>
         </div>
       </div>
+      <LogrosSheet />
+      {adding ? (
+        <TaskFormModal
+          player={player}
+          onClose={() => setAdding(false)}
+          onSaved={() => {
+            setAdding(false)
+            reload()
+          }}
+        />
+      ) : null}
         </div>
       </div>
     </div>

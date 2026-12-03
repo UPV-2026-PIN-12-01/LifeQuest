@@ -1,4 +1,8 @@
-import { Link } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
+import HomeLiveAgenda from '../components/xek/HomeLiveAgenda.jsx'
+import { useWeekTasks } from '../hooks/useWeekTasks.js'
+import { heather } from '../utils/heather.js'
+import '../styles/xek-live.css'
 import imgEllipse27 from '../assets/xek/home/ellipse27.png'
 import imgPradera from '../assets/xek/home/pradera.svg'
 import imgVector20 from '../assets/xek/home/vector20.svg'
@@ -24,6 +28,9 @@ import imgVector2 from '../assets/xek/home/vector2.svg'
 import '../styles/xek-home.css'
 
 export default function HomePage() {
+  const { player } = useOutletContext()
+  const { tasks, replaceTask, reload } = useWeekTasks()
+  const h = heather(player)
   return (
     <div className="xek-home">
       <div className="xek-home-scale">
@@ -31,7 +38,7 @@ export default function HomePage() {
       <div className="absolute h-[2340.5px] left-[-22px] top-[1083px] w-[424px]" data-node-id="415:1375" data-name="pradera">
         <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgPradera} />
       </div>
-      <div className="absolute content-stretch flex flex-col gap-[56px] items-center leading-[0] left-[-1px] top-[1202px] w-[402px]" data-node-id="428:3274" data-name="Tareas, desafíos y objetivos">
+      <div className="xek-home-dump-tasks absolute content-stretch flex flex-col gap-[56px] items-center leading-[0] left-[-1px] top-[1202px] w-[402px]" data-node-id="428:3274" data-name="Tareas, desafíos y objetivos">
         <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid place-items-start relative shrink-0" data-node-id="415:1553" data-name="Tareas">
           <div className="col-1 grid-cols-[max-content] grid-rows-[max-content] inline-grid ml-0 mt-0 place-items-start relative row-1" data-node-id="415:1554">
             <div className="col-1 grid-cols-[max-content] grid-rows-[max-content] inline-grid ml-0 mt-0 place-items-start relative row-1" data-node-id="415:1555">
@@ -688,9 +695,9 @@ export default function HomePage() {
       <div className="absolute h-[133px] left-[16px] top-[65px] w-[370px]" data-node-id="415:1372" data-name="heather">
         <div className="[word-break:break-word] absolute content-stretch flex flex-col inset-[11.28%_58.11%_55.64%_25.95%] items-start leading-[normal]" data-node-id="I415:1372;217:779">
           <p className="font-['Instrument_Sans:SemiBold'] font-semibold relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="I415:1372;217:780" style={{ fontVariationSettings: '"wdth" 100' }}>
-            Paquito
+            {h.name}
           </p>
-          <p className="font-['Instrument_Sans:Regular'] font-normal min-w-full relative shrink-0 text-[#8c8383] text-[16px] w-[min-content] whitespace-pre-wrap" data-node-id="I415:1372;217:781" style={{ fontVariationSettings: '"wdth" 100' }}>{`Nivel  5`}</p>
+          <p className="font-['Instrument_Sans:Regular'] font-normal min-w-full relative shrink-0 text-[#8c8383] text-[16px] w-[min-content] whitespace-pre-wrap" data-node-id="I415:1372;217:781" style={{ fontVariationSettings: '"wdth" 100' }}>{h.levelLabel}</p>
         </div>
         <div className="absolute contents inset-[6.02%_74.51%_21.8%_1.62%]" data-node-id="I415:1372;426:1888">
           <div className="absolute inset-[6.02%_74.51%_21.8%_1.62%]" data-node-id="I415:1372;426:1889" data-name="image 39 [Vectorized]">
@@ -706,7 +713,7 @@ export default function HomePage() {
               <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFireSimple} />
             </div>
             <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold h-[18px] leading-[normal] relative shrink-0 text-[#152970] text-[13px] w-[14px]" data-node-id="I415:1372;217:787" style={{ fontVariationSettings: '"wdth" 100' }}>
-              12
+              {h.streak}
             </p>
           </div>
           <div className="content-stretch flex gap-[4px] items-center relative shrink-0" data-node-id="I415:1372;217:788">
@@ -714,7 +721,7 @@ export default function HomePage() {
               <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup68} />
             </div>
             <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold h-[16px] leading-[normal] relative shrink-0 text-[#152970] text-[13px] w-[24px]" data-node-id="I415:1372;217:792" style={{ fontVariationSettings: '"wdth" 100' }}>
-              432
+              {h.gold}
             </p>
           </div>
         </div>
@@ -728,7 +735,7 @@ export default function HomePage() {
               Barra de experiencia
             </p>
             <p className="relative shrink-0 text-[#8d8989]" data-node-id="I415:1372;217:799">
-              2340/3000 XP
+              {h.xpLabel}
             </p>
           </div>
         </div>
@@ -737,6 +744,7 @@ export default function HomePage() {
           <img alt="" className="absolute left-[10px] top-[11px] h-[20px] w-[22px] max-w-none" src={imgVector2} />
         </Link>
       </div>
+      <HomeLiveAgenda player={player} tasks={tasks} onTaskChanged={replaceTask} onReload={reload} />
         </div>
       </div>
     </div>

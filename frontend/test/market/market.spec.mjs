@@ -31,8 +31,7 @@ test('shop listing: Arma filter, Espada Comprar, Arco blocked', async ({
 }) => {
   const { session, userId } = await signupAndLogin()
   await seedGoldAndLevel(userId, { gold: 300, level: 3 })
-  await openAs(page, session, '/character')
-  await page.getByRole('button', { name: '🏪 Tienda' }).click()
+  await openAs(page, session, '/character/shop')
   await page.getByRole('button', { name: 'Arma', exact: true }).click()
 
   const sword = itemCard(page, 'Espada del Alba')
@@ -67,12 +66,11 @@ test('buy Espada del Alba then reload keeps gold 40 and the sword', async ({
 }) => {
   const { session, userId } = await signupAndLogin()
   await seedGoldAndLevel(userId, { gold: 300, level: 3 })
-  await openAs(page, session, '/character')
-  await page.getByRole('button', { name: '🏪 Tienda' }).click()
+  await openAs(page, session, '/character/shop')
   await itemCard(page, 'Espada del Alba').getByRole('button', { name: 'Comprar' }).click()
   await expect(page.getByText('40 oro')).toBeVisible()
 
-  await page.getByRole('button', { name: '🎒 Inventario' }).click()
+  await page.goto('/character/inventory', { waitUntil: 'networkidle' })
   await expect(itemCard(page, 'Espada del Alba')).toBeVisible()
   await expect(
     itemCard(page, 'Espada del Alba').getByRole('button', { name: 'Equipar' }),
@@ -80,7 +78,6 @@ test('buy Espada del Alba then reload keeps gold 40 and the sword', async ({
 
   await page.reload({ waitUntil: 'networkidle' })
   await expect(page.getByText('40 oro')).toBeVisible()
-  await page.getByRole('button', { name: '🎒 Inventario' }).click()
   await expect(itemCard(page, 'Espada del Alba')).toBeVisible()
 
   const market = await marketRequest(session, '')
@@ -148,8 +145,7 @@ test('sell unequipped Coraza adds 238 gold and leaves the inventory', async ({
   })
   await seedGoldAndLevel(userId, { gold: 50, level: 4 })
 
-  await openAs(page, session, '/character')
-  await page.getByRole('button', { name: '🎒 Inventario' }).click()
+  await openAs(page, session, '/character/inventory')
   const card = itemCard(page, 'Coraza del Guardián')
   await card.getByRole('button', { name: 'Vender' }).click()
   await page.getByRole('button', { name: 'Confirmar venta' }).click()
@@ -189,8 +185,7 @@ test('sell equipped Coraza is blocked on screen and on the endpoint', async ({
     body: { equipped: true },
   })
 
-  await openAs(page, session, '/character')
-  await page.getByRole('button', { name: '🎒 Inventario' }).click()
+  await openAs(page, session, '/character/inventory')
   const card = itemCard(page, 'Coraza del Guardián')
   await expect(card.getByRole('button', { name: 'Vender' })).toBeDisabled()
   await expect(card.getByText('Desequipa el objeto antes de venderlo.')).toBeVisible()

@@ -104,7 +104,7 @@
 .xek-friends-heading {
   position: absolute;
   left: 16px;
-  top: 148px;
+  top: 198px;
   z-index: 3;
   width: 170px;
 }
@@ -128,7 +128,7 @@
 .xek-friends-list {
   position: absolute;
   left: 17px;
-  top: 220px;
+  top: 268px;
   z-index: 3;
   display: flex;
   flex-direction: column;
