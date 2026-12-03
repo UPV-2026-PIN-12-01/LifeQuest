@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import AuthenticatedLayout from '../components/AuthenticatedLayout.jsx';
-import CharacterView from '../pages/CharacterView.jsx';
+import PerfilPage from '../pages/PerfilPage.jsx';
 import ChallengesPage from '../pages/ChallengesPage.jsx';
 import GuidePage from '../pages/GuidePage.jsx';
 import HomePage from '../pages/HomePage.jsx';
@@ -25,7 +25,7 @@ export default function AppRoutes() {
         
         <Route path="/login" element={<SignupPage />} />
         <Route element={<RequireSession><AuthenticatedLayout /></RequireSession>}>
-          <Route path="/character" element={<CharacterView />} />
+          <Route path="/character" element={<PerfilPage />} />
           <Route path="/challenges" element={<ChallengesPage />} />
           <Route path="/achievements" element={<AchievementsPage />} />
           <Route path="/chat" element={<GuidePage />} />

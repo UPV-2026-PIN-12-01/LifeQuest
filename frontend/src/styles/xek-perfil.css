@@ -1,0 +1,37 @@
+/* Figma 415:1737 Perfil - base 402x1147. Skip dump nav. */
+.xek-perfil {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #fff;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
+  color: #060071;
+}
+.xek-perfil-scale {
+  width: var(--phone-width);
+  height: calc(1147 / 402 * var(--phone-width));
+  overflow: hidden;
+  background: #fff;
+}
+.xek-perfil-art {
+  position: relative;
+  width: 402px;
+  height: 1147px;
+  overflow: hidden;
+  background: #fff;
+  transform: scale(calc(var(--phone-width) / 402px));
+  transform-origin: top left;
+}
+.xek-perfil-art img {
+  max-width: none;
+}
+.xek-perfil-art button {
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+}

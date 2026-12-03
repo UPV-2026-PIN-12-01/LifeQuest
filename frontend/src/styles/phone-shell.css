@@ -71,7 +71,11 @@
 .phone-app-body > .xek-battle,
 .phone-app-body > .xek-battle-fight,
 .phone-app-body > .xek-focus,
-.phone-app-body > .xek-focus-run {
+.phone-app-body > .xek-focus-run,
+.phone-app-body > .xek-perfil,
+.phone-app-body > .xek-inventario,
+.phone-app-body > .xek-tienda,
+.phone-app-body > .xek-dashboard {
   height: 100%;
   padding-bottom: 0;
 }
