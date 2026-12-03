@@ -46,8 +46,8 @@ public class BattleController {
                                                         @PathVariable Long monsterId
     ){
         Long userId = userService.getIdByAuthSubject(jwt.getSubject());
-        battleManagerService.createNewBattle(userId, "monster", monsterId);
-        return null;
+        BattleStatusDto status = battleManagerService.createNewBattle(userId, "monster", monsterId);
+        return ResponseEntity.ok(status);
     }
 
 
@@ -58,7 +58,7 @@ public class BattleController {
             @PathVariable int battleId,
             @AuthenticationPrincipal Jwt jwt
     ) {
-        if (jwt == null) {
+        if (jwt == null) {   
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 

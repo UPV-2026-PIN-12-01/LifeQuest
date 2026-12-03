@@ -35,12 +35,14 @@ public class BattleManagerService {
     public static final double TURN_STAMINA_RESTORED = 0.15;
     public static final double ATTACK_STAMINA_COST = 0.2;
     private final RewardService rewardService;
+    private final MonsterCatalog monsterCatalog;
 
     private final CharacterStatsService characterStatsService;
 
-    public BattleManagerService(CharacterStatsService characterStatsService, RewardService rewardService) {
+    public BattleManagerService(CharacterStatsService characterStatsService, RewardService rewardService, MonsterCatalog monsterCatalog) {
         this.characterStatsService = characterStatsService;
         this.rewardService = rewardService;
+        this.monsterCatalog = monsterCatalog;
     }
 
     public BattleStatusDto createNewBattle(Long creatorId, String type, Long typeId) {
@@ -57,24 +59,33 @@ public class BattleManagerService {
         List<PartyMember> enemies = new ArrayList<>();
         enemies.add(new PartyMember(enemy));
 
+        for (PartyMember member : allies){
+            member.setActualHp(member.getFighter().getHp());
+            member.setActualStamina(member.getFighter().getStamina());
+        }
+        for (PartyMember member : enemies){
+            member.setActualHp(member.getFighter().getHp());
+            member.setActualStamina(member.getFighter().getStamina());
+        }
+
         Party partyA = new Party(allies);
         Party partyB = new Party(enemies);
 
         Battle battle = createBattle(idGenerator.get(), partyA, partyB, 100L, 100L);
         List<String> trace = new ArrayList<>();
-
+        
         return buildStatusDto(battle, trace, "CREATED");
     }
 
     private Fighter resolveCreatorFighter(Long creatorId) {
-        // Sustituye esto por tu consulta real (ej. characterRepository / fighterService)
-        // y lanza una excepción si no existe el creador.
-        throw new UnsupportedOperationException("Resolver Fighter para creatorId=" + creatorId);
+        CharacterStats playerStats = characterStatsService.getByUserId(creatorId);
+        Player creatorPlayer = new Player(creatorId, playerStats.getPlayerName(), playerStats.getHp(), playerStats.getStamina(), playerStats.getStrength(), playerStats.getSpeed(), playerStats.getWisdom(), null);
+        return creatorPlayer;
     }
 
     private Fighter resolveEnemy(String type, Long typeId) {
         return switch (type.toLowerCase()) {
-            case "monster" -> new Monster(999L, "Diablo", 100L, 20, 20, 20, 200, 33);
+            case "monster" -> monsterCatalog.getMonsterStatsById(typeId);
             case "boss" -> throw new UnsupportedOperationException("Tipo 'boss' aún no implementado (typeId=" + typeId + ")");
             case "player" -> throw new UnsupportedOperationException("Tipo 'player' aún no implementado (typeId=" + typeId + ")");
             case "raid" -> throw new UnsupportedOperationException("Tipo 'raid' aún no implementado (typeId=" + typeId + ")");
@@ -85,6 +96,7 @@ public class BattleManagerService {
     public Battle createBattle(int id, Party partyA, Party partyB, Long xp, Long gold) {
         Battle battle = new Battle(id, partyA, partyB, xp, gold);
         setMonsterCommands(battle);
+        battle.setnOfCommandsToStart(1); //Arreglar
         activeBattles.put(idGenerator.getAndIncrement(), battle);
         return battle;
     }
@@ -142,26 +154,28 @@ public class BattleManagerService {
             return buildStatusDto(battle, List.of(), "FINISHED");
         }
         if (command == null || fighterId == null) {
-            return buildStatusDto(battle, List.of(), "BAD");
+            System.out.print("Sin comando");
+            return buildStatusDto(battle, List.of(), "NO_COMMAND");
+            
         }
 
         try {
             List<PartyMember> entities = getAllMembers(battle);
             PartyMember actor = findPartyMemberById(entities, fighterId);
             if (actor == null) {
-                return buildStatusDto(battle, List.of(), "BAD");
+                return buildStatusDto(battle, List.of(), "NO_ACTOR");
             }
 
             int commandsLeft = battle.insertCommand(command, actor);
             if (commandsLeft < 0) {
-                return buildStatusDto(battle, List.of(), "BAD");
+                return buildStatusDto(battle, List.of(), "BAD_COMMAND_N:" + battle.getnOfCommandsToStart());
             }
             if (commandsLeft == 0) {
                 setMonsterCommands(battle); //Darle comandos aquí por tenerlo preestablecido
                 BattleStatusDto result = executeBattleTurn(battle);
                 //Si no hay jugadores, se reclama sola
-                if  (battle.getPartyA().getPlayerMembers().size()==0 && battle.getWinner().equals(battle.getPartyA()) ||
-                     battle.getPartyB().getPlayerMembers().size()==0 && battle.getWinner().equals(battle.getPartyB())
+                if  (battle.getPartyA().getPlayerMembers().size()==0 && battle.getWinner()!=null && battle.getWinner().equals(battle.getPartyA()) ||
+                     battle.getPartyB().getPlayerMembers().size()==0 && battle.getWinner()!=null && battle.equals(battle.getPartyB())
                     )
                     claimAsMonster(battle.getId());
 
@@ -170,7 +184,7 @@ public class BattleManagerService {
             return buildStatusDto(battle, List.of(), "WAIT");
         } catch (Exception e) {
             System.out.println("Error al insertar comando: " + e.getMessage());
-            return buildStatusDto(battle, List.of(), "BAD");
+            return buildStatusDto(battle, List.of(), "EXCEPTION:"+e.getMessage());
         }
     }
 
@@ -232,6 +246,7 @@ public class BattleManagerService {
 
                 int staminaLost = 0;
 
+                //Casos según el comando
                 switch (command.getType()) {
                     case PASS -> {
                         commandTrace.add(command.getCommandMessage(battle.getTurn(), chainId));
@@ -268,7 +283,7 @@ public class BattleManagerService {
                         if (victimMember == null || getHp(victimMember) <= 0) {
                             continue;
                         }
-                        increaseHp(100, victimMember);
+                        increaseHp(100, victimMember); //Por implementar bien
                     }
 
                     default -> throw new InvalidEnumException("No soportada: " + command.getType());
@@ -324,7 +339,7 @@ public class BattleManagerService {
 
         String status = battle.isFinished() ? "FINISHED" : "OK";
 
-        return buildStatusDto(battle, commandTrace, status);
+        return buildStatusDto(battle, commandTrace, status+" : "+commands.get(0).getType());
     }
 
     private static BattleStatusDto buildStatusDto(Battle battle, List<String> trace, String status) {
