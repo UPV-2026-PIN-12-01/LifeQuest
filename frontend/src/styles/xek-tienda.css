@@ -1,0 +1,37 @@
+/* Figma 415:2677 Tienda 393x1828. Skip dump nav. */
+.xek-tienda {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #fff;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
+  color: #060071;
+}
+.xek-tienda-scale {
+  width: var(--phone-width);
+  height: calc(1828 / 393 * var(--phone-width));
+  overflow: hidden;
+  background: #fff;
+}
+.xek-tienda-art {
+  position: relative;
+  width: 393px;
+  height: 1828px;
+  overflow: hidden;
+  background: #fff;
+  transform: scale(calc(var(--phone-width) / 393px));
+  transform-origin: top left;
+}
+.xek-tienda-art img {
+  max-width: none;
+}
+.xek-tienda-art button {
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+}
