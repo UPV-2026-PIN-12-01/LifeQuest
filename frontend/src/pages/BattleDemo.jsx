@@ -2,7 +2,15 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { Link, Navigate, useNavigate, useOutletContext } from 'react-router-dom'
 import { ENEMIES } from "../data"
 import warriorImg from "../assets/warrior1.png"
-import { requestJson } from "../services/http"
+import { getJson, requestJson } from "../services/http"
+import {
+  getBattle,
+  createBattle,
+  insertCommand,
+  joinBattle,
+  claimBattle,
+} from '../services/battle.js'
+
 const LOG_COLORS = {
   attack: "text-slate-700",
   damage: "text-rose-600",
@@ -73,7 +81,6 @@ function CombatStats({ strength, speed, intelligence, rivalIntelligence }) {
   )
 }
 export default function Combat({
-  stats ={hp:500, strength:200, stamina:10, speed:999, knowledge:10},
   playerName,
   inventory = [{category:"poción", quantity:5}],
   onUsePotion,
@@ -85,14 +92,108 @@ export default function Combat({
   const [showPotions, setShowPotions] = useState(false)
   const [monsterAvailable, setMonsterAvailable] = useState(true)
   const [bossAvailable, setBossAvailable] = useState(true)
+  const [stats, setStats] = useState(null)
   const logId = useRef(0)
   const rewarded = useRef(false)
+  const [battleState, setBattleState] = useState(null)
   const potions = useMemo(
     () =>
       inventory.filter((i) => i.category === "Poción" && (i.quantity ?? 0) > 0),
     [inventory],
   )
-  const playerIntelligence = stats.knowledge
+
+  useEffect(() => {
+    let cancelled = false
+  
+    getJson("/api/character/stats")
+        .then((data) => {
+          if (!cancelled) {
+            setStats({
+            ...data,
+          })
+        }
+      })
+      .catch((error) => {
+        if (!cancelled) setStatsError(error.message)
+          console.log("No se pudieron cargar")
+      })
+  
+    return () => {
+        cancelled = true
+    }
+  }, [])
+
+  const playerIntelligence = stats?.wisdom ?? 0;
+
+  async function handleCreateBattle(payload) {
+    try {
+      const data = await createBattle(payload)
+      console.log(data);
+      setBattleState(data)
+      return data
+    } catch (error) {
+      console.error('Error en handleCreateBattle:', error.status ?? '', error.message)
+      throw error
+    }
+  }
+
+async function handleInsertCommand(payload, targetId) {
+  const isObject = typeof payload === 'object' && payload !== null
+  const battleId = isObject
+    ? payload.battleId ?? payload.id ?? battleState?.battleId
+    : battleState?.battleId
+
+  const rawCommand = isObject ? (payload.command ?? payload) : payload
+  const resolvedTargetId =
+    targetId ?? (isObject ? (payload.targetId ?? rawCommand?.targetId) : undefined)
+
+  if (battleId === undefined || battleId === null) {
+    console.warn('handleInsertCommand: falta battleId', payload)
+    return
+  }
+
+  try {
+    const data = await insertCommand(battleId, rawCommand, resolvedTargetId)
+    if (data && typeof data === 'object') {
+      setBattleState(data)
+      console.log(data)
+    }
+    return data
+  } catch (error) {
+    console.error('Error en handleInsertCommand:', error.status ?? '', error.message)
+    throw error
+  }
+}
+
+// Si en algún sitio de BattleDemo.jsx ya llamas a handleInstertCommand:
+const handleInstertCommand = handleInsertCommand
+
+  async function handleClaimBattleReward(payload) {
+    const battleId =
+      typeof payload === 'object' && payload !== null
+        ? payload.battleId ?? payload.id
+        : payload
+
+    if (battleId === undefined || battleId === null) {
+      console.warn('handleClaimBattleReward: falta battleId', payload)
+      return
+    }
+
+    try {
+      const data = await claimBattle(battleId)
+      if (data && typeof data === 'object') {
+        setBattleState(data)
+        console.log(data);
+      }
+      return data
+    } catch (error) {
+      console.log('claiming battleId:', battleId)
+      console.error('Error en handleClaimBattleReward:', error.status ?? '', error.message)
+      throw error
+    }
+  }
+
+
   function addLogs(entries) {
     setLogs((current) => [
       ...current,
@@ -133,9 +234,12 @@ export default function Combat({
       },
       turn: first,
       status: "active",
+
+
     })
   }
   function performAttack(attacker) {
+    playerIntelligence 
     setBattle((current) => {
       if (!current || current.status !== "active" || current.turn !== attacker)
         return current
@@ -228,8 +332,11 @@ export default function Combat({
   useEffect(() => {
     if (!battle || battle.status === "active" || rewarded.current) return
     rewarded.current = true
-    if (battle.status === "victory")
-      console.log(battle.enemy.goldReward);
+    if (battle.status === "victory"){
+      handleInsertCommand('ATTACK', 3);
+    }
+      
+      
     if (battle.enemy.kind === "monster") setMonsterAvailable(false)
     else setBossAvailable(false)
   }, [battle?.status])
@@ -721,6 +828,11 @@ export default function Combat({
                       e.preventDefault()
                       e.stopPropagation()
                       startBattle(enemy)
+                      //batalla
+                      handleCreateBattle({
+                        type: 'monster',
+                        typeId: 3,
+                      })
                     }}
                     className="w-full mt-4 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-40"
                     style={{

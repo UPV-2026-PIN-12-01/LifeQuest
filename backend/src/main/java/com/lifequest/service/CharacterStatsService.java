@@ -109,12 +109,15 @@ public class CharacterStatsService {
 			throw new InvalidRequestException("Gold increment must be non-negative");
 		}
 		CharacterStats stats = getByUserId(userId);
+		long before = stats.getGold();
 		try {
-			stats.setGold(Math.addExact(stats.getGold(), gold));
+			stats.setGold(Math.addExact(before, gold));
 		} catch (ArithmeticException ex) {
 			throw new InvalidRequestException("Gold increment exceeds the supported range");
 		}
-		return characterStatsRepository.save(stats);
+		CharacterStats saved = characterStatsRepository.saveAndFlush(stats);
+		System.out.println("ADD_GOLD userId=" + userId + " statsId=" + saved.getId() + " before=" + before + " after=" + saved.getGold());
+		return saved;
 	}
 
 
