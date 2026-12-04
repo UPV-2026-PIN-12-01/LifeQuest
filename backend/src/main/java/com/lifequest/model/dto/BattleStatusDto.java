@@ -10,7 +10,9 @@ public record BattleStatusDto(
     String winnerParty,     // "PARTY_A", "PARTY_B", "DRAW" o null si sigue en curso
     List<MemberStatusDto> partyA,
     List<MemberStatusDto> partyB,
-    List<String> trace
+    List<String> trace,
+    Long xpReward,
+    Long goldReward
 ) {
     public record MemberStatusDto(
         Long memberId,
@@ -20,6 +22,9 @@ public record BattleStatusDto(
         long maxHp,
         int actualStamina,
         int maxStamina,
+        int strength,
+        int speed,
+        int wisdom,
         boolean alive
     ) {}
 }

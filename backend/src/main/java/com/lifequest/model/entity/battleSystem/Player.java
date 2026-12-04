@@ -4,9 +4,69 @@ public class Player extends Fighter {
 
     protected String playerPassive;
 
+    protected String playerClassString;
+
+    private Long itemsHp;
+
+    private int itemsStrength;
+
+    private int itemsStamina;
+
+    private int itemsSpeed;
+
+    private int itemsWisdom;
+
     public Player(Long id, String name, Long hp, int strength, int stamina, int speed, int wisdom, String passive) {
         super(id, name, hp, strength, stamina, speed, wisdom);
         this.playerPassive = passive != null ? passive : "";
+    }
+
+    public String getPlayerClassString(){
+        return this.playerClassString;
+    }
+
+    public void setPlayerClassString(String playerClassString){
+        this.playerClassString = playerClassString;
+    }
+
+    public Long getItemsHp() {
+        return itemsHp;
+    }
+
+    public void setItemsHp(Long itemsHp) {
+        this.itemsHp = itemsHp;
+    }
+
+    public int getItemsStrength() {
+        return itemsStrength;
+    }
+
+    public void setItemsStrength(int itemsStrength) {
+        this.itemsStrength = itemsStrength;
+    }
+
+    public int getItemsStamina() {
+        return itemsStamina;
+    }
+
+    public void setItemsStamina(int itemsStamina) {
+        this.itemsStamina = itemsStamina;
+    }
+
+    public int getItemsSpeed() {
+        return itemsSpeed;
+    }
+
+    public void setItemsSpeed(int itemsSpeed) {
+        this.itemsSpeed = itemsSpeed;
+    }
+
+    public int getItemsWisdom() {
+        return itemsWisdom;
+    }
+
+    public void setItemsWisdom(int itemsWisdom) {
+        this.itemsWisdom = itemsWisdom;
     }
 
     public String getPlayerPassive() {
@@ -15,5 +75,56 @@ public class Player extends Fighter {
 
     public void setPlayerPassive(String playerPassive) {
         this.playerPassive = playerPassive != null ? playerPassive : "";
+    }
+
+
+    @Override
+    public Long getHp() {
+        return this.hp + (this.itemsHp != null ? this.itemsHp : 0L);
+    }
+
+    @Override
+    public void setHp(Long hp) {
+        this.hp = hp;
+    }
+
+    @Override
+    public int getStrength() {
+        return this.strength + this.itemsStrength;
+    }
+
+    @Override
+    public void setStrength(int strength) {
+        this.strength = strength;
+    }
+
+    @Override
+    public int getStamina() {
+        return this.stamina + this.itemsStamina;
+    }
+
+    @Override
+    public void setStamina(int stamina) {
+        this.stamina = stamina;
+    }
+
+    @Override
+    public int getSpeed() {
+        return this.speed + this.itemsSpeed;
+    }
+
+    @Override
+    public void setSpeed(int speed) {
+        this.speed = speed;
+    }
+
+    @Override
+    public int getWisdom() {
+        return this.wisdom + itemsWisdom;
+    }
+
+    @Override
+    public void setWisdom(int wisdom) {
+        this.wisdom = wisdom;
     }
 }

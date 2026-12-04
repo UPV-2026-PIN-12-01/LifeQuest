@@ -1,21 +1,23 @@
-import { getJson, requestJson } from './http.js'
+import { requestJson } from './http.js'
 
 export function getBattle(battleId) {
-  return getJson(`/api/battle/${battleId}`)
+  return requestJson(`/api/battle/${encodeURIComponent(battleId)}`)
 }
 
-export function createBattle(monsterIdOrRequest) {
-  const monsterId =
-    typeof monsterIdOrRequest === 'object' && monsterIdOrRequest !== null
-      ? monsterIdOrRequest.typeId ?? monsterIdOrRequest.monsterId
-      : monsterIdOrRequest
-
-  return requestJson(`/api/battle/create/monster/${encodeURIComponent(monsterId)}`, {
+export function createBattle(typeOrRequest, typeId) {
+  const type = typeof typeOrRequest === 'object' && typeOrRequest !== null
+    ? typeOrRequest.type ?? 'monster'
+    : typeOrRequest ?? 'monster'
+  const id = typeof typeOrRequest === 'object' && typeOrRequest !== null
+    ? typeOrRequest.typeId ?? typeOrRequest.monsterId
+    : typeId
+  if (id === undefined || id === null) throw new Error('createBattle requiere un typeId válido')
+  return requestJson(`/api/battle/create/${encodeURIComponent(type)}/${encodeURIComponent(id)}`, {
     method: 'POST',
   })
 }
 
-export function insertCommand(battleId, commandOrPayload, targetId) {
+export function insertCommand(battleId, commandOrPayload, targetId, potionId) {
   const rawCommand =
     typeof commandOrPayload === 'object' && commandOrPayload !== null
       ? commandOrPayload.command ?? commandOrPayload.action ?? commandOrPayload.type
@@ -25,6 +27,11 @@ export function insertCommand(battleId, commandOrPayload, targetId) {
     targetId ??
     (typeof commandOrPayload === 'object' && commandOrPayload !== null
       ? commandOrPayload.targetId
+      : undefined)
+  const resolvedPotionId =
+    potionId ??
+    (typeof commandOrPayload === 'object' && commandOrPayload !== null
+      ? commandOrPayload.potionId
       : undefined)
 
   if (
@@ -43,13 +50,16 @@ export function insertCommand(battleId, commandOrPayload, targetId) {
 
   return requestJson(`/api/battle/send/command/${command}/${target}/${id}`, {
     method: 'POST',
+    body: resolvedPotionId == null ? undefined : { potionId: resolvedPotionId },
   })
 }
 
-export function joinBattle(battleId, payload = {}) {
-  return requestJson(`/api/battle/${battleId}/join`, {
+export function joinBattle(battleId, side = 'A') {
+  if (!['A', 'B'].includes(String(side).toUpperCase())) {
+    throw new Error('joinBattle requiere un equipo A o B válido')
+  }
+  return requestJson(`/api/battle/join/${encodeURIComponent(battleId)}/${String(side).toUpperCase()}`, {
     method: 'POST',
-    body: payload,
   })
 }
 

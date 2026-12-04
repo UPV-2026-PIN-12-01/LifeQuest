@@ -1,15 +1,12 @@
 package com.lifequest.model.entity.battleSystem;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class PartyMember {
     private Long memberId;
     private Fighter fighter;
     private Command command;
-    private Long ActualHp;
+    private Long actualHp;
     private String fighterType;
-    private int ActualStamina;
+    private int actualStamina;
     private double critExtraDamage;
     private double dmgBuff;
     private double dmgReduction;
@@ -44,19 +41,19 @@ public class PartyMember {
     }
 
     public Long getActualHp(){
-        return this.ActualHp;
+        return this.actualHp;
     }
 
-    public void setActualHp(Long Ahp){
-        this.ActualHp = Ahp;
+    public void setActualHp(Long actualHp){
+        this.actualHp = actualHp;
     }
 
     public int getActualStamina(){
-        return this.ActualStamina;
+        return this.actualStamina;
     }
 
-    public void setActualStamina(int Astamina){
-        this.ActualStamina = Astamina;
+    public void setActualStamina(int actualStamina){
+        this.actualStamina = actualStamina;
     }
 
     public double getCritExtraDamage(){
@@ -73,10 +70,6 @@ public class PartyMember {
 
     public void setMemberId(Long id){
         this.memberId = id;
-    }
-
-    public int getActuaStamina(){
-        return this.ActualStamina;
     }
 
     public double getDmgBuff(){

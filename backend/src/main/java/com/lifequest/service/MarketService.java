@@ -193,6 +193,15 @@ public class MarketService {
 				.orElseThrow(() -> new ResourceNotFoundException("Objeto de mercado no encontrado."));
 	}
 
+	@Transactional(readOnly = true)
+	public ToolIndexItem getBattlePotionDefinition(String catalogId) {
+		ToolIndexItem item = getCatalogItem(catalogId);
+		if (!isPotion(item)) {
+			throw new InvalidRequestException("El objeto seleccionado no es una poción.");
+		}
+		return item;
+	}
+
 	private PlayerInventoryItem newInventoryItem(CharacterStats character, ToolIndexItem item) {
 		PlayerInventoryItem inventoryItem = new PlayerInventoryItem();
 		inventoryItem.setCharacterId(character.getId());

@@ -7,12 +7,12 @@ public class BattleCalculator {
     public static final double BASE_CRITICAL_DAMAGE = 2.0;
     public static final double BASE_HIT_CHANCE = 1.0;
     public static final double MIN_HIT_CHANCE = 0.3;
-    public static final double STAMINA_DEFENSE_CONSTANT = 0.5;
+    public static final double STAMINA_DEFENSE_CONSTANT = 0.1;
     public static final double STRENGTH_OFENSE_CONSTANT = 0.5;
 
     public static int basicDamageCalc(int attack, int stamina, double dmgBuff, double dmgReduction){
-        return (int)Math.max((STRENGTH_OFENSE_CONSTANT*attack*(1+dmgBuff) - STAMINA_DEFENSE_CONSTANT*stamina)*(1 - Math.min(1, dmgReduction)), 
-                        DAMAGE_MIN);
+        return (int)Math.max((STRENGTH_OFENSE_CONSTANT*attack*(1+dmgBuff) - STAMINA_DEFENSE_CONSTANT*stamina)
+                            *(1 - Math.min(1, dmgReduction)), (double)DAMAGE_MIN);
     }
 
     public static double hitChanceCalc(int speedAtt, int speedDef){

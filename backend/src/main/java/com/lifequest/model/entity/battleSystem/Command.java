@@ -1,22 +1,25 @@
 package com.lifequest.model.entity.battleSystem;
 
-import org.apache.commons.lang3.builder.CompareToBuilder;
-import org.hibernate.internal.util.compare.ComparableComparator;
-
 public class Command implements Comparable<Command>{
     public CommandType type;
     public int priority;
     public int speed;
     public Fighter source;
     public Fighter target;
+    private Long potionId;
 
     public Command(CommandType type, int priority, int speed, Fighter source, Fighter target){
+        this(type, priority, speed, source, target, null);
+    }
+
+    public Command(CommandType type, int priority, int speed, Fighter source, Fighter target, Long potionId){
         super();
         this.type = type;
         this.priority = priority;
         this.speed = speed;
         this.source = source;
         this.target = target;
+        this.potionId = potionId;
     }
 
     public CommandType getType() {
@@ -37,6 +40,14 @@ public class Command implements Comparable<Command>{
 
     public Fighter getSource() {
         return this.source;
+    }
+
+    public Long getPotionId() {
+        return potionId;
+    }
+
+    public void setPotionId(Long potionId) {
+        this.potionId = potionId;
     }
 
     public void setType(CommandType type) {
@@ -60,22 +71,15 @@ public class Command implements Comparable<Command>{
     }
 
     public String getCommandMessage(int turn, int chainId){
-        BattleMessage battleMessage = new BattleMessage(turn, this.source.toString(), this.target.toString(), this.type.getLabel(), chainId);
+        String targetName = this.target == null ? this.source.toString() : this.target.toString();
+        BattleMessage battleMessage = new BattleMessage(turn, this.source.toString(), targetName, this.type.getLabel(), chainId);
         return battleMessage.showBattleMsg();
     }
 
     //Sort de mayor a menor
     public int compareTo(Command commandB){
-        if (this.getPriority() > commandB.getPriority())
-            return -1;
-        else if(this.getPriority() < commandB.getPriority())
-            return 1;
-        else if(this.getSpeed() > commandB.getSpeed())
-            return -1;
-        else if(this.getSpeed() < commandB.getSpeed())
-            return 1;
-        else
-            return 0;
+        int priorityOrder = Integer.compare(commandB.getPriority(), this.getPriority());
+        return priorityOrder != 0 ? priorityOrder : Integer.compare(commandB.getSpeed(), this.getSpeed());
     }
 
     public String toString(){

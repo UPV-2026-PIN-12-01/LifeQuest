@@ -2,6 +2,7 @@ package com.lifequest.service.battleService;
 
 import com.lifequest.model.dto.MonsterStatsDto;
 import com.lifequest.model.entity.battleSystem.*;
+import com.lifequest.exception.InvalidRequestException;
 
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -30,16 +31,16 @@ public class MonsterCatalog {
 
     public final void setUp(){
         //Monster table, hay que refactorizarlo
-        stats[0] = new MonsterStatsDto(30, 10, 5, 5, 7, 100L, 100L);
-        stats[1] = new MonsterStatsDto(40, 12, 8, 6, 7, 120L, 120L);
-        stats[2] = new MonsterStatsDto(45, 10, 5, 5, 7, 150L, 120L);
-        stats[3] = new MonsterStatsDto(60, 15, 5, 5, 7, 200L, 200L);
-        stats[4] = new MonsterStatsDto(50, 17, 5, 6, 8, 120L, 100L);
-        stats[5] = new MonsterStatsDto(35, 14, 9, 5, 7,110L, 130L);
-        stats[6] = new MonsterStatsDto(25, 10, 5, 5, 9,200L, 200L);
-        stats[7] = new MonsterStatsDto(25, 11, 5, 7, 7,180L, 140L);
-        stats[8] = new MonsterStatsDto(45, 10, 11, 5, 11,120L, 110L);
-        stats[9] = new MonsterStatsDto(50, 12, 5, 8, 7,300L, 80L);
+        stats[0] = new MonsterStatsDto(30, 10, 12, 9, 8, 100L, 100L);
+        stats[1] = new MonsterStatsDto(40, 12, 8, 6, 9, 120L, 120L);
+        stats[2] = new MonsterStatsDto(45, 10, 10, 15, 7, 150L, 120L);
+        stats[3] = new MonsterStatsDto(60, 22, 5, 5, 7, 200L, 200L);
+        stats[4] = new MonsterStatsDto(50, 17, 5, 8, 8, 120L, 100L);
+        stats[5] = new MonsterStatsDto(35, 14, 9, 11, 7,110L, 130L);
+        stats[6] = new MonsterStatsDto(25, 10, 20, 12, 9,200L, 200L);
+        stats[7] = new MonsterStatsDto(25, 11, 14, 7, 11,180L, 140L);
+        stats[8] = new MonsterStatsDto(45, 15, 11, 8, 11,120L, 110L);
+        stats[9] = new MonsterStatsDto(50, 10, 13, 8, 7,300L, 80L);
 
         for (Long i=0L; i<stats.length; i++){
             monsterStats.put(i, stats[(int)(long)i]);
@@ -47,21 +48,33 @@ public class MonsterCatalog {
     }
 
     public Monster getMonsterStatsById(Long id, int level){
-        if (monsterStats.size()==0)
+        if (monsterStats.isEmpty())
             setUp();
 
-        double booster = 1 + (level*0.01);
+        if (id == null || !monsterStats.containsKey(id)) {
+            throw new InvalidRequestException("Monstruo no encontrado: " + id);
+        }
+        double booster = 1 + (level*0.35);
         MonsterStatsDto stats = monsterStats.get(id);
-        Monster monster = new Monster(id, MONSTER_NAMES[(int)(long)id], (long)(stats.hp()*booster), (int)(stats.strength()*booster), (int)(stats.stamina()*booster), (int)(stats.speed()*booster), (int)(stats.wisdom()*booster), 10);
-        return monster;
+        return new Monster(id, MONSTER_NAMES[id.intValue()], (long)(stats.hp()*booster),
+                (int)(stats.strength()*booster), (int)(stats.stamina()*booster),
+                (int)(stats.speed()*booster), (int)(stats.wisdom()*booster), 10);
     }
 
     public Long getXpReward(Long id){
+        ensureCatalog();
         return monsterStats.get(id).getXpReward();
     }
 
     public Long getGoldReward(Long id){
+        ensureCatalog();
         return monsterStats.get(id).getGoldReward();
+    }
+
+    private void ensureCatalog() {
+        if (monsterStats.isEmpty()) {
+            setUp();
+        }
     }
 
 }

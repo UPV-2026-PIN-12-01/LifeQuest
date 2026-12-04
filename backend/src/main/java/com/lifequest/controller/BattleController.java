@@ -2,6 +2,7 @@ package com.lifequest.controller;
 
 import com.lifequest.model.dto.BattleRewardDto;
 import com.lifequest.model.dto.BattleStatusDto;
+import com.lifequest.model.dto.BattleCommandRequest;
 import com.lifequest.model.entity.battleSystem.CommandType;
 import com.lifequest.service.UserService;
 import com.lifequest.service.battleService.BattleManagerService;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
 import java.util.Locale;
@@ -41,12 +43,16 @@ public class BattleController {
         );
     }
 
-    @PostMapping("/create/monster/{monsterId}")
+    @PostMapping("/create/{type}/{monsterId}")
     public ResponseEntity<BattleStatusDto> createBattle(@AuthenticationPrincipal Jwt jwt,
+                                                        @PathVariable String type,
                                                         @PathVariable Long monsterId
     ){
+        if (jwt == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
         Long userId = userService.getIdByAuthSubject(jwt.getSubject());
-        BattleStatusDto status = battleManagerService.createNewBattle(userId, "monster", monsterId);
+        BattleStatusDto status = battleManagerService.createNewBattle(userId, type, monsterId);
         return ResponseEntity.ok(status);
     }
 
@@ -57,7 +63,8 @@ public class BattleController {
             @PathVariable String command,
             @PathVariable int battleId,
             @AuthenticationPrincipal Jwt jwt,
-            @PathVariable Long targetId
+            @PathVariable Long targetId,
+            @RequestBody(required = false) BattleCommandRequest request
     ) {
         if (jwt == null) {   
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
@@ -81,15 +88,18 @@ public class BattleController {
                             null,
                             List.of(),
                             List.of(),
-                            List.of("Comando no válido: " + command)
+                            List.of("Comando no válido: " + command),
+                            battle.getXpReward(),
+                            battle.getGoldReward()
                     )
             );
         }
 
         Long userId = userService.getIdByAuthSubject(jwt.getSubject());
-        BattleStatusDto status = battleManagerService.instertBattleCommand(
+        BattleStatusDto status = battleManagerService.insertBattleCommand(
                 battle,
-                battleManagerService.createCommand(battle, commandType, userId, targetId),
+                battleManagerService.createCommand(battle, commandType, userId, targetId,
+                        request == null ? null : request.potionId()),
                 userId
         );
         return ResponseEntity.ok(status);
@@ -122,6 +132,9 @@ public class BattleController {
 
     @PostMapping("/claim/{battleId}")
     public ResponseEntity<BattleRewardDto> claimReward(@PathVariable int battleId, @AuthenticationPrincipal Jwt jwt) {
+        if (jwt == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
         var battle = battleManagerService.findBattleById(battleId);
         if (battle == null) {
             return ResponseEntity.notFound().build();

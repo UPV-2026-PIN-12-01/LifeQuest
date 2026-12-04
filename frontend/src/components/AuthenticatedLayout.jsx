@@ -25,6 +25,31 @@ export default function AuthenticatedLayout() {
   const navigate = useNavigate()
   const [player, setPlayer] = useState(EMPTY_PLAYER)
   const [profileError, setProfileError] = useState(null)
+  const [rewardToast, setRewardToast] = useState(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem('lifequest.reward-toast') || 'null')
+    } catch {
+      return null
+    }
+  })
+
+  const notifyReward = useCallback((reward) => {
+    setRewardToast(reward)
+    try {
+      sessionStorage.setItem('lifequest.reward-toast', JSON.stringify(reward))
+    } catch {
+      // The toast remains available for the current app session.
+    }
+  }, [])
+
+  const dismissRewardToast = useCallback(() => {
+    setRewardToast(null)
+    try {
+      sessionStorage.removeItem('lifequest.reward-toast')
+    } catch {
+      // Storage is optional.
+    }
+  }, [])
 
   const refreshPlayer = useCallback(async () => {
     try {
@@ -53,6 +78,7 @@ export default function AuthenticatedLayout() {
   }, [navigate])
 
   function handleLogout() {
+    dismissRewardToast()
     clearSession()
     navigate('/login', { replace: true })
   }
@@ -81,8 +107,22 @@ export default function AuthenticatedLayout() {
             </button>
           </div>
         )}
-        <Outlet context={{ player, refreshPlayer }} />
+        <Outlet context={{ player, refreshPlayer, notifyReward }} />
       </div>
+      {rewardToast && (
+        <div
+          role="status"
+          className="fixed bottom-4 right-4 z-[100] rounded-2xl bg-slate-900 px-4 py-3 text-white shadow-lg"
+        >
+          <strong>¡Recompensa reclamada!</strong>
+          <p className="text-xs text-slate-300">
+            +{rewardToast.xp} XP · +{rewardToast.gold} oro
+          </p>
+          <button type="button" onClick={dismissRewardToast} className="mt-1 text-xs underline">
+            Cerrar
+          </button>
+        </div>
+      )}
     </>
   )
 }
