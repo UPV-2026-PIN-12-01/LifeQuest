@@ -18,46 +18,66 @@ public class BossCatalog {
         "Rey Ogro",  //3th as last
     };
 
-    private final Map<Long, MonsterStatsDto> monsterStats = new ConcurrentHashMap<>();
+    public static final BossPassives[] BOSS_PASSIVES = {
+        BossPassives.DRAGON_FURY, 
+        BossPassives.ROCK_SKIN, 
+        BossPassives.TROLL_HELP,  //3th as last
+    };
+
+    private final Map<Long, MonsterStatsDto> bossStats = new ConcurrentHashMap<>();
 
     public MonsterStatsDto stats[] = new MonsterStatsDto[BOSS_NAMES.length];
 
+    public static final double BOOSTER_CONVERSOR= 0.135;
+
+    public static final double BOSS_LEVEL_CONVERSOR= 0.75;
+    
+    public static final int BOSS_ROAR= 100;
+
     public final void setUp(){
-        //Monster table, hay que refactorizarlo
-        stats[0] = new MonsterStatsDto(300, 50, 50, 50, 70, 500L, 500L);
-        stats[1] = new MonsterStatsDto(400, 60, 80, 60, 70, 620L, 620L);
-        stats[2] = new MonsterStatsDto(450, 50, 50, 50, 70, 750L, 750L);
+        stats[0] = new MonsterStatsDto(300, 50, 50, 50, 70, 500L, 500L, 100);
+        stats[1] = new MonsterStatsDto(400, 60, 80, 60, 70, 620L, 620L, 115);
+        stats[2] = new MonsterStatsDto(450, 50, 50, 50, 70, 750L, 750L, 140);
 
         for (Long i=0L; i<stats.length; i++){
-            monsterStats.put(i, stats[(int)(long)i]);
+            bossStats.put(i, stats[(int)(long)i]);
         }
     }
 
-    public Monster getMonsterStatsById(Long id, int level){
-        if (monsterStats.isEmpty())
+    public Boss getBossStatsById(Long id, int level){
+        if (bossStats.isEmpty())
             setUp();
-        if (id == null || !monsterStats.containsKey(id)) {
+        if (id == null || !bossStats.containsKey(id)) {
             throw new InvalidRequestException("Jefe no encontrado: " + id);
         }
-        double booster = 1 + (level*0.1);
-        MonsterStatsDto stats = monsterStats.get(id);
-        return new Monster(id, BOSS_NAMES[id.intValue()], (long)(stats.hp()*booster),
+        double booster = 1 + (level*BOOSTER_CONVERSOR);
+        MonsterStatsDto stats = bossStats.get(id);
+        return new Boss(id, BOSS_NAMES[id.intValue()], (long)(stats.hp()*booster),
                 (int)(stats.strength()*booster), (int)(stats.stamina()*booster),
-                (int)(stats.speed()*booster), (int)(stats.wisdom()*booster), 10);
+                (int)(stats.speed()*booster), (int)(stats.wisdom()*booster), BOSS_ROAR, BOSS_PASSIVES[id.intValue()]);
+    }
+
+    public int getBossLevelById(Long id, int level){
+        if (id == null || !bossStats.containsKey(id)) {
+            throw new InvalidRequestException("Monstruo no encontrado: " + id);
+        }
+        int baseLevel = bossStats.get(id).getLevel();
+
+        return (int)((level*BOSS_LEVEL_CONVERSOR + baseLevel));
     }
 
     public Long getXpReward(Long id){
         ensureCatalog();
-        return monsterStats.get(id).getXpReward();
+        return bossStats.get(id).getXpReward();
     }
 
     public Long getGoldReward(Long id){
         ensureCatalog();
-        return monsterStats.get(id).getGoldReward();
+        return bossStats.get(id).getGoldReward();
     }
 
     private void ensureCatalog() {
-        if (monsterStats.isEmpty()) {
+        if (bossStats.isEmpty()) {
             setUp();
         }
     }

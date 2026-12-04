@@ -1,8 +1,10 @@
 package com.lifequest.model.entity.battleSystem;
 
+import com.lifequest.model.entity.PlayerClass;
+
 public class Player extends Fighter {
 
-    protected String playerPassive;
+    protected PlayerPassives playerPassive;
 
     protected String playerClassString;
 
@@ -16,9 +18,9 @@ public class Player extends Fighter {
 
     private int itemsWisdom;
 
-    public Player(Long id, String name, Long hp, int strength, int stamina, int speed, int wisdom, String passive) {
+    public Player(Long id, String name, Long hp, int strength, int stamina, int speed, int wisdom, PlayerPassives passive) {
         super(id, name, hp, strength, stamina, speed, wisdom);
-        this.playerPassive = passive != null ? passive : "";
+        this.playerPassive = passive != null ? passive : PlayerPassives.NULL;
     }
 
     public String getPlayerClassString(){
@@ -69,12 +71,12 @@ public class Player extends Fighter {
         this.itemsWisdom = itemsWisdom;
     }
 
-    public String getPlayerPassive() {
+    public PlayerPassives getPlayerPassive() {
         return this.playerPassive;
     }
 
-    public void setPlayerPassive(String playerPassive) {
-        this.playerPassive = playerPassive != null ? playerPassive : "";
+    public void setPlayerPassive(PlayerPassives playerPassive) {
+        this.playerPassive = playerPassive != null ? playerPassive : PlayerPassives.NULL;
     }
 
 

@@ -10,6 +10,7 @@ public class PartyMember {
     private double critExtraDamage;
     private double dmgBuff;
     private double dmgReduction;
+    private int level;
 
     public PartyMember(Fighter fighter){
         this.memberId = fighter.id;
@@ -38,6 +39,14 @@ public class PartyMember {
 
     public void setCommand(CommandType type, Fighter target){
         this.command = new Command(type, type.getPriority(), this.fighter.getSpeed(), this.fighter, target);
+    }
+
+    public int getLevel(){
+        return this.level;
+    }
+
+    public void setLevel(int lvl){
+        this.level=lvl;
     }
 
     public Long getActualHp(){

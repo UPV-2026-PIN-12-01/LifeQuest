@@ -1,5 +1,6 @@
 package com.lifequest.service.battleService;
 import java.lang.Math;
+import java.util.List;
 
 public class BattleCalculator {
     public static final int DAMAGE_MIN = 1;
@@ -33,17 +34,26 @@ public class BattleCalculator {
      * 
      * @return El daño total infligido (mínimo {@link #DAMAGE_MIN}), o {@code 0} si el ataque falla.
      */
-    public static int finalDamageCalc(int attack, int stamina, double dmgBuff, double dmgReduction, int speedAtt, int speedDef, int wisdomAtt, int wisdomDef, double critExtraDamage){
+    public static int finalDamageCalc(int attack, int stamina, double dmgBuff, double dmgReduction, int speedAtt, int speedDef, int wisdomAtt, int wisdomDef, double critExtraDamage, List<String> trace){
         speedDef = Math.max(speedDef,1); //Nunca debería ocurrir
         wisdomDef = Math.max(wisdomDef,1);
-        int result =(int)(basicDamageCalc(attack, stamina, dmgBuff, dmgReduction) * critDamageCalc(critChanceCalc(wisdomAtt, wisdomDef), critExtraDamage));
+
+        double critcalc = critDamageCalc(critChanceCalc(wisdomAtt, wisdomDef), critExtraDamage);
+
+        if(critcalc>1.0)
+            trace.add("¡Un golpe crítico!");
+
+        int result =(int)(basicDamageCalc(attack, stamina, dmgBuff, dmgReduction) * critcalc);
 
         result = hitChanceCalc(speedAtt, speedDef) >= 1-Math.random() ? Math.max(result, DAMAGE_MIN) : 0;
+
+        if(result==0)
+            trace.add("¡El ataque falló!");
 
         return result;
     }
 
-    public static int finalDamageCalc(int attack, int stamina){
-        return finalDamageCalc(attack, stamina, 0, 0, 5, 5, 5, 5, 0); //El base son 5 en las stats
+    public static int finalDamageCalc(int attack, int stamina, List<String> trace){
+        return finalDamageCalc(attack, stamina, 0, 0, 5, 5, 5, 5, 0, trace); //El base son 5 en las stats
     }
 }

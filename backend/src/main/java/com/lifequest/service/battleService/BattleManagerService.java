@@ -61,22 +61,30 @@ public class BattleManagerService {
 
         Fighter me = resolveCreatorFighter(creatorId);
 
-        int level = characterStatsService.getByUserId(creatorId).getLevel();
+        int creatorLevel = characterStatsService.getByUserId(creatorId).getLevel();
 
-        Fighter enemy = resolveEnemy(type, typeId, level);
+        Fighter enemy = resolveEnemy(type, typeId, creatorLevel);
 
         List<PartyMember> allies = new ArrayList<>();
         PartyMember allyMember = new PartyMember(me);
         allyMember.setFighterType(me.getClass().getSimpleName());
+        allyMember.setLevel(creatorLevel);
         allies.add(allyMember);
 
         List<PartyMember> enemies = new ArrayList<>();
         PartyMember enemyMember = new PartyMember(enemy);
         enemyMember.setFighterType(switch (type.toLowerCase()) {
             case "player" -> "Player";
-            case "boss", "raid" -> "Boss";
+            case "boss", "raid" -> "Boss"; 
             default -> "Monster";
         });
+
+        enemyMember.setLevel(switch (type.toLowerCase()) {
+            case "player" -> characterStatsService.getByUserId(typeId).getLevel();
+            case "boss", "raid" -> monsterCatalog.getMonsterLevelById(enemy.getId(), creatorLevel); 
+            default -> monsterCatalog.getMonsterLevelById(enemy.getId(), creatorLevel);
+        });        
+
         if (!(enemy instanceof Player)) {
             enemyMember.setMemberId(-1L - typeId);
         }
@@ -106,13 +114,16 @@ public class BattleManagerService {
         CharacterStats playerStats = characterStatsService.getByUserId(creatorId);
         Player creatorPlayer = createPlayer(creatorId, playerStats);
         creatorPlayer.setPlayerClassString(playerStats.getPlayerClass().name());
+        creatorPlayer.setPlayerPassive(
+            PlayerPassives.getPassiveByClass(playerStats.getPlayerClass())
+        );
         return creatorPlayer;
     }
 
     private Fighter resolveEnemy(String type, Long typeId, int level) { //Implementar bien para las raids
         return switch (type.toLowerCase()) {
-            case "monster" -> monsterCatalog.getMonsterStatsById(typeId, level);
-            case "boss", "raid" -> bossCatalog.getMonsterStatsById(typeId, level);
+            case "monster" -> monsterCatalog.getMonsterStatsById(typeId, level); 
+            case "boss", "raid" -> bossCatalog.getBossStatsById(typeId, level);
             case "player" -> {
                 CharacterStats opponentStats = characterStatsService.getByUserId(typeId);
                 Player opponent = createPlayer(typeId, opponentStats);
@@ -127,7 +138,7 @@ public class BattleManagerService {
         return switch (type.toLowerCase()) {
             case "monster" -> monsterCatalog.getXpReward(typeId);
             case "boss", "raid" -> bossCatalog.getXpReward(typeId);
-            case "player" -> 0L;
+            case "player" -> 1L;
             default -> throw new InvalidRequestException("Tipo de recompensa no soportado: " + type);
         };
     }
@@ -391,7 +402,8 @@ public class BattleManagerService {
                                     victim.getSpeed(),
                                     attacker.getWisdom(),
                                     victim.getWisdom(),
-                                    attackerMember.getCritExtraDamage()
+                                    attackerMember.getCritExtraDamage(),
+                                    commandTrace
                             );
                             decreaseHp(damage, victimMember);
                         }
@@ -574,7 +586,7 @@ public class BattleManagerService {
                             ? CommandType.ATTACK
                             : CommandType.DEFEND;
 
-                    Fighter target = selectTargetLogic(enemies);
+                    Fighter target = commandType.equals(CommandType.ATTACK) ? selectTargetLogic(enemies) : member.getFighter();
                     if (target != null && getHp(member) > 0) {
                         member.setCommand(commandType, target);
                     }

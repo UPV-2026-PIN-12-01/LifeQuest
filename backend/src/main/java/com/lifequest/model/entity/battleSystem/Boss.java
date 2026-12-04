@@ -2,18 +2,18 @@ package com.lifequest.model.entity.battleSystem;
 
 public class Boss extends Monster {
 
-    protected String bossPassive;
+    protected BossPassives bossPassive;
 
-    public Boss(Long id, String name, Long hp, int strength, int stamina, int speed, int wisdom, int roar, String passive) {
+    public Boss(Long id, String name, Long hp, int strength, int stamina, int speed, int wisdom, int roar, BossPassives passive) {
         super(id, name, hp, strength, stamina, speed, wisdom, roar);
-        this.bossPassive = passive != null ? passive : "";
+        this.bossPassive = passive != null ? passive : BossPassives.NULL;
     }
 
-    public String getBossPassive() {
+    public BossPassives getBossPassive() {
         return this.bossPassive;
     }
 
-    public void setBossPassive(String bossPassive) {
-        this.bossPassive = bossPassive != null ? bossPassive : "";
+    public void setBossPassive(BossPassives bossPassive) {
+        this.bossPassive = bossPassive != null ? bossPassive : BossPassives.NULL;
     }
 }
