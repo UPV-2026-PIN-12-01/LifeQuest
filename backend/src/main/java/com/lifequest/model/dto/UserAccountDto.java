@@ -12,5 +12,7 @@ public record UserAccountDto(
 		int dayStreak,
 		int taskStreak,
 		int maxDayStreak,
-		float xpAccBoost) {
+		float xpAccBoost,
+		boolean shareTaskActivity,
+		boolean shareNewFriendshipActivity) {
 }

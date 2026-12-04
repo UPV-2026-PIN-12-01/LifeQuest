@@ -116,6 +116,7 @@ public class GoalService {
 		}
 		goal.setCompleted(true);
 		goal.setRating(request.completed() ? rating : null);
+		goal.setCompletedAt(clock.instant());
 		return toDto(goalRepository.save(goal));
 	}
 

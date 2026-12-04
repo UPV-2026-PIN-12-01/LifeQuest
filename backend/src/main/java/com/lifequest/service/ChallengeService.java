@@ -120,6 +120,7 @@ public class ChallengeService {
 		if (!request.completed()) {
 			challenge.setCompleted(true);
 			challenge.setRating(null);
+			challenge.setCompletedAt(clock.instant());
 			return toDto(challengeRepository.save(challenge));
 		}
 		if (request.rating() == null || request.rating() < 1 || request.rating() > 10) {
@@ -128,6 +129,7 @@ public class ChallengeService {
 
 		challenge.setCompleted(true);
 		challenge.setRating(request.rating());
+		challenge.setCompletedAt(clock.instant());
 		return toDto(challengeRepository.save(challenge));
 	}
 

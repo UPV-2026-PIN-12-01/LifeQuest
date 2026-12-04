@@ -7,12 +7,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.lifequest.exception.ResourceNotFoundException;
+import com.lifequest.model.entity.StreakMilestoneEvent;
 import com.lifequest.model.entity.User;
+import com.lifequest.repository.StreakMilestoneEventRepository;
 import com.lifequest.repository.UserRepository;
-
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneId;
 
 @Service
 public class UserStreakService {
@@ -21,10 +19,13 @@ public class UserStreakService {
 	private static final double BOOST_PER_STREAK = 0.05;
 
 	private final UserRepository userRepository;
+	private final StreakMilestoneEventRepository milestoneRepository;
 	private final Clock clock;
 
-	public UserStreakService(UserRepository userRepository, Clock clock) {
+	public UserStreakService(UserRepository userRepository, StreakMilestoneEventRepository milestoneRepository,
+			Clock clock) {
 		this.userRepository = userRepository;
+		this.milestoneRepository = milestoneRepository;
 		this.clock = clock;
 	}
 
@@ -33,13 +34,11 @@ public class UserStreakService {
 		User user = lockUser(userId);
 		LocalDate today = LocalDate.now(clock);
 		int dayStreak = dayStreakForActivity(user, today);
+		int previousStreak = valueOrZero(user.getDayStreak());
 
-		// Update last activity date and max day streak if necessary
-		if (user.getLastActivityDate() == null || ( today.isAfter(user.getLastActivityDate()) 
-			&& !today.equals(user.getLastActivityDate())
-			&& !hasFutureTasks
-			)) 
-			{
+		boolean recordsNewActivityDate = user.getLastActivityDate() == null
+				|| (today.isAfter(user.getLastActivityDate()) && !hasFutureTasks);
+		if (recordsNewActivityDate) {
 			user.setLastActivityDate(today);
 			if (dayStreak > user.getMaxDayStreak()) {
 				user.setMaxDayStreak(dayStreak);
@@ -47,9 +46,23 @@ public class UserStreakService {
 		}
 
 		user.setDayStreak(dayStreak);
+		if (dayStreak > previousStreak && isStreakMilestone(dayStreak)) {
+			StreakMilestoneEvent event = new StreakMilestoneEvent();
+			event.setUserId(userId);
+			event.setStreakDays(dayStreak);
+			event.setOccurredAt(clock.instant());
+			milestoneRepository.save(event);
+		}
 		double accountBoost = synchronizeAccountBoost(user);
 		userRepository.save(user);
 		return accountBoost;
+	}
+
+	static boolean isStreakMilestone(int days) {
+		return days == 2 || days == 31
+				|| (days >= 7 && days <= 28 && days % 7 == 0)
+				|| (days >= 40 && days <= 100 && days % 10 == 0)
+				|| (days > 100 && (days - 100) % 25 == 0);
 	}
 
 	@Transactional

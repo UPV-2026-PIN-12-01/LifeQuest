@@ -15,6 +15,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 import com.lifequest.model.entity.User;
+import com.lifequest.repository.StreakMilestoneEventRepository;
 import com.lifequest.repository.UserRepository;
 
 class UserServiceTest {
@@ -62,9 +63,24 @@ class UserServiceTest {
 		verify(repository).save(user);
 	}
 
+	@Test
+	void updatesFriendActivitySharingPreferences() {
+		UserRepository repository = mock(UserRepository.class);
+		User user = new User();
+		UUID authId = UUID.randomUUID();
+		when(repository.findByInnerId(authId)).thenReturn(Optional.of(user));
+		when(repository.saveAndFlush(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+		UserService service = service(repository);
+
+		User updated = service.updateAccount(authId.toString(), null, null, null, false, false);
+
+		assertThat(updated.isShareTaskActivity()).isFalse();
+		assertThat(updated.isShareNewFriendshipActivity()).isFalse();
+	}
+
 	private static UserService service(UserRepository repository) {
 		UserStreakService streakService = new UserStreakService(
-				repository, Clock.system(ZoneId.of("Europe/Madrid")));
+				repository, mock(StreakMilestoneEventRepository.class), Clock.system(ZoneId.of("Europe/Madrid")));
 		return new UserService(repository, mock(CharacterStatsService.class), streakService);
 	}
 }

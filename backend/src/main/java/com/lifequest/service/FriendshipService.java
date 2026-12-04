@@ -2,13 +2,17 @@ package com.lifequest.service;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.Locale;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -28,15 +32,25 @@ import com.lifequest.model.dto.FriendTaskDto;
 import com.lifequest.model.dto.FriendsOverviewDto;
 import com.lifequest.model.dto.PlayerSuggestionDto;
 import com.lifequest.model.dto.TaskDto;
+import com.lifequest.model.entity.Achievement;
+import com.lifequest.model.entity.AchievementIndex;
 import com.lifequest.model.entity.CharacterStats;
+import com.lifequest.model.entity.Challenge;
 import com.lifequest.model.entity.Friendship;
 import com.lifequest.model.entity.FriendshipStatus;
+import com.lifequest.model.entity.Goal;
+import com.lifequest.model.entity.StreakMilestoneEvent;
 import com.lifequest.model.entity.User;
+import com.lifequest.repository.AchievementIndexRepository;
+import com.lifequest.repository.AchievementRepository;
 import com.lifequest.repository.CharacterStatsRepository;
+import com.lifequest.repository.ChallengeRepository;
 import com.lifequest.repository.FriendshipRepository;
+import com.lifequest.repository.GoalRepository;
+import com.lifequest.repository.StreakMilestoneEventRepository;
 import com.lifequest.repository.UserRepository;
 
-// Friend requests by playerName. A friend sees your character and the tasks you completed in the last week.
+// Friend requests by playerName. Friends see your character and shared activity from the last week.
 // Anything about someone who is not an accepted friend answers 404, so the API does not reveal who exists.
 @Service
 public class FriendshipService {
@@ -52,14 +66,27 @@ public class FriendshipService {
 	private final UserRepository userRepository;
 	private final CharacterStatsRepository characterStatsRepository;
 	private final TaskService taskService;
+	private final AchievementRepository achievementRepository;
+	private final AchievementIndexRepository achievementIndexRepository;
+	private final ChallengeRepository challengeRepository;
+	private final GoalRepository goalRepository;
+	private final StreakMilestoneEventRepository streakMilestoneEventRepository;
 	private final Clock clock;
 
 	public FriendshipService(FriendshipRepository friendshipRepository, UserRepository userRepository,
-			CharacterStatsRepository characterStatsRepository, TaskService taskService, Clock clock) {
+			CharacterStatsRepository characterStatsRepository, TaskService taskService,
+			AchievementRepository achievementRepository, AchievementIndexRepository achievementIndexRepository,
+			ChallengeRepository challengeRepository, GoalRepository goalRepository,
+			StreakMilestoneEventRepository streakMilestoneEventRepository, Clock clock) {
 		this.friendshipRepository = friendshipRepository;
 		this.userRepository = userRepository;
 		this.characterStatsRepository = characterStatsRepository;
 		this.taskService = taskService;
+		this.achievementRepository = achievementRepository;
+		this.achievementIndexRepository = achievementIndexRepository;
+		this.challengeRepository = challengeRepository;
+		this.goalRepository = goalRepository;
+		this.streakMilestoneEventRepository = streakMilestoneEventRepository;
 		this.clock = clock;
 	}
 
@@ -206,32 +233,143 @@ public class FriendshipService {
 				completed);
 	}
 
-	// Completed tasks of all friends in the last week, newest first. Sorted by end time on the server so the
-	// order is right within a day, but the times themselves are not sent.
 	@Transactional(readOnly = true)
 	public List<FriendActivityDto> activityFeed(Long userId) {
 		List<Long> friendIds = friendshipRepository.findByUserAndStatus(userId, FriendshipStatus.ACCEPTED).stream()
 				.map(friendship -> friendship.otherUserId(userId))
 				.distinct()
 				.toList();
-		Map<Long, FriendSummaryDto> summaries = summaries(friendIds);
-		record Entry(FriendSummaryDto player, TaskDto task) {
+		if (friendIds.isEmpty()) {
+			return List.of();
 		}
-		return friendIds.stream()
-				.filter(summaries::containsKey)
-				.flatMap(friendId -> recentCompletedTasks(friendId).stream()
-						.map(task -> new Entry(summaries.get(friendId), task)))
-				.sorted(Comparator.comparing((Entry entry) -> entry.task().date() + " " + entry.task().endTime())
-						.reversed())
+
+		LocalDate today = LocalDate.now(clock);
+		LocalDate firstDay = today.minusDays(COMPLETED_TASK_DAYS - 1L);
+		Instant since = firstDay.atStartOfDay(clock.getZone()).toInstant();
+		Map<Long, FriendSummaryDto> friendSummaries = summaries(friendIds);
+		Map<Long, User> friends = userRepository.findAllById(friendIds).stream()
+				.collect(Collectors.toMap(User::getId, Function.identity(), (a, b) -> a));
+		List<FriendActivityDto> entries = new ArrayList<>();
+
+		for (Long friendId : friendIds) {
+			FriendSummaryDto player = friendSummaries.get(friendId);
+			User friend = friends.get(friendId);
+			if (player == null || friend == null || !friend.isShareTaskActivity()) {
+				continue;
+			}
+			for (TaskDto task : recentCompletedTasks(friendId, firstDay, today)) {
+				Instant occurredAt = LocalDate.parse(task.date()).atTime(LocalTime.parse(task.endTime()))
+						.atZone(clock.getZone()).toInstant();
+				entries.add(new FriendActivityDto("TASK", "task-" + task.id(), occurredAt,
+						task.date(), player, toFriendTask(task), null, null, List.of()));
+			}
+		}
+
+		List<Achievement> achievements = achievementRepository
+				.findByUserIdInAndAcquiredAtGreaterThanEqual(friendIds, since);
+		Map<Long, String> achievementNames = achievements.isEmpty() ? Map.of()
+				: achievementIndexRepository.findAllById(achievements.stream()
+						.map(Achievement::getIndexId).distinct().toList()).stream()
+						.collect(Collectors.toMap(AchievementIndex::getId, AchievementIndex::getName, (a, b) -> a));
+		for (Achievement achievement : achievements) {
+			FriendSummaryDto player = friendSummaries.get(achievement.getUserId());
+			if (player == null) {
+				continue;
+			}
+			String title = achievementNames.getOrDefault(achievement.getIndexId(), "Logro");
+			entries.add(activity("ACHIEVEMENT", "achievement-" + achievement.getId(),
+					achievement.getAcquiredAt(), player, title, null, List.of()));
+		}
+
+		for (Challenge challenge : challengeRepository.findCompletedVisibleSince(friendIds, "SHOWN", since)) {
+			FriendSummaryDto player = friendSummaries.get(challenge.getUserId());
+			if (player != null) {
+				entries.add(activity("CHALLENGE", "challenge-" + challenge.getId(),
+						challenge.getCompletedAt(), player, challenge.getName(), null, List.of()));
+			}
+		}
+
+		for (Goal goal : goalRepository.findCompletedVisibleSince(friendIds, "SHOWN", since)) {
+			FriendSummaryDto player = friendSummaries.get(goal.getUserId());
+			if (player != null) {
+				entries.add(activity("GOAL", "goal-" + goal.getId(),
+						goal.getCompletedAt(), player, goal.getName(), null, List.of()));
+			}
+		}
+
+		for (StreakMilestoneEvent event : streakMilestoneEventRepository
+				.findByUserIdInAndOccurredAtGreaterThanEqual(friendIds, since)) {
+			FriendSummaryDto player = friendSummaries.get(event.getUserId());
+			if (player != null) {
+				entries.add(activity("STREAK", "streak-" + event.getId(),
+						event.getOccurredAt(), player, null, event.getStreakDays(), List.of()));
+			}
+		}
+
+		Set<Long> involvedUsers = new HashSet<>(friendIds);
+		involvedUsers.add(userId);
+		List<Friendship> newFriendships = friendshipRepository.findRecentInvolvingUsers(
+				involvedUsers, FriendshipStatus.ACCEPTED, since);
+		Set<Long> participantIds = new HashSet<>();
+		newFriendships.forEach(friendship -> {
+			participantIds.add(friendship.getRequesterId());
+			participantIds.add(friendship.getAddresseeId());
+		});
+		Map<Long, FriendSummaryDto> participantSummaries = summaries(new ArrayList<>(participantIds));
+		Map<Long, User> participants = userRepository.findAllById(participantIds).stream()
+				.collect(Collectors.toMap(User::getId, Function.identity(), (a, b) -> a));
+		for (Friendship friendship : newFriendships) {
+			Long firstId = friendship.getRequesterId();
+			Long secondId = friendship.getAddresseeId();
+			boolean viewerIsParticipant = userId.equals(firstId) || userId.equals(secondId);
+			boolean viewerIsMutualFriend = friendIds.contains(firstId) && friendIds.contains(secondId);
+			if (!viewerIsParticipant && !viewerIsMutualFriend) {
+				continue;
+			}
+			if (!viewerIsParticipant && (!isOptedIntoFriendshipPosts(participants.get(firstId))
+					|| !isOptedIntoFriendshipPosts(participants.get(secondId)))) {
+				continue;
+			}
+			FriendSummaryDto first = participantSummaries.get(firstId);
+			FriendSummaryDto second = participantSummaries.get(secondId);
+			if (first == null || second == null) {
+				continue;
+			}
+			entries.add(new FriendActivityDto("FRIENDSHIP", "friendship-" + friendship.getId(),
+					friendship.getAcceptedAt(), eventDate(friendship.getAcceptedAt()), null, null, null,
+					null, List.of(first, second)));
+		}
+
+		return entries.stream()
+				.sorted(Comparator.comparing(FriendActivityDto::occurredAt).reversed()
+						.thenComparing(FriendActivityDto::type)
+						.thenComparing(FriendActivityDto::id))
 				.limit(FEED_LIMIT)
-				.map(entry -> new FriendActivityDto(entry.player(), toFriendTask(entry.task())))
 				.toList();
+	}
+
+	private FriendActivityDto activity(String type, String id, Instant occurredAt, FriendSummaryDto player,
+			String title, Integer streakDays, List<FriendSummaryDto> participants) {
+		return new FriendActivityDto(type, id, occurredAt, eventDate(occurredAt), player, null, title,
+				streakDays, participants);
+	}
+
+	private String eventDate(Instant instant) {
+		return LocalDate.ofInstant(instant, clock.getZone()).toString();
+	}
+
+	private static boolean isOptedIntoFriendshipPosts(User user) {
+		return user != null && user.isShareNewFriendshipActivity();
 	}
 
 	// Completed tasks of the last COMPLETED_TASK_DAYS days, newest first.
 	private List<TaskDto> recentCompletedTasks(Long friendUserId) {
 		LocalDate today = LocalDate.now(clock);
-		return taskService.findForUser(friendUserId, today.minusDays(COMPLETED_TASK_DAYS - 1L), today).stream()
+		return recentCompletedTasks(friendUserId, today.minusDays(COMPLETED_TASK_DAYS - 1L), today);
+	}
+
+	private List<TaskDto> recentCompletedTasks(Long friendUserId, LocalDate firstDay, LocalDate today) {
+		return taskService.findForUser(friendUserId, firstDay, today).stream()
 				.filter(task -> COMPLETED.equals(task.status()))
 				.sorted(Comparator.comparing((TaskDto task) -> task.date() + " " + task.endTime()).reversed())
 				.toList();

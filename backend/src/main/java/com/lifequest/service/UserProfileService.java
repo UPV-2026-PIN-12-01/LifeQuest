@@ -76,7 +76,8 @@ public class UserProfileService {
 
 		User updated;
 		try {
-			updated = userService.updateAccount(subject, userIcon, emailChanged ? email : null, playerName);
+			updated = userService.updateAccount(subject, userIcon, emailChanged ? email : null, playerName,
+					request.shareTaskActivity(), request.shareNewFriendshipActivity());
 		} catch (RuntimeException ex) {
 			if (emailChanged) {
 				restoreAuthEmail(user.getInnerId(), user.getEmail());
@@ -157,7 +158,9 @@ public class UserProfileService {
 				user.getStreakDays(),
 				user.getTaskStreak() == null ? 0 : user.getTaskStreak(),
 				user.getMaxDayStreak() == null ? 0 : user.getMaxDayStreak(),
-				(float) userStreakService.synchronizeAccountBoost(user.getId())));
+				(float) userStreakService.synchronizeAccountBoost(user.getId()),
+				user.isShareTaskActivity(),
+				user.isShareNewFriendshipActivity()));
 	}
 
 	private static PhotoPayload resolvePhoto(MultipartFile photo) {

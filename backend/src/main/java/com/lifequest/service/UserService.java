@@ -68,11 +68,13 @@ public class UserService {
 		}
 	}
 
-	// Null userIcon, email, or playerName means leave that field as it is. Username is never written.
+	// Null fields mean leave them as they are. Username is never written.
 	@Transactional
-	public User updateAccount(String subject, String userIcon, String email, String playerName) {
+	public User updateAccount(String subject, String userIcon, String email, String playerName,
+			Boolean shareTaskActivity, Boolean shareNewFriendshipActivity) {
 		User user = getByAuthSubject(subject);
-		if (userIcon == null && email == null && playerName == null) {
+		if (userIcon == null && email == null && playerName == null
+				&& shareTaskActivity == null && shareNewFriendshipActivity == null) {
 			return user;
 		}
 		if (playerName != null) {
@@ -85,6 +87,12 @@ public class UserService {
 		}
 		if (userIcon != null) {
 			user.setUserIcon(userIcon);
+		}
+		if (shareTaskActivity != null) {
+			user.setShareTaskActivity(shareTaskActivity);
+		}
+		if (shareNewFriendshipActivity != null) {
+			user.setShareNewFriendshipActivity(shareNewFriendshipActivity);
 		}
 		userStreakService.synchronizeAccountBoost(user);
 		try {

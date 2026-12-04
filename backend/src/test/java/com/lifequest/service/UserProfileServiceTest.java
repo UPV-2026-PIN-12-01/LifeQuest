@@ -33,6 +33,8 @@ class UserProfileServiceTest {
 		when(user.getStreakDays()).thenReturn(4);
 		when(user.getTaskStreak()).thenReturn(3);
 		when(user.getMaxDayStreak()).thenReturn(12);
+		when(user.isShareTaskActivity()).thenReturn(true);
+		when(user.isShareNewFriendshipActivity()).thenReturn(true);
 		when(streakService.synchronizeAccountBoost(7L)).thenReturn(1.2);
 		when(statsService.getByUserId(7L)).thenReturn(stats);
 		when(stats.getPlayerName()).thenReturn("Hero");
@@ -47,5 +49,7 @@ class UserProfileServiceTest {
 		assertThat(response.user().taskStreak()).isEqualTo(3);
 		assertThat(response.user().maxDayStreak()).isEqualTo(12);
 		assertThat(response.user().xpAccBoost()).isEqualTo(1.2f);
+		assertThat(response.user().shareTaskActivity()).isTrue();
+		assertThat(response.user().shareNewFriendshipActivity()).isTrue();
 	}
 }

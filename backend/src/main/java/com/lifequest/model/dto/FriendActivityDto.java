@@ -1,5 +1,8 @@
 package com.lifequest.model.dto;
 
-// One entry of the friends activity feed: who completed which task.
-public record FriendActivityDto(FriendSummaryDto player, FriendTaskDto task) {
+import java.time.Instant;
+import java.util.List;
+
+public record FriendActivityDto(String type, String id, Instant occurredAt, String date, FriendSummaryDto player,
+		FriendTaskDto task, String title, Integer streakDays, List<FriendSummaryDto> participants) {
 }

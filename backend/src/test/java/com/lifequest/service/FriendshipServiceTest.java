@@ -9,6 +9,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.ArgumentMatchers.eq;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -25,14 +27,24 @@ import com.lifequest.exception.InvalidRequestException;
 import com.lifequest.exception.InvalidStateException;
 import com.lifequest.exception.ResourceNotFoundException;
 import com.lifequest.model.dto.TaskDto;
+import com.lifequest.model.entity.Achievement;
+import com.lifequest.model.entity.AchievementIndex;
 import com.lifequest.model.entity.ActivityType;
+import com.lifequest.model.entity.Challenge;
 import com.lifequest.model.entity.CharacterStats;
 import com.lifequest.model.entity.Friendship;
 import com.lifequest.model.entity.FriendshipStatus;
+import com.lifequest.model.entity.Goal;
 import com.lifequest.model.entity.PlayerClass;
+import com.lifequest.model.entity.StreakMilestoneEvent;
 import com.lifequest.model.entity.User;
 import com.lifequest.repository.CharacterStatsRepository;
+import com.lifequest.repository.AchievementIndexRepository;
+import com.lifequest.repository.AchievementRepository;
+import com.lifequest.repository.ChallengeRepository;
 import com.lifequest.repository.FriendshipRepository;
+import com.lifequest.repository.GoalRepository;
+import com.lifequest.repository.StreakMilestoneEventRepository;
 import com.lifequest.repository.UserRepository;
 
 class FriendshipServiceTest {
@@ -43,6 +55,11 @@ class FriendshipServiceTest {
 	private UserRepository userRepository;
 	private CharacterStatsRepository statsRepository;
 	private TaskService taskService;
+	private AchievementRepository achievementRepository;
+	private AchievementIndexRepository achievementIndexRepository;
+	private ChallengeRepository challengeRepository;
+	private GoalRepository goalRepository;
+	private StreakMilestoneEventRepository streakMilestoneEventRepository;
 	private FriendshipService service;
 
 	@BeforeEach
@@ -51,7 +68,14 @@ class FriendshipServiceTest {
 		userRepository = mock(UserRepository.class);
 		statsRepository = mock(CharacterStatsRepository.class);
 		taskService = mock(TaskService.class);
-		service = new FriendshipService(friendshipRepository, userRepository, statsRepository, taskService, CLOCK);
+		achievementRepository = mock(AchievementRepository.class);
+		achievementIndexRepository = mock(AchievementIndexRepository.class);
+		challengeRepository = mock(ChallengeRepository.class);
+		goalRepository = mock(GoalRepository.class);
+		streakMilestoneEventRepository = mock(StreakMilestoneEventRepository.class);
+		service = new FriendshipService(friendshipRepository, userRepository, statsRepository, taskService,
+				achievementRepository, achievementIndexRepository, challengeRepository, goalRepository,
+				streakMilestoneEventRepository, CLOCK);
 		when(friendshipRepository.save(any(Friendship.class))).thenAnswer(call -> call.getArgument(0));
 	}
 
@@ -181,8 +205,10 @@ class FriendshipServiceTest {
 				friendship(7L, 8L, FriendshipStatus.ACCEPTED), friendship(9L, 7L, FriendshipStatus.ACCEPTED)));
 		User ana = mock(User.class);
 		when(ana.getId()).thenReturn(8L);
+		when(ana.isShareTaskActivity()).thenReturn(true);
 		User luis = mock(User.class);
 		when(luis.getId()).thenReturn(9L);
+		when(luis.isShareTaskActivity()).thenReturn(true);
 		when(userRepository.findAllById(List.of(8L, 9L))).thenReturn(List.of(ana, luis));
 		when(statsRepository.findByUserIdIn(List.of(8L, 9L))).thenReturn(List.of(stats(8L, "Ana"), stats(9L, "Luis")));
 		LocalDate from = LocalDate.parse("2026-11-01");
@@ -197,6 +223,109 @@ class FriendshipServiceTest {
 		assertThat(feed).extracting(entry -> entry.task().id()).containsExactly(4L, 3L, 1L);
 		assertThat(feed).extracting(entry -> entry.task().durationMinutes()).containsExactly(60L, 600L, 120L);
 		assertThat(feed).extracting(entry -> entry.player().playerName()).containsExactly("Luis", "Luis", "Ana");
+	}
+
+	@Test
+	void feedMixesRecentFriendActivitiesNewestFirstAndHonorsTaskSharingPreference() {
+		when(friendshipRepository.findByUserAndStatus(7L, FriendshipStatus.ACCEPTED))
+				.thenReturn(List.of(friendship(7L, 8L, FriendshipStatus.ACCEPTED)));
+		User ana = mock(User.class);
+		when(ana.getId()).thenReturn(8L);
+		when(ana.isShareTaskActivity()).thenReturn(true);
+		when(userRepository.findAllById(List.of(8L))).thenReturn(List.of(ana));
+		when(statsRepository.findByUserIdIn(List.of(8L))).thenReturn(List.of(stats(8L, "Ana")));
+		when(taskService.findForUser(8L, LocalDate.parse("2026-11-01"), LocalDate.parse("2026-11-07")))
+				.thenReturn(List.of(task(1L, "2026-11-07", "completed", "11:00")));
+
+		Instant since = Instant.parse("2026-10-31T23:00:00Z");
+		Achievement achievement = mock(Achievement.class);
+		when(achievement.getId()).thenReturn(2L);
+		when(achievement.getUserId()).thenReturn(8L);
+		when(achievement.getIndexId()).thenReturn(5L);
+		when(achievement.getAcquiredAt()).thenReturn(Instant.parse("2026-11-07T08:00:00Z"));
+		when(achievementRepository.findByUserIdInAndAcquiredAtGreaterThanEqual(List.of(8L), since))
+				.thenReturn(List.of(achievement));
+		AchievementIndex achievementIndex = mock(AchievementIndex.class);
+		when(achievementIndex.getId()).thenReturn(5L);
+		when(achievementIndex.getName()).thenReturn("Constante");
+		when(achievementIndexRepository.findAllById(List.of(5L))).thenReturn(List.of(achievementIndex));
+
+		Challenge challenge = mock(Challenge.class);
+		when(challenge.getId()).thenReturn(3L);
+		when(challenge.getUserId()).thenReturn(8L);
+		when(challenge.getName()).thenReturn("Reto");
+		when(challenge.getCompletedAt()).thenReturn(Instant.parse("2026-11-07T11:00:00Z"));
+		when(challengeRepository.findCompletedVisibleSince(List.of(8L), "SHOWN", since))
+				.thenReturn(List.of(challenge));
+
+		Goal goal = mock(Goal.class);
+		when(goal.getId()).thenReturn(4L);
+		when(goal.getUserId()).thenReturn(8L);
+		when(goal.getName()).thenReturn("Objetivo");
+		when(goal.getCompletedAt()).thenReturn(Instant.parse("2026-11-07T09:00:00Z"));
+		when(goalRepository.findCompletedVisibleSince(List.of(8L), "SHOWN", since))
+				.thenReturn(List.of(goal));
+
+		StreakMilestoneEvent milestone = mock(StreakMilestoneEvent.class);
+		when(milestone.getId()).thenReturn(5L);
+		when(milestone.getUserId()).thenReturn(8L);
+		when(milestone.getStreakDays()).thenReturn(7);
+		when(milestone.getOccurredAt()).thenReturn(Instant.parse("2026-11-07T07:00:00Z"));
+		when(streakMilestoneEventRepository.findByUserIdInAndOccurredAtGreaterThanEqual(List.of(8L), since))
+				.thenReturn(List.of(milestone));
+
+		var feed = service.activityFeed(7L);
+
+		assertThat(feed).extracting(entry -> entry.type())
+				.containsExactly("CHALLENGE", "TASK", "GOAL", "ACHIEVEMENT", "STREAK");
+		assertThat(feed).allSatisfy(entry -> assertThat(entry.player().playerName()).isEqualTo("Ana"));
+		assertThat(feed.get(3).title()).isEqualTo("Constante");
+		assertThat(feed.get(4).streakDays()).isEqualTo(7);
+
+		when(ana.isShareTaskActivity()).thenReturn(false);
+		assertThat(service.activityFeed(7L)).extracting(entry -> entry.type()).doesNotContain("TASK");
+	}
+
+	@Test
+	void mutualFriendsOnlySeeNewFriendshipWhenBothParticipantsOptIn() {
+		Friendship firstViewerFriend = friendship(7L, 8L, FriendshipStatus.ACCEPTED);
+		Friendship secondViewerFriend = friendship(7L, 9L, FriendshipStatus.ACCEPTED);
+		when(friendshipRepository.findByUserAndStatus(7L, FriendshipStatus.ACCEPTED))
+				.thenReturn(List.of(firstViewerFriend, secondViewerFriend));
+
+		User ana = user(8L, true);
+		User luis = user(9L, true);
+		when(userRepository.findAllById(any())).thenAnswer(invocation -> {
+			Iterable<Long> ids = invocation.getArgument(0);
+			List<User> results = new java.util.ArrayList<>();
+			for (Long id : ids) {
+				if (id.equals(8L)) results.add(ana);
+				if (id.equals(9L)) results.add(luis);
+			}
+			return results;
+		});
+		when(statsRepository.findByUserIdIn(anyCollection()))
+				.thenReturn(List.of(stats(8L, "Ana"), stats(9L, "Luis")));
+
+		Friendship newFriendship = mock(Friendship.class);
+		when(newFriendship.getId()).thenReturn(12L);
+		when(newFriendship.getRequesterId()).thenReturn(8L);
+		when(newFriendship.getAddresseeId()).thenReturn(9L);
+		when(newFriendship.getAcceptedAt()).thenReturn(Instant.parse("2026-11-07T10:00:00Z"));
+		when(friendshipRepository.findRecentInvolvingUsers(anyCollection(), eq(FriendshipStatus.ACCEPTED),
+				eq(Instant.parse("2026-10-31T23:00:00Z")))).thenReturn(List.of(newFriendship));
+
+		var visible = service.activityFeed(7L);
+		assertThat(visible).extracting(entry -> entry.type()).containsExactly("FRIENDSHIP");
+		assertThat(visible.getFirst().participants()).extracting(player -> player.playerName())
+				.containsExactlyInAnyOrder("Ana", "Luis");
+
+		when(luis.isShareNewFriendshipActivity()).thenReturn(false);
+		assertThat(service.activityFeed(7L)).isEmpty();
+
+		when(friendshipRepository.findByUserAndStatus(8L, FriendshipStatus.ACCEPTED))
+				.thenReturn(List.of(friendship(8L, 9L, FriendshipStatus.ACCEPTED)));
+		assertThat(service.activityFeed(8L)).extracting(entry -> entry.type()).containsExactly("FRIENDSHIP");
 	}
 
 	private static TaskDto task(Long id, String date, String status, String endTime) {
@@ -215,6 +344,14 @@ class FriendshipServiceTest {
 		stats.setPlayerName(name);
 		stats.setPlayerClass(PlayerClass.knight);
 		return stats;
+	}
+
+	private static User user(Long id, boolean shareNewFriendshipActivity) {
+		User user = mock(User.class);
+		when(user.getId()).thenReturn(id);
+		when(user.isShareTaskActivity()).thenReturn(true);
+		when(user.isShareNewFriendshipActivity()).thenReturn(shareNewFriendshipActivity);
+		return user;
 	}
 
 	private static Friendship friendship(Long requester, Long addressee, FriendshipStatus status) {
