@@ -28,6 +28,8 @@ export default function ProfilePage() {
   const [taskStreak, setTaskStreak] = useState(0)
   const [maxStreak, setMaxStreak] = useState(0)
   const [xpAccBoost, setXpAccBoost] = useState(1)
+  const [shareTaskActivity, setShareTaskActivity] = useState(true)
+  const [shareNewFriendshipActivity, setShareNewFriendshipActivity] = useState(true)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -61,6 +63,8 @@ export default function ProfilePage() {
         setTaskStreak(Number(user.taskStreak) || 0)
         setXpAccBoost(Number(user.xpAccBoost) || 1)
         setMaxStreak(Number(user.maxDayStreak) || 0)
+        setShareTaskActivity(user.shareTaskActivity !== false)
+        setShareNewFriendshipActivity(user.shareNewFriendshipActivity !== false)
         setEmail(user.email ?? '')
         setProfileUrl(user.profileUrl ?? '')
         setUserIcon(user.userIcon || '⚔️')
@@ -131,6 +135,8 @@ export default function ProfilePage() {
       playerName: name.trim(),
       userIcon,
       email: email.trim().toLowerCase(),
+      shareTaskActivity,
+      shareNewFriendshipActivity,
     }
     if (password) body.password = password
     setSaving(true)
@@ -142,6 +148,8 @@ export default function ProfilePage() {
       setEmail(payload.user?.email ?? body.email)
       setProfileUrl(payload.user?.profileUrl ?? '')
       setUserIcon(payload.user?.userIcon || userIcon)
+      setShareTaskActivity(payload.user?.shareTaskActivity !== false)
+      setShareNewFriendshipActivity(payload.user?.shareNewFriendshipActivity !== false)
       setPassword('')
       setConfirmPassword('')
       if (photoFile) {
@@ -367,6 +375,34 @@ export default function ProfilePage() {
                     </p>
                   )}
                 </div>
+
+                <section className="settings-preferences" aria-labelledby="activity-preferences-title">
+                  <h2 id="activity-preferences-title">Privacidad de actividad</h2>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={shareTaskActivity}
+                      disabled={saving}
+                      onChange={(event) => {
+                        setShareTaskActivity(event.target.checked)
+                        forgetSaved()
+                      }}
+                    />
+                    <span>Mostrar mis tareas completadas en la actividad de mis amigos</span>
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={shareNewFriendshipActivity}
+                      disabled={saving}
+                      onChange={(event) => {
+                        setShareNewFriendshipActivity(event.target.checked)
+                        forgetSaved()
+                      }}
+                    />
+                    <span>Permitir que mis nuevas amistades aparezcan en la actividad de nuestros amigos en común</span>
+                  </label>
+                </section>
 
                 <button className="profile-save" type="submit" disabled={saving}>
                   {saving ? 'Guardando…' : 'Guardar cambios'}

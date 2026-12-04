@@ -22,6 +22,9 @@ public class Challenge {
 	@Column(name = "created_at", insertable = false, updatable = false)
 	private Instant createdAt;
 
+	@Column(name = "completed_at")
+	private Instant completedAt;
+
 	@Column(nullable = false)
 	private String name;
 
@@ -58,6 +61,14 @@ public class Challenge {
 
 	public Instant getCreatedAt() {
 		return createdAt;
+	}
+
+	public Instant getCompletedAt() {
+		return completedAt;
+	}
+
+	public void setCompletedAt(Instant completedAt) {
+		this.completedAt = completedAt;
 	}
 
 	public String getName() {

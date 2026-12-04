@@ -61,6 +61,12 @@ public class User {
 	@Column(name= "max_day_streak", nullable = false)
 	private Integer maxDayStreak = 0;
 
+	@Column(name = "share_task_activity", nullable = false)
+	private boolean shareTaskActivity = true;
+
+	@Column(name = "share_new_friendship_activity", nullable = false)
+	private boolean shareNewFriendshipActivity = true;
+
 	public Long getId() {
 		return id;
 	}
@@ -167,5 +173,21 @@ public class User {
 
 	public void setMaxDayStreak(Integer maxDayStreak) {
 		this.maxDayStreak = maxDayStreak;
+	}
+
+	public boolean isShareTaskActivity() {
+		return shareTaskActivity;
+	}
+
+	public void setShareTaskActivity(boolean shareTaskActivity) {
+		this.shareTaskActivity = shareTaskActivity;
+	}
+
+	public boolean isShareNewFriendshipActivity() {
+		return shareNewFriendshipActivity;
+	}
+
+	public void setShareNewFriendshipActivity(boolean shareNewFriendshipActivity) {
+		this.shareNewFriendshipActivity = shareNewFriendshipActivity;
 	}
 }

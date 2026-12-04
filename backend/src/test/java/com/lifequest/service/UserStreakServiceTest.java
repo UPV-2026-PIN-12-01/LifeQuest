@@ -15,6 +15,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 import com.lifequest.model.entity.User;
+import com.lifequest.repository.StreakMilestoneEventRepository;
 import com.lifequest.repository.UserRepository;
 
 class UserStreakServiceTest {
@@ -24,11 +25,12 @@ class UserStreakServiceTest {
 	@Test
 	void firstXpActivityStartsTheDailyStreakAndPersistsItsBoost() {
 		UserRepository repository = mock(UserRepository.class);
+		StreakMilestoneEventRepository milestoneRepository = mock(StreakMilestoneEventRepository.class);
 		User user = new User();
 		when(repository.findByIdForUpdate(7L)).thenReturn(Optional.of(user));
 		when(repository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-		double boost = service(repository, TODAY).recordXpActivity(7L, false);
+		double boost = service(repository, milestoneRepository, TODAY).recordXpActivity(7L, false);
 
 		assertThat(boost).isCloseTo(1.05, org.assertj.core.api.Assertions.within(0.000001));
 		assertThat(user.getDayStreak()).isEqualTo(1);
@@ -39,11 +41,12 @@ class UserStreakServiceTest {
 	@Test
 	void activityOnConsecutiveCalendarDaysIncrementsAndCapsTheDailyStreak() {
 		UserRepository repository = mock(UserRepository.class);
+		StreakMilestoneEventRepository milestoneRepository = mock(StreakMilestoneEventRepository.class);
 		User user = user(6, TODAY.minusDays(1), 1.3f);
 		when(repository.findByIdForUpdate(7L)).thenReturn(Optional.of(user));
 		when(repository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-		double boost = service(repository, TODAY).recordXpActivity(7L, false	);
+		double boost = service(repository, milestoneRepository, TODAY).recordXpActivity(7L, false	);
 
 		assertThat(boost).isCloseTo(1.35, org.assertj.core.api.Assertions.within(0.000001));
 		assertThat(user.getDayStreak()).isEqualTo(7);
@@ -53,15 +56,16 @@ class UserStreakServiceTest {
 	@Test
 	void missedCalendarDayRestartsTheDailyStreakAndSameDayXpDoesNotIncrementIt() {
 		UserRepository repository = mock(UserRepository.class);
+		StreakMilestoneEventRepository milestoneRepository = mock(StreakMilestoneEventRepository.class);
 		User user = user(5, TODAY.minusDays(2), 1.25f);
 		when(repository.findByIdForUpdate(7L)).thenReturn(Optional.of(user));
 		when(repository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
-		UserStreakService service = service(repository, TODAY);
+		UserStreakService service = service(repository, milestoneRepository, TODAY);
 
 		assertThat(service.recordXpActivity(7L, false))
 				.isCloseTo(1.05, org.assertj.core.api.Assertions.within(0.000001));
 		assertThat(user.getDayStreak()).isEqualTo(1);
-		assertThat(service(repository, TODAY).recordXpActivity(7L, false))
+		assertThat(service(repository, milestoneRepository, TODAY).recordXpActivity(7L, false))
 				.isCloseTo(1.05, org.assertj.core.api.Assertions.within(0.000001));
 		assertThat(user.getDayStreak()).isEqualTo(1);
 	}
@@ -110,9 +114,57 @@ class UserStreakServiceTest {
 		verify(repository).save(user);
 	}
 
-	private static UserStreakService service(UserRepository repository, LocalDate today) {
+	@Test
+	void milestonePostIsSavedOnceWhenStreakFirstReachesSevenDays() {
+		UserRepository repository = mock(UserRepository.class);
+		StreakMilestoneEventRepository milestones = mock(StreakMilestoneEventRepository.class);
+		User user = user(6, TODAY.minusDays(1), 1.3f);
+		when(repository.findByIdForUpdate(7L)).thenReturn(Optional.of(user));
+		when(repository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+		UserStreakService service = service(repository, milestones, TODAY);
+
+		service.recordXpActivity(7L, false);
+		service.recordXpActivity(7L, false);
+
+		verify(milestones).save(org.mockito.ArgumentMatchers.argThat(event ->
+				event.getUserId().equals(7L) && event.getStreakDays() == 7));
+	}
+
+	@Test
+	void milestoneCanBePostedAgainAfterTheStreakIsLostAndReachedAgain() {
+		UserRepository repository = mock(UserRepository.class);
+		StreakMilestoneEventRepository milestones = mock(StreakMilestoneEventRepository.class);
+		User user = user(6, TODAY.minusDays(1), 1.3f);
+		when(repository.findByIdForUpdate(7L)).thenReturn(Optional.of(user));
+		when(repository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+		service(repository, milestones, TODAY).recordXpActivity(7L, false);
+		user.setDayStreak(1);
+		user.setLastActivityDate(TODAY.plusDays(2));
+		user.setDayStreak(6);
+
+		service(repository, milestones, TODAY.plusDays(3)).recordXpActivity(7L, false);
+
+		verify(milestones, org.mockito.Mockito.times(2)).save(org.mockito.ArgumentMatchers.argThat(event ->
+				event.getUserId().equals(7L) && event.getStreakDays() == 7));
+	}
+
+	@Test
+	void onlyConfiguredStreakMilestonesQualify() {
+		assertThat(java.util.stream.IntStream.rangeClosed(1, 200)
+				.filter(UserStreakService::isStreakMilestone).boxed())
+				.containsExactly(2, 7, 14, 21, 28, 31, 40, 50, 60, 70, 80, 90, 100,
+						125, 150, 175, 200);
+	}
+
+	private static UserStreakService service(UserRepository repository,
+			StreakMilestoneEventRepository milestones, LocalDate today) {
 		Instant instant = today.atTime(12, 0).atZone(MADRID).toInstant();
-		return new UserStreakService(repository, Clock.fixed(instant, MADRID));
+		return new UserStreakService(repository, milestones, Clock.fixed(instant, MADRID));
+	}
+
+	private static UserStreakService service(UserRepository repository, LocalDate today) {
+		return service(repository, mock(StreakMilestoneEventRepository.class), today);
 	}
 
 	private static User user(int dayStreak, LocalDate lastActivityDate, float boost) {

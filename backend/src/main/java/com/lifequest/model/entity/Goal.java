@@ -25,6 +25,9 @@ public class Goal {
 	@Column(name = "created_at", insertable = false, updatable = false)
 	private Instant createdAt;
 
+	@Column(name = "completed_at")
+	private Instant completedAt;
+
 	@Column(name = "goal_reward_id")
 	private Long rewardId;
 
@@ -63,6 +66,14 @@ public class Goal {
 
 	public Instant getCreatedAt() {
 		return createdAt;
+	}
+
+	public Instant getCompletedAt() {
+		return completedAt;
+	}
+
+	public void setCompletedAt(Instant completedAt) {
+		this.completedAt = completedAt;
 	}
 
 	public Long getRewardId() {

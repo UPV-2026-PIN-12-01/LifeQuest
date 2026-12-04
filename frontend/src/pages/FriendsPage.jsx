@@ -215,7 +215,7 @@ function dayLabel(date) {
   return label.charAt(0).toUpperCase() + label.slice(1)
 }
 
-// Completed tasks of every friend in the last 7 days, grouped by day, newest first (the server sorts them).
+// Friend activities from the last 7 days, grouped by day and sorted newest first by the server.
 function ActivityFeed({ hasFriends }) {
   const [entries, setEntries] = useState(null)
   const [error, setError] = useState(null)
@@ -237,8 +237,8 @@ function ActivityFeed({ hasFriends }) {
       <div className="challenges-empty-state">
         <h2>Sin actividad esta semana</h2>
         <p>{hasFriends
-          ? 'Cuando tus amigos completen tareas aparecerán aquí.'
-          : 'Añade amigos desde la pestaña Amigos para ver lo que van completando.'}</p>
+          ? 'Cuando tus amigos tengan actividad aparecerá aquí.'
+          : 'Añade amigos desde la pestaña Amigos para ver su actividad.'}</p>
       </div>
     )
   }
@@ -246,34 +246,101 @@ function ActivityFeed({ hasFriends }) {
   const days = []
   for (const entry of entries) {
     const last = days.at(-1)
-    if (last?.date === entry.task.date) last.entries.push(entry)
-    else days.push({ date: entry.task.date, entries: [entry] })
+    if (last?.date === entry.date) last.entries.push(entry)
+    else days.push({ date: entry.date, entries: [entry] })
   }
 
   return days.map((day) => (
     <section key={day.date} className="friends-section" aria-label={dayLabel(day.date)}>
       <h2>{dayLabel(day.date)}</h2>
       <ul className="friends-list">
-        {day.entries.map(({ player, task }) => (
-          <li key={`${player.userId}-${task.id}`}>
-            <Link to={`/friends/${player.userId}`} className="friend-row is-link">
-              <div className="friend-summary">
-                <AvatarDisplay avatar={player.profileUrl || player.userIcon || '⚔️'} size={44} />
-                <div>
-                  <strong>{task.icon} {task.title}</strong>
-                  <span className="friends-muted">
-                    {[player.playerName, activityById(task.activityType).label, formatDuration(task.durationMinutes)]
-                      .filter(Boolean).join(' · ')}
-                  </span>
-                </div>
-              </div>
-              <span className="challenge-status is-completed">+{task.xp} XP</span>
-            </Link>
-          </li>
-        ))}
+        {day.entries.map((entry) => <ActivityEntry key={entry.id} entry={entry} />)}
       </ul>
     </section>
   ))
+}
+
+function ActivityEntry({ entry }) {
+  if (entry.type === 'TASK') {
+    const { player, task } = entry
+    return (
+      <li>
+        <Link to={`/friends/${player.userId}`} className="friend-row is-link">
+          <div className="friend-summary">
+            <AvatarDisplay avatar={player.profileUrl || player.userIcon || '⚔️'} size={44} />
+            <div>
+              <strong>{task.icon} {task.title}</strong>
+              <span className="friends-muted">
+                {[player.playerName, activityById(task.activityType).label, formatDuration(task.durationMinutes)]
+                  .filter(Boolean).join(' · ')}
+              </span>
+            </div>
+          </div>
+          <span className="challenge-status is-completed">+{task.xp} XP</span>
+        </Link>
+      </li>
+    )
+  }
+
+  if (entry.type === 'FRIENDSHIP') {
+    const [first, second] = entry.participants
+    return (
+      <li>
+        <div className="friend-row">
+          <div className="friend-summary">
+            {entry.participants.map((player) => (
+              <span key={player.userId} aria-hidden="true">
+                <AvatarDisplay avatar={player.profileUrl || player.userIcon || '⚔️'} size={44} />
+              </span>
+            ))}
+            <div>
+              <strong>{first.playerName} y {second.playerName} ahora son amigos 🎉</strong>
+              <time className="friends-muted" dateTime={entry.occurredAt}>
+                {formatEventTime(entry.occurredAt)}
+              </time>
+            </div>
+          </div>
+        </div>
+      </li>
+    )
+  }
+
+  const { player } = entry
+  const detail = activityDescription(entry)
+
+  return (
+    <li>
+      <Link to={`/friends/${player.userId}`} className="friend-row is-link">
+        <div className="friend-summary">
+          <AvatarDisplay avatar={player.profileUrl || player.userIcon || '⚔️'} size={44} />
+          <div>
+            <strong>{player.playerName} · {detail}</strong>
+          </div>
+        </div>
+      </Link>
+    </li>
+  )
+}
+
+function activityDescription(entry) {
+  switch (entry.type) {
+    case 'ACHIEVEMENT':
+      return `🏆 Desbloqueó el logro «${entry.title}»`
+    case 'CHALLENGE':
+      return `🎯 Completó el desafío «${entry.title}»`
+    case 'GOAL':
+      return `🏁 Completó el objetivo «${entry.title}»`
+    case 'STREAK':
+      return entry.streakDays === 31
+        ? '🔥 Ha alcanzado un mes de racha (31 días)'
+        : `🔥 Ha alcanzado una racha de ${entry.streakDays} días`
+    default:
+      return ''
+  }
+}
+
+function formatEventTime(value) {
+  return new Date(value).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
 }
 
 export function PlayerSummary({ player }) {

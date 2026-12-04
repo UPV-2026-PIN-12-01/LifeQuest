@@ -1,6 +1,7 @@
 package com.lifequest.repository;
 
 import java.util.Collection;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,6 +35,14 @@ public interface FriendshipRepository extends JpaRepository<Friendship, Long> {
 			order by f.acceptedAt desc
 			""")
 	List<Friendship> findByUserAndStatus(@Param("userId") Long userId, @Param("status") FriendshipStatus status);
+
+	@Query("""
+			select f from Friendship f
+			where f.status = :status and f.acceptedAt >= :since
+			and (f.requesterId in :userIds or f.addresseeId in :userIds)
+			""")
+	List<Friendship> findRecentInvolvingUsers(@Param("userIds") Collection<Long> userIds,
+			@Param("status") FriendshipStatus status, @Param("since") Instant since);
 
 	List<Friendship> findByAddresseeIdAndStatusOrderByCreatedAtDesc(Long addresseeId, FriendshipStatus status);
 
