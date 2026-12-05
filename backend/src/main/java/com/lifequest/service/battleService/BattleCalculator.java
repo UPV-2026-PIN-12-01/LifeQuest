@@ -9,7 +9,7 @@ public class BattleCalculator {
     public static final double BASE_CRITICAL_CHANCE = 0.1;
     public static final double BASE_CRITICAL_DAMAGE = 2.0;
     public static final double BASE_HIT_CHANCE = 1.0;
-    public static final double MIN_HIT_CHANCE = 0.3;
+    public static final double MIN_HIT_CHANCE = 0.5;
     public static final double STAMINA_DEFENSE_CONSTANT = 0.1;
     public static final double STRENGTH_OFENSE_CONSTANT = 0.5;
 
@@ -69,7 +69,7 @@ public class BattleCalculator {
     public static void quickShotAbilityLogic(PartyMember attackerMember, PartyMember victimMember) {
         double quickShotBuff = 0.0;
         if (attackerMember.getFighter().getSpeed()>0 && victimMember.getFighter().getSpeed()>0)
-            quickShotBuff =0.65*Math.min(2.0,
+            quickShotBuff =0.1+0.65*Math.min(2.0,
                                         Math.max((attackerMember.getFighter().getSpeed()*1.0/
                                         victimMember.getFighter().getSpeed())-1,
                                 0));
@@ -104,7 +104,7 @@ public class BattleCalculator {
     }
 
     public static void trollHelpAbilityLogic(PartyMember entity) {
-        double helpersHeal = Math.max(0.0, (entity.getFighter().getHp()-entity.getActualHp())*0.025);
+        double helpersHeal = Math.max(0.0, (entity.getFighter().getHp()-entity.getActualHp())*0.0175);
         BattleManagerService.increaseHp((int)helpersHeal, entity);
     }
 

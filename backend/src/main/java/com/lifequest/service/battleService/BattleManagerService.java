@@ -493,6 +493,9 @@ public class BattleManagerService {
                         if (attackerMember.getPassive().equals("Tenacidad")) {
                             BattleCalculator.tenacityAbilityLogic(attackerMember);
                         }
+                        if (attackerMember.getPassive().equals("Piel de piedra")) {
+                            BattleCalculator.rockSkinAbilityLogic(attackerMember);
+                        }
                         defend(attackerMember, defenders);
                     }
 
