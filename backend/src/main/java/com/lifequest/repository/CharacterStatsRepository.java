@@ -37,6 +37,24 @@ public interface CharacterStatsRepository extends JpaRepository<CharacterStats, 
 
 	List<CharacterStats> findByUserIdIn(Collection<Long> userIds);
 
+	// Players with the most total XP first; ties by name so the order is stable. <- Usado para el ranking global
+	@Query("""
+			select stats from CharacterStats stats
+			where stats.userId is not null
+			order by stats.xpTotal desc, lower(stats.playerName)
+			""")
+	List<CharacterStats> findTopByXpTotal(Pageable page);
+
+	// How many players have strictly more total XP; the ranking position is this + 1.
+	@Query("select count(stats) from CharacterStats stats where stats.userId is not null and stats.xpTotal > :xpTotal")
+	long countWithMoreXpTotal(@Param("xpTotal") long xpTotal);
+
+	// Lowest total XP above the given one: what the player just ahead has. Null if nobody is ahead.
+	@Query("select min(stats.xpTotal) from CharacterStats stats where stats.userId is not null and stats.xpTotal > :xpTotal")
+	Long findNextXpTotalAbove(@Param("xpTotal") long xpTotal);
+
+	long countByUserIdIsNotNull();
+
 	boolean existsByPlayerName(String playerName);
 
 	boolean existsByPlayerNameAndUserIdNot(String playerName, Long userId);

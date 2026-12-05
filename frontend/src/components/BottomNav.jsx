@@ -11,7 +11,7 @@ const NAV = [
   { to: '/character', icon: '⚔️', label: 'Personaje' },
   { to: '/battle', icon: '🐉', label: 'Desafíos' },
   { to: '/goals', icon: '🚩', label: 'Objetivos' },
-  { to: '/friends', icon: '👥', label: 'Amigos' },
+  { to: '/social', icon: '👥', label: 'Social' },
   { to: '/settings', icon: '⚙️', label: 'Ajustes' },
   
 ]
