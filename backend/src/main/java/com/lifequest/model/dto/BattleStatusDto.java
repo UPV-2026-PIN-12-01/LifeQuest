@@ -2,6 +2,8 @@ package com.lifequest.model.dto;
 
 import java.util.List;
 
+import com.lifequest.model.entity.battleSystem.PlayerPassives;
+
 public record BattleStatusDto(
     int battleId,
     int turn,
@@ -25,6 +27,12 @@ public record BattleStatusDto(
         int strength,
         int speed,
         int wisdom,
-        boolean alive
+        boolean alive,
+        int level,
+        String passive,
+        String passiveDescription,
+        String playerClass,
+        boolean commandSubmitted,
+        int attackStaminaCost
     ) {}
 }

@@ -15,7 +15,7 @@ public class BossCatalog {
     public static final String[] BOSS_NAMES = {
         "Dragón infernal", 
         "Señor de la montaña", 
-        "Rey Ogro",  //3th as last
+        "Rey Troll",
     };
 
     public static final BossPassives[] BOSS_PASSIVES = {
@@ -28,16 +28,16 @@ public class BossCatalog {
 
     public MonsterStatsDto stats[] = new MonsterStatsDto[BOSS_NAMES.length];
 
-    public static final double BOOSTER_CONVERSOR= 0.135;
+    public static final double BOOSTER_CONVERSOR= 0.1;
 
-    public static final double BOSS_LEVEL_CONVERSOR= 0.75;
+    public static final double BOSS_LEVEL_CONVERSOR= 0.5;
     
     public static final int BOSS_ROAR= 100;
 
     public final void setUp(){
-        stats[0] = new MonsterStatsDto(300, 50, 50, 50, 70, 500L, 500L, 100);
-        stats[1] = new MonsterStatsDto(400, 60, 80, 60, 70, 620L, 620L, 115);
-        stats[2] = new MonsterStatsDto(450, 50, 50, 50, 70, 750L, 750L, 140);
+        stats[0] = new MonsterStatsDto(300, 50, 50, 50, 70, 500L, 500L, 25);
+        stats[1] = new MonsterStatsDto(400, 60, 40, 70, 60, 620L, 620L, 30);
+        stats[2] = new MonsterStatsDto(450, 60, 60, 50, 50, 750L, 750L, 35);
 
         for (Long i=0L; i<stats.length; i++){
             bossStats.put(i, stats[(int)(long)i]);
@@ -58,8 +58,9 @@ public class BossCatalog {
     }
 
     public int getBossLevelById(Long id, int level){
+        ensureCatalog();
         if (id == null || !bossStats.containsKey(id)) {
-            throw new InvalidRequestException("Monstruo no encontrado: " + id);
+            throw new InvalidRequestException("Jefe no encontrado: " + id);
         }
         int baseLevel = bossStats.get(id).getLevel();
 

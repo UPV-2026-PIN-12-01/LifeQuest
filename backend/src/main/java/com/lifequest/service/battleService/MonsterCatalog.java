@@ -25,9 +25,9 @@ public class MonsterCatalog {
         "Araña gigante" //10th as last
     };
 
-    public static final double BOOSTER_CONVERSOR= 0.65;
+    public static final double BOOSTER_CONVERSOR= 0.75;
 
-    public static final double MONSTER_LEVEL_CONVERSOR= 0.5;
+    public static final double MONSTER_LEVEL_CONVERSOR= 0.4;
 
     public static final int MONSTER_ROAR= 100;
 
@@ -36,16 +36,16 @@ public class MonsterCatalog {
     public MonsterStatsDto stats[] = new MonsterStatsDto[MONSTER_NAMES.length];
 
     public final void setUp(){
-        stats[0] = new MonsterStatsDto(30, 10, 12, 9, 8, 100L, 100L, 2);
-        stats[1] = new MonsterStatsDto(40, 12, 8, 6, 9, 120L, 120L, 5);
-        stats[2] = new MonsterStatsDto(45, 10, 10, 15, 7, 150L, 120L, 7);
-        stats[3] = new MonsterStatsDto(60, 22, 5, 5, 7, 200L, 200L, 12);
-        stats[4] = new MonsterStatsDto(50, 17, 5, 8, 8, 120L, 100L, 18);
-        stats[5] = new MonsterStatsDto(35, 14, 9, 11, 7,110L, 130L, 9);
-        stats[6] = new MonsterStatsDto(25, 10, 20, 12, 9,200L, 200L, 6);
-        stats[7] = new MonsterStatsDto(25, 11, 14, 7, 11,180L, 140L, 11);
-        stats[8] = new MonsterStatsDto(45, 15, 11, 8, 11,120L, 110L, 22);
-        stats[9] = new MonsterStatsDto(50, 10, 13, 8, 7,300L, 80L, 13);
+        stats[0] = new MonsterStatsDto(30, 10, 12, 9, 8, 100L, 100L, 1);
+        stats[1] = new MonsterStatsDto(40, 12, 11, 8, 9, 120L, 120L, 3);
+        stats[2] = new MonsterStatsDto(45, 10, 10, 15, 7, 150L, 120L, 5);
+        stats[3] = new MonsterStatsDto(60, 22, 9, 8, 7, 200L, 200L, 7);
+        stats[4] = new MonsterStatsDto(50, 17, 5, 8, 8, 120L, 100L, 9);
+        stats[5] = new MonsterStatsDto(35, 14, 9, 11, 7,110L, 130L, 11);
+        stats[6] = new MonsterStatsDto(25, 10, 20, 12, 9,200L, 200L, 14);
+        stats[7] = new MonsterStatsDto(25, 11, 14, 7, 11,180L, 140L, 17);
+        stats[8] = new MonsterStatsDto(45, 15, 11, 8, 11,120L, 110L, 20);
+        stats[9] = new MonsterStatsDto(50, 10, 13, 8, 7,300L, 80L, 22);
 
         for (Long i=0L; i<stats.length; i++){
             monsterStats.put(i, stats[(int)(long)i]);
@@ -67,6 +67,7 @@ public class MonsterCatalog {
     }
 
     public int getMonsterLevelById(Long id, int level){
+        ensureCatalog();
         if (id == null || !monsterStats.containsKey(id)) {
             throw new InvalidRequestException("Monstruo no encontrado: " + id);
         }

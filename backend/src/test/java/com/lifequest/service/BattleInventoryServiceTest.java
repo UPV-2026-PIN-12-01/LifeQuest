@@ -21,7 +21,7 @@ import com.lifequest.repository.PlayerInventoryRepository;
 class BattleInventoryServiceTest {
 
 	@Test
-	void consumesOwnedPotionAndUsesCatalogHealingValues() {
+	void consumesOwnedPotionAndScalesHealingWithCharacterLevel() {
 		CharacterStatsService statsService = mock(CharacterStatsService.class);
 		PlayerInventoryRepository inventoryRepository = mock(PlayerInventoryRepository.class);
 		MarketService marketService = mock(MarketService.class);
@@ -29,6 +29,7 @@ class BattleInventoryServiceTest {
 				statsService, inventoryRepository, marketService);
 		CharacterStats character = new CharacterStats();
 		ReflectionTestUtils.setField(character, "id", 72L);
+		character.setLevel(10);
 		when(statsService.getByUserId(7L)).thenReturn(character);
 
 		PlayerInventoryItem potion = new PlayerInventoryItem();
@@ -49,7 +50,7 @@ class BattleInventoryServiceTest {
 
 		var effect = service.consumePotion(7L, 501L);
 
-		assertThat(effect.heal()).isEqualTo(30);
+		assertThat(effect.heal()).isEqualTo(60);
 		assertThat(effect.staminaRestore()).isEqualTo(5);
 		assertThat(effect.name()).isEqualTo("Poción menor");
 		assertThat(potion.getQuantity()).isEqualTo(1);

@@ -16,12 +16,15 @@ import org.mockito.ArgumentCaptor;
 
 import com.lifequest.exception.InvalidRequestException;
 import com.lifequest.model.entity.battleSystem.Battle;
+import com.lifequest.model.entity.battleSystem.Boss;
+import com.lifequest.model.entity.battleSystem.BossPassives;
 import com.lifequest.model.entity.battleSystem.CommandType;
 import com.lifequest.model.entity.battleSystem.Fighter;
 import com.lifequest.model.entity.battleSystem.Monster;
 import com.lifequest.model.entity.battleSystem.Party;
 import com.lifequest.model.entity.battleSystem.PartyMember;
 import com.lifequest.model.entity.battleSystem.Player;
+import com.lifequest.model.entity.battleSystem.PlayerPassives;
 import com.lifequest.model.entity.Reward;
 import com.lifequest.model.entity.RewardSource;
 import com.lifequest.model.entity.CharacterStats;
@@ -36,8 +39,9 @@ class BattleManagerServiceTest {
 	private final MonsterCatalog monsterCatalog = mock(MonsterCatalog.class);
 	private final BossCatalog bossCatalog = mock(BossCatalog.class);
 	private final BattleInventoryService inventoryService = mock(BattleInventoryService.class);
+	private final BattleLimitService battleLimitService = mock(BattleLimitService.class);
 	private final BattleManagerService service = new BattleManagerService(
-			characterStatsService, rewardService, monsterCatalog, bossCatalog, inventoryService);
+			characterStatsService, rewardService, monsterCatalog, bossCatalog, inventoryService, battleLimitService);
 
 	@BeforeEach
 	void setup() {
@@ -128,8 +132,66 @@ class BattleManagerServiceTest {
 		assertThat(status.status()).isEqualTo("CREATED");
 		assertThat(status.partyA()).extracting(member -> member.memberId()).containsExactly(81L);
 		assertThat(status.partyB()).extracting(member -> member.memberId()).containsExactly(82L);
-		assertThat(status.xpReward()).isZero();
+		assertThat(status.xpReward()).isEqualTo(1L);
 		assertThat(status.goldReward()).isZero();
+	}
+
+	@Test
+	void joiningAfterACommandKeepsOnlyUnsubmittedPlayersInTheTurnCounter() {
+		when(characterStatsService.getByUserId(23L)).thenReturn(characterStats("Jugador C"));
+		Battle battle = service.createBattle(719,
+				party(player(21L, "A", 100L, 20, 50, 20, 5), player(22L, "B", 100L, 20, 50, 20, 5)),
+				party(monster(103L, "Enemigo", 200L, 1, 30, 200, 1)), 10L, 5L);
+
+		var first = service.insertBattleCommand(
+				battle, service.createCommand(battle, CommandType.PASS, 21L, 21L), 21L);
+		assertThat(first.status()).isEqualTo("WAIT");
+		assertThat(first.partyA().get(0).commandSubmitted()).isTrue();
+
+		var joined = service.joinBattle(battle, 23L, true);
+		assertThat(joined.status()).isEqualTo("JOINED");
+		assertThat(battle.getnOfCommandsToStart()).isEqualTo(2);
+		assertThat(joined.partyA()).extracting(member -> member.commandSubmitted())
+				.containsExactly(true, false, false);
+
+		var second = service.insertBattleCommand(
+				battle, service.createCommand(battle, CommandType.PASS, 22L, 22L), 22L);
+		assertThat(second.status()).isEqualTo("WAIT");
+		var third = service.insertBattleCommand(
+				battle, service.createCommand(battle, CommandType.PASS, 23L, 23L), 23L);
+
+		assertThat(third.turn()).isEqualTo(1);
+		assertThat(third.status()).isEqualTo("OK");
+		assertThat(battle.getnOfCommandsToStart()).isEqualTo(3);
+	}
+
+	@Test
+	void activeBattlesAndDeletionAreScopedToTheRequestingPlayer() {
+		service.createBattle(720,
+				party(player(91L, "Dueño", 100L, 20, 50, 20, 5)),
+				party(monster(110L, "Monstruo", 200L, 1, 30, 1, 1)), 10L, 5L);
+		service.createBattle(721,
+				party(player(92L, "Otro jugador", 100L, 20, 50, 20, 5)),
+				party(monster(111L, "Otro monstruo", 200L, 1, 30, 1, 1)), 10L, 5L);
+
+		assertThat(service.findActiveBattlesForPlayer(91L))
+				.extracting(status -> status.battleId())
+				.containsExactly(720);
+		assertThat(service.isBattleParticipant(721, 91L)).isFalse();
+		assertThat(service.removeBattleForUser(720, 91L)).isTrue();
+		assertThat(service.findBattleById(720)).isNull();
+	}
+
+	@Test
+	void deletingBattleIsRejectedWhenMoreThanOnePlayerParticipates() {
+		Battle battle = service.createBattle(722,
+				party(player(93L, "Jugador A", 100L, 20, 50, 20, 5),
+						player(94L, "Jugador B", 100L, 20, 50, 20, 5)),
+				party(monster(112L, "Monstruo", 200L, 1, 30, 1, 1)), 10L, 5L);
+
+		assertThatThrownBy(() -> service.removeBattleForUser(722, 93L))
+				.isInstanceOf(com.lifequest.exception.InvalidStateException.class);
+		assertThat(service.findBattleById(722)).isSameAs(battle);
 	}
 
 	@Test
@@ -178,6 +240,26 @@ class BattleManagerServiceTest {
 	}
 
 	@Test
+	void appliesOnlyTheSelectedPlayerPassive() {
+		PartyMember archer = member(new Player(45L, "Arquero", 100L, 20, 50, 30, 10,
+				PlayerPassives.QUICK_SHOT));
+		PartyMember target = member(player(46L, "Objetivo", 100L, 20, 50, 10, 10));
+
+		BattleManagerService.applyAttackPassives(archer, target);
+
+		assertThat(archer.getDmgBuff()).isPositive();
+		assertThat(archer.getCritExtraDamage()).isZero();
+		assertThat(target.getDmgReduction()).isZero();
+
+		PartyMember magician = member(new Player(47L, "Mago", 100L, 20, 50, 10, 50,
+				PlayerPassives.MAGIC_WISDOM));
+		BattleManagerService.applyAttackPassives(magician, target);
+
+		assertThat(magician.getCritExtraDamage()).isPositive();
+		assertThat(magician.getDmgBuff()).isZero();
+	}
+
+	@Test
 	void claimingMonsterVictoryRecordsPerPlayerRewardAndRemovesBattle() {
 		Party players = party(player(51L, "Ganador", 100L, 20, 50, 20, 5));
 		Party monsters = party(monster(105L, "Monstruo", 100L, 1, 20, 1, 1));
@@ -196,6 +278,32 @@ class BattleManagerServiceTest {
 		assertThat(savedReward.getValue().getSource()).isEqualTo(RewardSource.MONSTER_BATTLE);
 		assertThat(reward.xp()).isEqualTo(27L);
 		assertThat(service.findBattleById(715)).isNull();
+	}
+
+	@Test
+	void claimsBossAndPlayerVictoriesWithTheirRewardSources() {
+		Party playerWinner = party(player(61L, "Ganador", 100L, 20, 50, 20, 5));
+		Party bossParty = partyMembers(bossMember(106L, "Rey Troll"));
+		Battle bossBattle = service.createBattle(723, playerWinner, bossParty, 10L, 5L);
+		bossBattle.setFinished(true);
+		bossBattle.setWinner(playerWinner);
+		service.claimReward(723, 61L);
+
+		Party otherPlayerParty = party(player(62L, "Rival", 100L, 20, 50, 20, 5));
+		Party pvpWinner = party(player(63L, "Campeón", 100L, 20, 50, 20, 5));
+		Battle pvpBattle = service.createBattle(724, pvpWinner, otherPlayerParty, 0L, 0L);
+		pvpBattle.setFinished(true);
+		pvpBattle.setWinner(pvpWinner);
+		service.claimReward(724, 63L);
+
+		ArgumentCaptor<Reward> savedRewards = ArgumentCaptor.forClass(Reward.class);
+		verify(rewardService, org.mockito.Mockito.times(2)).claim(
+				savedRewards.capture(),
+				org.mockito.ArgumentMatchers.anyLong(),
+				org.mockito.ArgumentMatchers.anyLong(),
+				org.mockito.ArgumentMatchers.any(Instant.class));
+		assertThat(savedRewards.getAllValues()).extracting(Reward::getSource)
+				.containsExactly(RewardSource.BOSS_BATTLE, RewardSource.PLAYER_BATTLE);
 	}
 
 	private static Party party(Fighter... fighters) {
@@ -222,6 +330,16 @@ class BattleManagerServiceTest {
 	private static PartyMember boss(Long id, String name) {
 		PartyMember member = member(monster(id, name, 1000L, 1, 100, 50, 1));
 		member.setFighterType("Boss");
+		return member;
+	}
+
+	private static PartyMember bossMember(Long id, String name) {
+		PartyMember member = new PartyMember(new Boss(id, name, 500L, 50, 100, 50, 50, 100,
+				BossPassives.TROLL_HELP));
+		member.setFighterType("Boss");
+		member.setActualHp(500L);
+		member.setActualStamina(100);
+		member.setLevel(35);
 		return member;
 	}
 

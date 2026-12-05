@@ -2,8 +2,10 @@ package com.lifequest.controller;
 
 import com.lifequest.model.dto.BattleRewardDto;
 import com.lifequest.model.dto.BattleStatusDto;
+import com.lifequest.model.dto.BattleLimitStatusDto;
 import com.lifequest.model.dto.BattleCommandRequest;
 import com.lifequest.model.entity.battleSystem.CommandType;
+import com.lifequest.service.battleService.BattleLimitService;
 import com.lifequest.service.UserService;
 import com.lifequest.service.battleService.BattleManagerService;
 import org.springframework.http.HttpStatus;
@@ -15,7 +17,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -27,28 +28,61 @@ import java.util.Locale;
 public class BattleController {
 
     private final BattleManagerService battleManagerService;
+    private final BattleLimitService battleLimitService;
     private final UserService userService;
 
-    public BattleController(BattleManagerService battleManagerService, UserService userService) {
+    public BattleController(
+            BattleManagerService battleManagerService,
+            BattleLimitService battleLimitService,
+            UserService userService) {
         this.battleManagerService = battleManagerService;
+        this.battleLimitService = battleLimitService;
         this.userService = userService;
     }
 
+    @GetMapping("/active")
+    public ResponseEntity<List<BattleStatusDto>> getActiveBattles(@AuthenticationPrincipal Jwt jwt) {
+        if (jwt == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        Long userId = userService.getIdByAuthSubject(jwt.getSubject());
+        return ResponseEntity.ok(battleManagerService.findActiveBattlesForPlayer(userId));
+    }
+
+    @GetMapping("/limits")
+    public ResponseEntity<BattleLimitStatusDto> getBattleLimits(@AuthenticationPrincipal Jwt jwt) {
+        if (jwt == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        Long userId = userService.getIdByAuthSubject(jwt.getSubject());
+        return ResponseEntity.ok(battleLimitService.getStatus(userId));
+    }
+
     @DeleteMapping("delete/{battleId}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteBattle(@PathVariable int battleId){
-        battleManagerService.removeBattle(battleId);
+    public ResponseEntity<Void> deleteBattle(
+            @PathVariable int battleId,
+            @AuthenticationPrincipal Jwt jwt) {
+        if (jwt == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        Long userId = userService.getIdByAuthSubject(jwt.getSubject());
+        return battleManagerService.removeBattleForUser(battleId, userId)
+                ? ResponseEntity.noContent().build()
+                : ResponseEntity.notFound().build();
     }
 
     @GetMapping("/{battleId}")
-    public ResponseEntity<BattleStatusDto> getBattleStatus(@PathVariable int battleId) {
-        var battle = battleManagerService.findBattleById(battleId);
-        if (battle == null) {
+    public ResponseEntity<BattleStatusDto> getBattleStatus(
+            @PathVariable int battleId,
+            @AuthenticationPrincipal Jwt jwt) {
+        if (jwt == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        Long userId = userService.getIdByAuthSubject(jwt.getSubject());
+        if (!battleManagerService.isBattleParticipant(battleId, userId)) {
             return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.ok(
-                battleManagerService.getBattleStatus(battleId)
-        );
+        return ResponseEntity.ok(battleManagerService.getBattleStatus(battleId));
     }
 
     @PostMapping("/create/{type}/{monsterId}")

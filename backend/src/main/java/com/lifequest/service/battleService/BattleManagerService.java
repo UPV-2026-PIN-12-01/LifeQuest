@@ -2,6 +2,7 @@ package com.lifequest.service.battleService;
 
 import com.lifequest.exception.InvalidEnumException;
 import com.lifequest.exception.InvalidRequestException;
+import com.lifequest.exception.InvalidStateException;
 import com.lifequest.model.dto.BattleRewardDto;
 import com.lifequest.model.dto.BattleStatusDto;
 import com.lifequest.model.dto.BattleStatusDto.MemberStatusDto;
@@ -40,18 +41,21 @@ public class BattleManagerService {
 
     private final CharacterStatsService characterStatsService;
     private final BattleInventoryService battleInventoryService;
+    private final BattleLimitService battleLimitService;
 
     public BattleManagerService(CharacterStatsService characterStatsService,
             RewardService rewardService, MonsterCatalog monsterCatalog, BossCatalog bossCatalog,
-            BattleInventoryService battleInventoryService) {
+            BattleInventoryService battleInventoryService, BattleLimitService battleLimitService) {
         this.characterStatsService = characterStatsService;
         this.rewardService = rewardService;
         this.monsterCatalog = monsterCatalog;
         this.bossCatalog = bossCatalog;
         this.battleInventoryService = battleInventoryService;
+        this.battleLimitService = battleLimitService;
     }
 
-    public BattleStatusDto createNewBattle(Long creatorId, String type, Long typeId) { //Refactorizar junto a los resolves para hacer las raids
+    @Transactional
+    public BattleStatusDto createNewBattle(Long creatorId, String type, Long typeId) {
         if (creatorId == null || type == null || type.isBlank() || typeId == null) {
             throw new InvalidRequestException("creatorId, type y typeId son obligatorios");
         }
@@ -81,7 +85,7 @@ public class BattleManagerService {
 
         enemyMember.setLevel(switch (type.toLowerCase()) {
             case "player" -> characterStatsService.getByUserId(typeId).getLevel();
-            case "boss", "raid" -> monsterCatalog.getMonsterLevelById(enemy.getId(), creatorLevel); 
+            case "boss", "raid" -> bossCatalog.getBossLevelById(typeId, creatorLevel);
             default -> monsterCatalog.getMonsterLevelById(enemy.getId(), creatorLevel);
         });        
 
@@ -106,6 +110,7 @@ public class BattleManagerService {
         Party partyA = new Party(allies);
         Party partyB = new Party(enemies);
 
+        battleLimitService.registerBattleStart(creatorId, type);
         Battle battle = createBattle(idGenerator.getAndIncrement(), partyA, partyB, xpReward, goldReward);
         return buildStatusDto(battle, List.of(), "CREATED");
     }
@@ -128,6 +133,7 @@ public class BattleManagerService {
                 CharacterStats opponentStats = characterStatsService.getByUserId(typeId);
                 Player opponent = createPlayer(typeId, opponentStats);
                 opponent.setPlayerClassString(opponentStats.getPlayerClass().name());
+                opponent.setPlayerPassive(PlayerPassives.getPassiveByClass(opponentStats.getPlayerClass()));
                 yield opponent;
             }
             default -> throw new InvalidRequestException("Tipo de combate no soportado: " + type);
@@ -245,45 +251,105 @@ public class BattleManagerService {
         activeBattles.remove(battleId);
     }
 
-    //Mejorable, faltan cosas por implementar
+    public boolean isBattleParticipant(int battleId, Long userId) {
+        Battle battle = findBattleById(battleId);
+        if (battle == null) {
+            return false;
+        }
+        synchronized (battle) {
+            return isMemberInBattle(battle, userId);
+        }
+    }
+
+    public List<BattleStatusDto> findActiveBattlesForPlayer(Long userId) {
+        return activeBattles.values().stream()
+                .filter(battle -> {
+                    synchronized (battle) {
+                        return isMemberInBattle(battle, userId)
+                                && (!battle.isFinished() || battle.getWinner() != null
+                                        && findPartyMemberById(safeMembers(battle.getWinner()), userId) != null);
+                    }
+                })
+                .sorted(Comparator.comparingInt(Battle::getId).reversed())
+                .map(battle -> {
+                    synchronized (battle) {
+                        return buildStatusDto(battle, List.of(), battle.isFinished() ? "FINISHED" : "OK");
+                    }
+                })
+                .toList();
+    }
+
+    public boolean removeBattleForUser(int battleId, Long userId) {
+        Battle battle = findBattleById(battleId);
+        if (battle == null) {
+            return false;
+        }
+        synchronized (battle) {
+            if (!isMemberInBattle(battle, userId)) {
+                return false;
+            }
+            List<PartyMember> players = getAllMembers(battle).stream()
+                    .filter(Objects::nonNull)
+                    .filter(member -> member.getFighter() instanceof Player)
+                    .toList();
+            if (players.size() != 1) {
+                throw new InvalidStateException("Solo se puede eliminar una batalla con un único jugador.");
+            }
+            if (!Objects.equals(players.get(0).getMemberId(), userId)) {
+                return false;
+            }
+            return activeBattles.remove(battleId, battle);
+        }
+    }
+
+    private static boolean isMemberInBattle(Battle battle, Long userId) {
+        PartyMember member = findPartyMemberById(getAllMembers(battle), userId);
+        return member != null && member.getFighter() instanceof Player;
+    }
+
     public BattleStatusDto joinBattle(Battle battle, Long memberId, boolean isTeamA) {
         if (battle == null || memberId == null) {
             return emptyErrorDto(0, "BAD");
         }
 
-        CharacterStats stats = characterStatsService.getByUserId(memberId);
-        if (stats == null) {
-            return buildStatusDto(battle, List.of(), "BAD");
-        }
+        synchronized (battle) {
+            PartyMember existingMember = findPartyMemberById(getAllMembers(battle), memberId);
+            if (existingMember != null && existingMember.getFighter() instanceof Player) {
+                return buildStatusDto(battle, List.of(), "ALREADY_JOINED");
+            }
+            if (battle.isFinished() || battle.getTurn() > 0) {
+                return buildStatusDto(battle, List.of("La batalla ya ha comenzado."), "BAD");
+            }
 
-        Player newFighter = createPlayer(memberId, stats);
-        newFighter.setPlayerClassString(stats.getPlayerClass().name());
-        PartyMember newMember = new PartyMember(newFighter);
-        newMember.setFighterType("Player");
-        newMember.setActualHp(newFighter.getHp());
-        newMember.setActualStamina(newFighter.getStamina());
+            CharacterStats stats = characterStatsService.getByUserId(memberId);
+            Player newFighter = createPlayer(memberId, stats);
+            newFighter.setPlayerClassString(stats.getPlayerClass().name());
+            newFighter.setPlayerPassive(PlayerPassives.getPassiveByClass(stats.getPlayerClass()));
+            PartyMember newMember = new PartyMember(newFighter);
+            newMember.setFighterType("Player");
+            newMember.setLevel(stats.getLevel());
+            newMember.setActualHp(newFighter.getHp());
+            newMember.setActualStamina(newFighter.getStamina());
 
-        Party targetParty = isTeamA ? battle.getPartyA() : battle.getPartyB();
-        if (targetParty == null) {
-            return buildStatusDto(battle, List.of(), "BAD");
-        }
-        if (battle.isFinished() || battle.getTurn() > 0 || getAllMembers(battle).stream()
-                .anyMatch(member -> Objects.equals(member.getMemberId(), memberId))) {
-            return buildStatusDto(battle, List.of(), "BAD");
-        }
-        if (targetParty.addMember(newMember)){
-            battle.setnOfCommandsToStart(countLivingPlayers(battle));
+            Party targetParty = isTeamA ? battle.getPartyA() : battle.getPartyB();
+            if (targetParty == null || !targetParty.addMember(newMember)) {
+                return buildStatusDto(battle, List.of("No se pudo unir al equipo seleccionado."), "BAD");
+            }
+            battle.setnOfCommandsToStart(countPendingPlayerCommands(battle));
             return buildStatusDto(battle, List.of(), "JOINED");
-        } else {
-            return buildStatusDto(battle, List.of(), "BAD");
         }
     }
 
-    @Transactional
-    public synchronized BattleStatusDto insertBattleCommand(Battle battle, Command command, Long fighterId) {
+    public BattleStatusDto insertBattleCommand(Battle battle, Command command, Long fighterId) {
         if (battle == null) {
             return emptyErrorDto(0, "BAD");
         }
+        synchronized (battle) {
+            return insertBattleCommandLocked(battle, command, fighterId);
+        }
+    }
+
+    private BattleStatusDto insertBattleCommandLocked(Battle battle, Command command, Long fighterId) {
         if (battle.isFinished()) {
             return buildStatusDto(battle, List.of(), "FINISHED");
         }
@@ -349,6 +415,13 @@ public class BattleManagerService {
         List<String> commandTrace = new ArrayList<>();
         int chainId = 0;
 
+        //Reestablecer valores
+        for (PartyMember entity : entities) {
+            entity.setDmgBuff(0);
+            entity.setDmgReduction(0);
+            entity.setCritExtraDamage(0);
+        }
+
         //Ejecutar todos los comandos del turno
         for (Command command : commands) {
             try {
@@ -386,9 +459,14 @@ public class BattleManagerService {
                     }
 
                     case ATTACK -> {
+                        commandTrace.add(command.getCommandMessage(battle.getTurn(), chainId));
+                        chainId++;
                         if (victim == null || victimMember == null || getHp(victimMember) <= 0) {
                             continue;
                         }
+
+                        applyAttackPassives(attackerMember, victimMember);
+
                         int cost = (int) (ATTACK_STAMINA_COST * attacker.getStrength());
                         staminaLost = consumeStamina(cost, attackerMember);
 
@@ -409,9 +487,18 @@ public class BattleManagerService {
                         }
                     }
 
-                    case DEFEND -> defend(attackerMember, defenders);
+                    case DEFEND -> {
+                        commandTrace.add(command.getCommandMessage(battle.getTurn(), chainId));
+                        chainId++;
+                        if (attackerMember.getPassive().equals("Tenacidad")) {
+                            BattleCalculator.tenacityAbilityLogic(attackerMember);
+                        }
+                        defend(attackerMember, defenders);
+                    }
 
                     case HEAL -> {
+                        commandTrace.add(command.getCommandMessage(battle.getTurn(), chainId));
+                        chainId++;
                         if (victimMember == null || getHp(victimMember) <= 0) {
                             continue;
                         }
@@ -431,10 +518,7 @@ public class BattleManagerService {
 
                 if (staminaLost == -1) {
                     commandTrace.add("¡No se pudo realizar el ataque por falta de estamina!");
-                } else {
-                    commandTrace.add(command.getCommandMessage(battle.getTurn(), chainId));
                 }
-                chainId++;
 
             } catch (InvalidEnumException e) {
                 commandTrace.add("Acción no válida: " + e.getMessage());
@@ -460,6 +544,9 @@ public class BattleManagerService {
                 int regenerated = (int) ((entity.getFighter().getStamina() - entity.getActualStamina())
                         * TURN_STAMINA_RESTORED);
                 increaseStamina(regenerated, entity);
+                if (entity.getPassive().equals(BossPassives.TROLL_HELP.getLabel())) {
+                    BattleCalculator.trollHelpAbilityLogic(entity);
+                }
             }
 
             entity.setCommand(null);
@@ -478,11 +565,24 @@ public class BattleManagerService {
             commandTrace.add("¡El equipo azul ha resultado victorioso!");
         }
 
-        battle.setnOfCommandsToStart(countLivingPlayers(battle));
+        battle.setnOfCommandsToStart(countPendingPlayerCommands(battle));
 
         String status = battle.isFinished() ? "FINISHED" : "OK";
 
         return buildStatusDto(battle, commandTrace, status);
+    }
+
+    static void applyAttackPassives(PartyMember attacker, PartyMember victim) {
+        switch (attacker.getPassive()) {
+            case "Disparo veloz" -> BattleCalculator.quickShotAbilityLogic(attacker, victim);
+            case "Ontología mágica" -> BattleCalculator.magicWisdomAbilityLogic(attacker, victim);
+            case "Furia del dragón" -> BattleCalculator.dragonFuryAbilityLogic(attacker);
+            default -> {
+            }
+        }
+        if ("Piel de piedra".equals(victim.getPassive())) {
+            BattleCalculator.rockSkinAbilityLogic(victim);
+        }
     }
 
     private static BattleStatusDto buildStatusDto(Battle battle, List<String> trace, String status) {
@@ -553,7 +653,13 @@ public class BattleManagerService {
                 fighter == null ? 0 : fighter.getStrength(),
                 fighter == null ? 0 : fighter.getSpeed(),
                 fighter == null ? 0 : fighter.getWisdom(),
-                actualHp > 0
+                actualHp > 0,
+                member.getLevel(),
+                member.getPassive(),
+                member.getPassiveDescription(),
+                fighter instanceof Player player ? player.getPlayerClassString() : null,
+                member.getCommand() != null,
+                (int) (ATTACK_STAMINA_COST * (fighter == null ? 0 : fighter.getStrength()))
         );
     }
 
@@ -578,8 +684,8 @@ public class BattleManagerService {
 
     private void assignMonsterCommands(List<PartyMember> actors, List<PartyMember> enemies, int turn) {
         for (PartyMember member : actors) {
-                if (member != null && member.getFighter() != null && ("Monster".equals(member.getFighterType()) ||
-                    "Boss".equals(member.getFighterType()) && (turn%2)==0)
+                if (member != null && member.getFighter() != null && ("Monster".equals(member.getFighterType())
+                        || ("Boss".equals(member.getFighterType()) && (turn % 2) == 0))
                 ) {
                     double staminaNeeded = member.getFighter().getStrength() * ATTACK_STAMINA_COST;
                     CommandType commandType = member.getActualStamina() >= staminaNeeded
@@ -608,11 +714,12 @@ public class BattleManagerService {
                 .orElse(null);
     }
 
-    private static int countLivingPlayers(Battle battle) {
+    private static int countPendingPlayerCommands(Battle battle) {
         return (int) getAllMembers(battle).stream()
                 .filter(Objects::nonNull)
                 .filter(member -> member.getFighter() instanceof Player)
                 .filter(member -> getHp(member) > 0)
+                .filter(member -> member.getCommand() == null)
                 .count();
     }
 
@@ -661,7 +768,7 @@ public class BattleManagerService {
         int regenerated = (int) ((defender.getFighter().getStamina() - defender.getActualStamina())
                 * TURN_STAMINA_RESTORED);
         increaseStamina(regenerated, defender);
-        defender.setDmgReduction(Math.min(1.0, defender.getDmgReduction() + DEFENSE_CONSTANT));
+        defender.setDmgReduction(Math.min(0.99, defender.getDmgReduction() + DEFENSE_CONSTANT));
         defenders.add(defender);
     }
 
@@ -753,11 +860,11 @@ public class BattleManagerService {
     }
 
     public BattleStatusDto getBattleStatus(int battleId) {
-    Battle battle = findBattleById(battleId);
-    if (battle == null) {
-        return emptyErrorDto(battleId, "NOT_FOUND");
-    }
-
+        Battle battle = findBattleById(battleId);
+        if (battle == null) {
+            return emptyErrorDto(battleId, "NOT_FOUND");
+        }
+        synchronized (battle) {
         String status;
         if (battle.isFinished()) {
             status = "FINISHED";
@@ -768,6 +875,6 @@ public class BattleManagerService {
         }
 
         return buildStatusDto(battle, List.of(), status);
+        }
     }
-
 }

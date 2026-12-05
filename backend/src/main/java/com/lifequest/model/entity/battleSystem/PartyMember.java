@@ -96,4 +96,24 @@ public class PartyMember {
     public void setDmgReduction(double dmgReduction){
         this.dmgReduction=dmgReduction;
     }
+
+    public String getPassive(){
+        if ("Player".equals(fighterType) && fighter instanceof Player player) {
+            return player.getPlayerPassive().getLabel();
+        }
+        if ("Boss".equals(fighterType) && fighter instanceof Boss boss) {
+            return boss.getBossPassive().getLabel();
+        }
+        return "Sin habilidad";
+    }
+
+    public String getPassiveDescription() {
+        if ("Player".equals(fighterType) && fighter instanceof Player player) {
+            return player.getPlayerPassive().getDescription();
+        }
+        if ("Boss".equals(fighterType) && fighter instanceof Boss boss) {
+            return boss.getBossPassive().getDescription();
+        }
+        return "Este combatiente no tiene una habilidad pasiva.";
+    }
 }

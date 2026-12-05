@@ -4,6 +4,14 @@ export function getBattle(battleId) {
   return requestJson(`/api/battle/${encodeURIComponent(battleId)}`)
 }
 
+export function getActiveBattles() {
+  return requestJson('/api/battle/active')
+}
+
+export function getBattleLimits() {
+  return requestJson('/api/battle/limits')
+}
+
 export function createBattle(typeOrRequest, typeId) {
   const type = typeof typeOrRequest === 'object' && typeOrRequest !== null
     ? typeOrRequest.type ?? 'monster'
@@ -60,6 +68,12 @@ export function joinBattle(battleId, side = 'A') {
   }
   return requestJson(`/api/battle/join/${encodeURIComponent(battleId)}/${String(side).toUpperCase()}`, {
     method: 'POST',
+  })
+}
+
+export function deleteBattle(battleId) {
+  return requestJson(`/api/battle/delete/${encodeURIComponent(battleId)}`, {
+    method: 'DELETE',
   })
 }
 

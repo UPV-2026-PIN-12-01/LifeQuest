@@ -2,6 +2,8 @@ package com.lifequest.service.battleService;
 import java.lang.Math;
 import java.util.List;
 
+import com.lifequest.model.entity.battleSystem.PartyMember;
+
 public class BattleCalculator {
     public static final int DAMAGE_MIN = 1;
     public static final double BASE_CRITICAL_CHANCE = 0.1;
@@ -21,7 +23,7 @@ public class BattleCalculator {
     }
 
     public static double critChanceCalc(int wisdomAtt, int wisdomDef){
-        return Math.min((wisdomAtt*1.0/wisdomDef) * BASE_CRITICAL_CHANCE, 1);
+        return Math.min((wisdomAtt*1.0/wisdomDef) * (wisdomAtt*1.0/wisdomDef) * BASE_CRITICAL_CHANCE, 1);
     }
 
     public static double critDamageCalc(double critChance, double critExtraDamage){
@@ -37,6 +39,8 @@ public class BattleCalculator {
     public static int finalDamageCalc(int attack, int stamina, double dmgBuff, double dmgReduction, int speedAtt, int speedDef, int wisdomAtt, int wisdomDef, double critExtraDamage, List<String> trace){
         speedDef = Math.max(speedDef,1); //Nunca debería ocurrir
         wisdomDef = Math.max(wisdomDef,1);
+        if (trace==null)
+            return 0;
 
         double critcalc = critDamageCalc(critChanceCalc(wisdomAtt, wisdomDef), critExtraDamage);
 
@@ -55,5 +59,57 @@ public class BattleCalculator {
 
     public static int finalDamageCalc(int attack, int stamina, List<String> trace){
         return finalDamageCalc(attack, stamina, 0, 0, 5, 5, 5, 5, 0, trace); //El base son 5 en las stats
+    }
+
+    public static void tenacityAbilityLogic(PartyMember attackerMember) {
+        double heal = Math.max(0.0, (attackerMember.getFighter().getHp()-attackerMember.getActualHp())*0.1);
+        BattleManagerService.increaseHp((int)heal, attackerMember);
+    }
+
+    public static void quickShotAbilityLogic(PartyMember attackerMember, PartyMember victimMember) {
+        double quickShotBuff = 0.0;
+        if (attackerMember.getFighter().getSpeed()>0 && victimMember.getFighter().getSpeed()>0)
+            quickShotBuff =0.65*Math.min(2.0,
+                                        Math.max((attackerMember.getFighter().getSpeed()*1.0/
+                                        victimMember.getFighter().getSpeed())-1,
+                                0));
+
+        attackerMember.setDmgBuff(attackerMember.getDmgBuff() + quickShotBuff);
+    }
+
+    public static void magicWisdomAbilityLogic(PartyMember attackerMember, PartyMember victimMember) {
+        double magicCrit = 0.0;
+        if (attackerMember.getFighter().getWisdom()>0 && victimMember.getFighter().getWisdom()>0)
+            magicCrit =   1.5* Math.min(BASE_CRITICAL_DAMAGE*3,
+                                        Math.max((attackerMember.getFighter().getWisdom()*1.0/
+                                        victimMember.getFighter().getWisdom())-1,
+                                0));
+
+        attackerMember.setCritExtraDamage(attackerMember.getCritExtraDamage() + magicCrit);
+    }
+
+    public static void dragonFuryAbilityLogic(PartyMember attackerMember) {
+        double furyBoost = 0.0;
+        double actualHp = attackerMember.getActualHp();
+        double maxHp = attackerMember.getFighter().getHp();
+        double missingHp = maxHp - actualHp;
+        if (actualHp>0 && maxHp>0)
+            furyBoost = Math.max(0.25*(missingHp/maxHp), -0.25); //El dragón se apacigua con vida por encima de lo normal
+        attackerMember.setDmgBuff(attackerMember.getDmgBuff() + furyBoost);
+    }
+
+    public static void rockSkinAbilityLogic(PartyMember victimMember) {
+        double reduction = Math.min(0.99, victimMember.getDmgReduction() + 0.1);
+        victimMember.setDmgReduction(reduction);
+    }
+
+    public static void trollHelpAbilityLogic(PartyMember entity) {
+        double helpersHeal = Math.max(0.0, (entity.getFighter().getHp()-entity.getActualHp())*0.025);
+        BattleManagerService.increaseHp((int)helpersHeal, entity);
+    }
+
+    public static void lifeStealAbilityLogic(PartyMember attackerMember, double steal){
+        double lifeStolen = Math.max(0.0, (attackerMember.getFighter().getStrength()*steal));
+        BattleManagerService.increaseHp((int)lifeStolen, attackerMember);
     }
 }
