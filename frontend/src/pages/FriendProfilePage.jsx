@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import { getFriendProfile, removeFriend } from '../services/friends.js'
 import { activityById } from '../utils/taskOptions.js'
-import { PlayerSummary } from './FriendsPage.jsx'
+import PlayerSummary from '../components/social/PlayerSummary.jsx'
 import { formatDuration } from '../utils/duration.js'
 import '../styles/challenges.css'
 import '../styles/friends.css'
@@ -44,7 +44,7 @@ export default function FriendProfilePage() {
     setRemoveError(null)
     try {
       await removeFriend(friendUserId)
-      navigate('/friends')
+      navigate('/social?tab=friends')
     } catch {
       setRemoveError('No se pudo eliminar al amigo. Inténtalo de nuevo.')
       setRemoving(false)
@@ -54,7 +54,7 @@ export default function FriendProfilePage() {
   if (error) {
     return (
       <main className="challenges-page">
-        <Link to="/friends" className="friends-back">← Amigos</Link>
+        <Link to="/social?tab=friends" className="friends-back">← Amigos</Link>
         <p className="challenges-error" role="alert">
           {error.status === 404 ? 'Este jugador no está en tu lista de amigos.' : 'No se pudo cargar el perfil.'}
         </p>
@@ -70,7 +70,7 @@ export default function FriendProfilePage() {
 
   return (
     <main className="challenges-page">
-      <Link to="/friends" className="friends-back">← Amigos</Link>
+      <Link to="/social?tab=friends" className="friends-back">← Amigos</Link>
 
       <section className="friend-profile-card">
         <PlayerSummary player={profile.player} />
