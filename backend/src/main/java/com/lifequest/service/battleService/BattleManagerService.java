@@ -35,6 +35,7 @@ public class BattleManagerService {
     public static final double TURN_STAMINA_RESTORED = 0.15;
     public static final double ATTACK_STAMINA_COST = 0.2;
     public static final double POTION_EXTRA_HEAL = 0.1;
+    public static final double RETURN_DMG = 0.25;
     private final RewardService rewardService;
     private final MonsterCatalog monsterCatalog;
     private final BossCatalog bossCatalog;
@@ -111,7 +112,7 @@ public class BattleManagerService {
         Party partyB = new Party(enemies);
 
         battleLimitService.registerBattleStart(creatorId, type);
-        Battle battle = createBattle(idGenerator.getAndIncrement(), partyA, partyB, xpReward, goldReward);
+        Battle battle = createBattle(idGenerator.getAndIncrement(), partyA, partyB, xpReward, goldReward, creatorId);
         return buildStatusDto(battle, List.of(), "CREATED");
     }
 
@@ -170,8 +171,8 @@ public class BattleManagerService {
         return player;
     }
 
-    public Battle createBattle(int id, Party partyA, Party partyB, Long xp, Long gold) {
-        Battle battle = new Battle(id, partyA, partyB, xp, gold);
+    public Battle createBattle(int id, Party partyA, Party partyB, Long xp, Long gold, Long creatorId) {
+        Battle battle = new Battle(id, partyA, partyB, xp, gold, creatorId);
         setMonsterCommands(battle);
         activeBattles.put(id, battle);
         return battle;
@@ -307,10 +308,15 @@ public class BattleManagerService {
         return member != null && member.getFighter() instanceof Player;
     }
 
-    public BattleStatusDto joinBattle(Battle battle, Long memberId, boolean isTeamA) {
-        if (battle == null || memberId == null) {
+    //Por revisar
+    public BattleStatusDto joinBattle(Long userId, Battle battle, Long memberId, boolean isTeamA) {
+        if (battle == null || memberId == null || userId == null) {
             return emptyErrorDto(0, "BAD");
         }
+
+        if (!Objects.equals(battle.getCreatorId(), userId)) {
+            return emptyErrorDto(0, "UNAUTORIZED");
+        }       
 
         synchronized (battle) {
             PartyMember existingMember = findPartyMemberById(getAllMembers(battle), memberId);
@@ -378,10 +384,25 @@ public class BattleManagerService {
 
         setMonsterCommands(battle);
         BattleStatusDto result = executeBattleTurn(battle);
-        if (battle.isFinished() && battle.getWinner() != null
-                && battle.getWinner().getPlayerMembers().isEmpty()) {
-            claimAsMonster(battle.getId());
+        Party defeated;
+        if  (battle.isFinished() && battle.getWinner() != null){
+
+            if (battle.getWinner().equals(battle.getPartyA()))
+                defeated = battle.getPartyB();
+            else defeated = battle.getPartyA();
+
+            //Recompensa anulada si no hay monstruos enemigos
+            if (defeated.getPlayerMembers().size() == defeated.getMembers().size()){
+                battle.setXpReward(1L);
+                battle.setGoldReward(0L);
+            }
+
+            //La recompensa sólo aplica si hay jugadores en el vencedor
+            if (battle.getWinner().getPlayerMembers().isEmpty()) {
+                claimAsMonster(battle.getId());
+            }
         }
+
         return result;
     }
 
@@ -468,6 +489,15 @@ public class BattleManagerService {
                         applyAttackPassives(attackerMember, victimMember);
 
                         int cost = (int) (ATTACK_STAMINA_COST * attacker.getStrength());
+
+                        if (defenders.contains(victimMember)){
+                            //No puede ser nunca mayor que la estamina máxima
+                            int increasedCost = ((int) Math.min(cost * (1+RETURN_DMG), attacker.getStamina()));
+                            //Si se tenía suficiente estamina, no se puede cancelar el ataque porque el enemigo se defienda
+                            if (cost <= attackerMember.getActualStamina())
+                                cost = ((int) Math.min(increasedCost, attackerMember.getActualStamina()));
+                        }
+
                         staminaLost = consumeStamina(cost, attackerMember);
 
                         if (staminaLost != -1) {
@@ -481,9 +511,17 @@ public class BattleManagerService {
                                     attacker.getWisdom(),
                                     victim.getWisdom(),
                                     attackerMember.getCritExtraDamage(),
+                                    attackerMember.getPassive(),
                                     commandTrace
                             );
                             decreaseHp(damage, victimMember);
+
+
+                            if(defenders.contains(victimMember)){
+                                int returnDamage = BattleCalculator.basicDamageCalc(damage, attackerMember.getActualStamina(), attackerMember.getDmgBuff(), attackerMember.getDmgReduction());
+                                decreaseHp((int)(returnDamage*RETURN_DMG), attackerMember);
+                                commandTrace.add("¡"+attacker.getName()+" sufre daño de contraataque!");
+                            }
                         }
                     }
 
@@ -546,10 +584,14 @@ public class BattleManagerService {
             } else {
                 int regenerated = (int) ((entity.getFighter().getStamina() - entity.getActualStamina())
                         * TURN_STAMINA_RESTORED);
-                increaseStamina(regenerated, entity);
+                if (entity.getFighterType().equals("Boss") && entity.getCommand().getType().equals(CommandType.PASS))
+                    regenerated = (int)(regenerated*0.5);
+                
+                //Recuperación de vida
                 if (entity.getPassive().equals(BossPassives.TROLL_HELP.getLabel())) {
                     BattleCalculator.trollHelpAbilityLogic(entity);
                 }
+                increaseStamina(regenerated, entity);
             }
 
             entity.setCommand(null);
@@ -618,7 +660,8 @@ public class BattleManagerService {
                 partyBDto,
                 trace != null ? trace : List.of(),
                 battle.getXpReward(),
-                battle.getGoldReward()
+                battle.getGoldReward(),
+                battle.getCreatorId()
         );
     }
 
@@ -632,6 +675,7 @@ public class BattleManagerService {
                 List.of(),
                 List.of(),
                 List.of(),
+                0L,
                 0L,
                 0L
         );
@@ -703,6 +747,10 @@ public class BattleManagerService {
                     if(member!=null && "Boss".equals(member.getFighterType()) && (turn%2)==1)
                         member.setCommand(CommandType.PASS, member.getFighter());
                 }
+
+                if(member!=null && "Boss".equals(member.getFighterType()) && "Piel de piedra".equals(member.getPassive()) && Math.random()>0.75)
+                    member.setCommand(CommandType.DEFEND, member.getFighter());
+
         }
     }    
 

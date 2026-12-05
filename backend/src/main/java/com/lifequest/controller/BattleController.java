@@ -8,6 +8,8 @@ import com.lifequest.model.entity.battleSystem.CommandType;
 import com.lifequest.service.battleService.BattleLimitService;
 import com.lifequest.service.UserService;
 import com.lifequest.service.battleService.BattleManagerService;
+
+import org.apache.commons.lang3.NotImplementedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -132,7 +134,8 @@ public class BattleController {
                             List.of(),
                             List.of("Comando no válido: " + command),
                             battle.getXpReward(),
-                            battle.getGoldReward()
+                            battle.getGoldReward(),
+                            battle.getCreatorId()
                     )
             );
         }
@@ -147,10 +150,22 @@ public class BattleController {
         return ResponseEntity.ok(status);
     }
 
-    @PostMapping("/join/{battleId}/{side}")
+    @PostMapping("/request/{battleId}/{side}")
+    public void battleRequest(
+            @PathVariable int battleId,
+            @PathVariable String side,
+            @AuthenticationPrincipal Jwt jwt
+
+    ){
+        //Por hacer
+        //Este método no tiene por qué ser void
+    }
+
+    @PostMapping("/join/{battleId}/{memberId}/{side}")
     public ResponseEntity<BattleStatusDto> joinBattle(
             @PathVariable int battleId,
             @PathVariable String side,
+            @PathVariable Long memberId,
             @AuthenticationPrincipal Jwt jwt
     ) {
         if (jwt == null) {
@@ -168,7 +183,7 @@ public class BattleController {
 
         boolean isTeamA = "A".equalsIgnoreCase(side);
         Long userId = userService.getIdByAuthSubject(jwt.getSubject());
-        BattleStatusDto status = battleManagerService.joinBattle(battle, userId, isTeamA);
+        BattleStatusDto status = battleManagerService.joinBattle(userId, battle, memberId, isTeamA);
         return ResponseEntity.ok(status);
     }
 

@@ -11,8 +11,9 @@ public class Battle {
     private Party winner;
     private Long xpReward;
     private Long goldReward;
+    private Long creatorId;
 
-    public Battle(int id, Party partyA, Party partyB, Long xp, Long gold){
+    public Battle(int id, Party partyA, Party partyB, Long xp, Long gold, Long creatorId){
         this.id = id;
         this.partyA=partyA;
         this.partyB=partyB;
@@ -22,6 +23,7 @@ public class Battle {
         this.winner = null;
         this.xpReward = xp;
         this.goldReward = gold; 
+        this.creatorId = creatorId;
     }
 
     public int insertCommand(Command command, PartyMember member){
@@ -90,5 +92,22 @@ public class Battle {
 
     public Long getGoldReward(){
         return this.goldReward;
+    }
+
+    public void setXpReward(Long xp){
+        this.xpReward=xp;
+    }
+
+    public void setGoldReward(Long gold){
+        this.xpReward=gold;
+    }
+
+
+    public Long getCreatorId(){
+        return  this.creatorId;
+    }
+
+    public void setCreatorId(Long creatorId){
+        this.creatorId = creatorId;
     }
 }

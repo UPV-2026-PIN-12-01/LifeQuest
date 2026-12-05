@@ -14,7 +14,8 @@ public record BattleStatusDto(
     List<MemberStatusDto> partyB,
     List<String> trace,
     Long xpReward,
-    Long goldReward
+    Long goldReward,
+    Long creatorId
 ) {
     public record MemberStatusDto(
         Long memberId,
