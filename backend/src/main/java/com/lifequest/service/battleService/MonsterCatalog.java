@@ -36,16 +36,16 @@ public class MonsterCatalog {
     public MonsterStatsDto stats[] = new MonsterStatsDto[MONSTER_NAMES.length];
 
     public final void setUp(){
-        stats[0] = new MonsterStatsDto(30, 10, 12, 9, 8, 100L, 100L, 1);
-        stats[1] = new MonsterStatsDto(40, 12, 11, 8, 9, 120L, 120L, 3);
-        stats[2] = new MonsterStatsDto(45, 10, 10, 15, 7, 150L, 120L, 5);
-        stats[3] = new MonsterStatsDto(60, 22, 9, 8, 7, 200L, 200L, 7);
-        stats[4] = new MonsterStatsDto(50, 17, 5, 8, 8, 120L, 100L, 9);
-        stats[5] = new MonsterStatsDto(35, 14, 9, 11, 7,110L, 130L, 11);
-        stats[6] = new MonsterStatsDto(25, 10, 20, 12, 9,200L, 200L, 14);
-        stats[7] = new MonsterStatsDto(25, 11, 14, 7, 11,180L, 140L, 17);
-        stats[8] = new MonsterStatsDto(45, 15, 11, 8, 11,120L, 110L, 20);
-        stats[9] = new MonsterStatsDto(50, 10, 13, 8, 7,300L, 80L, 22);
+        stats[0] = new MonsterStatsDto(30, 10, 12, 9, 8, 100L, 50L, 1);
+        stats[1] = new MonsterStatsDto(40, 12, 11, 8, 9, 120L, 60L, 3);
+        stats[2] = new MonsterStatsDto(45, 10, 10, 15, 7, 150L, 70L, 5);
+        stats[3] = new MonsterStatsDto(60, 22, 9, 8, 7, 200L, 90L, 7);
+        stats[4] = new MonsterStatsDto(50, 18, 7, 8, 9, 120L, 100L, 9);
+        stats[5] = new MonsterStatsDto(35, 14, 9, 11, 8,110L, 85L, 11);
+        stats[6] = new MonsterStatsDto(35, 10, 20, 12, 7,200L, 100L, 14);
+        stats[7] = new MonsterStatsDto(30, 13, 14, 7, 8,180L, 80L, 17);
+        stats[8] = new MonsterStatsDto(45, 15, 15, 12, 12,225L, 120L, 20);
+        stats[9] = new MonsterStatsDto(50, 14, 12, 16, 7,250L, 80L, 22);
 
         for (Long i=0L; i<stats.length; i++){
             monsterStats.put(i, stats[(int)(long)i]);

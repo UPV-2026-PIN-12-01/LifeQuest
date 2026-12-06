@@ -61,7 +61,7 @@ class DuelServiceTest {
 		characterStatsService = mock(CharacterStatsService.class);
 		battleInventoryService = mock(BattleInventoryService.class);
 		BattleManagerService battleManager = new BattleManagerService(characterStatsService, null, null, null,
-				battleInventoryService, null);
+				battleInventoryService, null, null);
 		service = new DuelService(duelRepository, friendshipRepository, friendshipService, characterStatsService,
 				battleInventoryService, new DuelTurnResolver(battleManager), clock);
 

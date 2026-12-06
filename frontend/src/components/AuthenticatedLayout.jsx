@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Outlet, useNavigate } from 'react-router-dom'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import BottomNav from './BottomNav.jsx'
 import Sidebar from './Sidebar.jsx'
 import { clearSession } from '../services/session.js'
 import { getPlayerProfile } from '../services/player.js'
 import { DEFAULT_PLAYER_CLASS } from '../utils/playerClasses.js'
+import { getActiveBattles } from '../services/battle.js'
 
 const EMPTY_PLAYER = {
   username: '',
@@ -23,7 +24,9 @@ const EMPTY_PLAYER = {
 
 export default function AuthenticatedLayout() {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [player, setPlayer] = useState(EMPTY_PLAYER)
+  const [hasActiveBattles, setHasActiveBattles] = useState(false)
   const [profileError, setProfileError] = useState(null)
   const [rewardToast, setRewardToast] = useState(() => {
     try {
@@ -77,6 +80,24 @@ export default function AuthenticatedLayout() {
     }
   }, [navigate])
 
+  useEffect(() => {
+    let cancelled = false
+    const refreshBattleAlert = async () => {
+      try {
+        const battles = await getActiveBattles()
+        if (!cancelled) setHasActiveBattles(Array.isArray(battles) && battles.length > 0)
+      } catch (error) {
+        console.error('No se pudo actualizar el indicador de combates activos.', error)
+      }
+    }
+    refreshBattleAlert()
+    const intervalId = window.setInterval(refreshBattleAlert, 10000)
+    return () => {
+      cancelled = true
+      window.clearInterval(intervalId)
+    }
+  }, [pathname])
+
   function handleLogout() {
     dismissRewardToast()
     clearSession()
@@ -85,8 +106,8 @@ export default function AuthenticatedLayout() {
 
   return (
     <>
-      <Sidebar player={player} onLogout={handleLogout} />
-      <BottomNav />
+      <Sidebar player={player} onLogout={handleLogout} hasActiveBattles={hasActiveBattles} />
+      <BottomNav hasActiveBattles={hasActiveBattles} />
       <div className="min-h-screen pb-20 lg:ml-64 lg:pb-0">
         {profileError && profileError.status !== 401 && (
           <div

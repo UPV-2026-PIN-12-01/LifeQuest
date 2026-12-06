@@ -5,9 +5,9 @@ import java.util.Locale;
 
 
 public enum PlayerPassives {
-    STEADY("Tenacidad", "Recupera un 10% de la vida faltante tras defenderse"),
+    STEADY("Tenacidad", "Recupera un 10% de su vida faltante tras defenderse"),
     QUICK_SHOT("Disparo veloz", "Obtienes un aumento de daño en función de la velocidad respecto a la rival"), 
-    MAGIC_WISDOM("Ontología mágica", "Ganas daño crítico extra en función del conocimiento respecto a la rival"),
+    MAGIC_WISDOM("Ontología mágica", "Ganas daño crítico extra en función del conocimiento respecto a la rival. Probabilidad de crítico aumentada"),
     NULL("Sin habilidad", "Este personaje no tiene ninguna habilidad conocida");
 
     private final String label;

@@ -2,12 +2,16 @@ package com.lifequest.controller;
 
 import com.lifequest.model.dto.BattleRewardDto;
 import com.lifequest.model.dto.BattleStatusDto;
+import com.lifequest.model.dto.BattleInvitationDto;
+import com.lifequest.model.dto.BattleJoinRequestDto;
 import com.lifequest.model.dto.BattleLimitStatusDto;
 import com.lifequest.model.dto.BattleCommandRequest;
 import com.lifequest.model.entity.battleSystem.CommandType;
 import com.lifequest.service.battleService.BattleLimitService;
 import com.lifequest.service.UserService;
 import com.lifequest.service.battleService.BattleManagerService;
+
+import org.apache.commons.lang3.NotImplementedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -132,7 +136,9 @@ public class BattleController {
                             List.of(),
                             List.of("Comando no válido: " + command),
                             battle.getXpReward(),
-                            battle.getGoldReward()
+                            battle.getGoldReward(),
+                            battle.getCreatorId(),
+                            battle.getFirstTurnDeadline()
                     )
             );
         }
@@ -147,10 +153,94 @@ public class BattleController {
         return ResponseEntity.ok(status);
     }
 
-    @PostMapping("/join/{battleId}/{side}")
+    @PostMapping("/request/{battleId}/{side}")
+    public ResponseEntity<BattleJoinRequestDto> battleRequest(
+            @PathVariable int battleId,
+            @PathVariable String side,
+            @AuthenticationPrincipal Jwt jwt
+    ){
+        if (jwt == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        if (!"A".equalsIgnoreCase(side) && !"B".equalsIgnoreCase(side)) {
+            return ResponseEntity.badRequest().build();
+        }
+        if (battleManagerService.findBattleById(battleId) == null) {
+            return ResponseEntity.notFound().build();
+        }
+        Long userId = userService.getIdByAuthSubject(jwt.getSubject());
+        return ResponseEntity.accepted().body(
+                battleManagerService.requestBattleJoin(battleId, userId, "A".equalsIgnoreCase(side)));
+    }
+
+    @GetMapping("/requests/{battleId}")
+    public ResponseEntity<List<BattleJoinRequestDto>> getJoinRequests(
+            @PathVariable int battleId,
+            @AuthenticationPrincipal Jwt jwt) {
+        if (jwt == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        var battle = battleManagerService.findBattleById(battleId);
+        if (battle == null) {
+            return ResponseEntity.notFound().build();
+        }
+        Long userId = userService.getIdByAuthSubject(jwt.getSubject());
+        if (!userId.equals(battle.getCreatorId())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        return ResponseEntity.ok(battleManagerService.getBattleJoinRequests(battleId, userId));
+    }
+
+    @GetMapping("/invitations")
+    public ResponseEntity<List<BattleInvitationDto>> getBattleInvitations(@AuthenticationPrincipal Jwt jwt) {
+        if (jwt == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        Long userId = userService.getIdByAuthSubject(jwt.getSubject());
+        return ResponseEntity.ok(battleManagerService.getBattleInvitations(userId));
+    }
+
+    @PostMapping("/invitations/{friendId}")
+    public ResponseEntity<BattleInvitationDto> createBattleInvitation(
+            @PathVariable Long friendId,
+            @AuthenticationPrincipal Jwt jwt) {
+        if (jwt == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        Long userId = userService.getIdByAuthSubject(jwt.getSubject());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(battleManagerService.createBattleInvitation(userId, friendId));
+    }
+
+    @PostMapping("/invitations/{invitationId}/accept")
+    public ResponseEntity<BattleStatusDto> acceptBattleInvitation(
+            @PathVariable long invitationId,
+            @AuthenticationPrincipal Jwt jwt) {
+        if (jwt == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        Long userId = userService.getIdByAuthSubject(jwt.getSubject());
+        return ResponseEntity.ok(battleManagerService.acceptBattleInvitation(invitationId, userId));
+    }
+
+    @DeleteMapping("/invitations/{invitationId}")
+    public ResponseEntity<Void> declineBattleInvitation(
+            @PathVariable long invitationId,
+            @AuthenticationPrincipal Jwt jwt) {
+        if (jwt == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        Long userId = userService.getIdByAuthSubject(jwt.getSubject());
+        return battleManagerService.declineBattleInvitation(invitationId, userId)
+                ? ResponseEntity.noContent().build()
+                : ResponseEntity.notFound().build();
+    }
+
+    @PostMapping("/join/{battleId}/{memberId}/{side}")
     public ResponseEntity<BattleStatusDto> joinBattle(
             @PathVariable int battleId,
             @PathVariable String side,
+            @PathVariable Long memberId,
             @AuthenticationPrincipal Jwt jwt
     ) {
         if (jwt == null) {
@@ -168,7 +258,10 @@ public class BattleController {
 
         boolean isTeamA = "A".equalsIgnoreCase(side);
         Long userId = userService.getIdByAuthSubject(jwt.getSubject());
-        BattleStatusDto status = battleManagerService.joinBattle(battle, userId, isTeamA);
+        if (!userId.equals(battle.getCreatorId())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        BattleStatusDto status = battleManagerService.joinBattle(userId, battle, memberId, isTeamA);
         return ResponseEntity.ok(status);
     }
 

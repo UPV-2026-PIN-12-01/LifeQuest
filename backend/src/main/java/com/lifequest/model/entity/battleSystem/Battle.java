@@ -1,5 +1,6 @@
 package com.lifequest.model.entity.battleSystem;
 import java.util.List;
+import java.time.Instant;
 
 public class Battle {
     private Party partyA;
@@ -13,8 +14,11 @@ public class Battle {
     private Long goldReward;
     // Only in friend duels: duel potions left per member id. Duels never use inventory potions.
     private java.util.Map<Long, Integer> duelPotions;
+    private Long creatorId;
+    private Instant lastActivityAt;
+    private Instant firstTurnDeadline;
 
-    public Battle(int id, Party partyA, Party partyB, Long xp, Long gold){
+    public Battle(int id, Party partyA, Party partyB, Long xp, Long gold, Long creatorId){
         this.id = id;
         this.partyA=partyA;
         this.partyB=partyB;
@@ -24,6 +28,8 @@ public class Battle {
         this.winner = null;
         this.xpReward = xp;
         this.goldReward = gold; 
+        this.creatorId = creatorId;
+        this.lastActivityAt = Instant.now();
     }
 
     public int insertCommand(Command command, PartyMember member){
@@ -100,5 +106,38 @@ public class Battle {
 
     public void setDuelPotions(java.util.Map<Long, Integer> duelPotions){
         this.duelPotions = duelPotions;
+    }
+    
+    public void setXpReward(Long xp){
+        this.xpReward=xp;
+    }
+
+    public void setGoldReward(Long gold){
+        this.goldReward=gold;
+    }
+
+
+    public Long getCreatorId(){
+        return  this.creatorId;
+    }
+
+    public void setCreatorId(Long creatorId){
+        this.creatorId = creatorId;
+    }
+
+    public Instant getLastActivityAt() {
+        return lastActivityAt;
+    }
+
+    public void setLastActivityAt(Instant lastActivityAt) {
+        this.lastActivityAt = lastActivityAt;
+    }
+
+    public Instant getFirstTurnDeadline() {
+        return firstTurnDeadline;
+    }
+
+    public void setFirstTurnDeadline(Instant firstTurnDeadline) {
+        this.firstTurnDeadline = firstTurnDeadline;
     }
 }

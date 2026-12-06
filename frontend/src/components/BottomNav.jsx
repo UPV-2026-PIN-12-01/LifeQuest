@@ -9,13 +9,13 @@ const NAV = [
   { to: '/focus', icon: '🍅', label: 'Concentración' },
   { to: '/dashboard', icon: '📊', label: 'Dashboard' },
   { to: '/character', icon: '⚔️', label: 'Personaje' },
-  { to: '/battle', icon: '🐉', label: 'Desafíos' },
+  { to: '/battle', icon: '🐉', label: 'Combate' },
   { to: '/goals', icon: '🚩', label: 'Objetivos' },
   { to: '/social', icon: '👥', label: 'Social' },
   { to: '/settings', icon: '⚙️', label: 'Ajustes' },
   
 ]
-export default function BottomNav() {
+export default function BottomNav({ hasActiveBattles = false }) {
   const { pathname, hash } = useLocation()
 
   return (
@@ -31,6 +31,7 @@ export default function BottomNav() {
         const [targetPath, targetHash] = to.split('#')
         const active = targetPath === pathname
           && (targetHash ? `#${targetHash}` === hash : !hash)
+        const currentIcon = to === '/battle' && hasActiveBattles ? '🚨' : icon
         return (
           <Link
             key={to}
@@ -42,7 +43,7 @@ export default function BottomNav() {
               background: active ? 'rgba(99,102,241,0.35)' : 'transparent',
             }}
           >
-            <span aria-hidden="true" className="text-xl leading-none">{icon}</span>
+            <span aria-hidden="true" className="text-xl leading-none">{currentIcon}</span>
             <span className="truncate text-xs font-medium">{label}</span>
           </Link>
         )

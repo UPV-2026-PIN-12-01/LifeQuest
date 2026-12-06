@@ -21,7 +21,7 @@ class BattleCatalogTest {
 
 		assertThat(vampire.getName()).isEqualTo("Vampiro");
 		assertThat(vampire.getHp()).isEqualTo(387L);
-		assertThat(vampire.getStrength()).isEqualTo(131);
+		assertThat(vampire.getStrength()).isEqualTo(155);
 		assertThat(monsterCatalog.getMonsterLevelById(4L, 1)).isEqualTo(9);
 	}
 

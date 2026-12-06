@@ -38,7 +38,7 @@ public class DuelTurnResolver {
 		PartyMember memberB = member(b);
 
 		Battle battle = new Battle(0, new Party(new ArrayList<>(List.of(memberA))),
-				new Party(new ArrayList<>(List.of(memberB))), 0L, 0L);
+				new Party(new ArrayList<>(List.of(memberB))), 0L, 0L, a.getUserId());
 		battle.setTurn(turn - 1);
 		Map<Long, Integer> potions = new HashMap<>();
 		potions.put(a.getUserId(), a.getPotionsLeft());

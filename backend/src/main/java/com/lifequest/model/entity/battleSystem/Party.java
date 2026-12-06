@@ -40,4 +40,5 @@ public class Party {
                 .map(Player.class::cast)
                 .toList();
     }
+
 }

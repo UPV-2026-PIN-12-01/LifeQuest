@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import AvatarDisplay from '../components/AvatarDisplay.jsx'
 import PlayerSearchInput from '../components/PlayerSearchInput.jsx'
 import {
@@ -9,6 +9,12 @@ import {
   getFriends,
   sendFriendRequest,
 } from '../services/friends.js'
+import {
+  acceptBattleInvitation,
+  createBattleInvitation,
+  declineBattleInvitation,
+  getBattleInvitations,
+} from '../services/battle.js'
 import '../styles/challenges.css'
 import '../styles/friends.css'
 import { activityById } from '../utils/taskOptions.js'
@@ -29,6 +35,9 @@ export default function FriendsPage() {
   const [playerName, setPlayerName] = useState('')
   const [sendState, setSendState] = useState({ busy: false, message: null, error: false })
   const [busyRequestId, setBusyRequestId] = useState(null)
+  const [busyChallengeId, setBusyChallengeId] = useState(null)
+  const [challengeMessage, setChallengeMessage] = useState('')
+  const navigate = useNavigate()
 
   const load = useCallback(() => {
     return getFriends()
@@ -81,6 +90,19 @@ export default function FriendsPage() {
     }
   }
 
+  async function challenge(friend) {
+    setBusyChallengeId(friend.userId)
+    setChallengeMessage('')
+    try {
+      await createBattleInvitation(friend.userId)
+      setChallengeMessage(`Reto enviado a ${friend.playerName}.`)
+    } catch (error) {
+      setChallengeMessage(error.message || 'No se pudo enviar el reto.')
+    } finally {
+      setBusyChallengeId(null)
+    }
+  }
+
   return (
     <main className="challenges-page">
       <header className="challenges-header">
@@ -112,7 +134,9 @@ export default function FriendsPage() {
         </button>
       </div>
 
-      {tab === 'activity' ? <ActivityFeed hasFriends={data.friends.length > 0} /> : (
+      {tab === 'activity' ? (
+        <ActivityFeed hasFriends={data.friends.length > 0} navigate={navigate} />
+      ) : (
       <>
       <form className="friends-add" onSubmit={submit} noValidate>
         <label htmlFor="friend-player-name">Añadir amigo por nombre de jugador</label>
@@ -172,15 +196,19 @@ export default function FriendsPage() {
         ) : (
           <ul className="friends-list">
             {data.friends.map((friend) => (
-              <li key={friend.userId}>
-                <Link to={`/friends/${friend.userId}`} className="friend-row is-link">
+              <li key={friend.userId} className="friend-row">
+                <Link to={`/friends/${friend.userId}`} className="flex-1">
                   <PlayerSummary player={friend} />
-                  <span className="friends-muted" aria-hidden="true">Ver personaje →</span>
                 </Link>
+                <button type="button" className="challenge-action-button"
+                  disabled={busyChallengeId === friend.userId} onClick={() => challenge(friend)}>
+                  {busyChallengeId === friend.userId ? 'Enviando…' : 'Retar'}
+                </button>
               </li>
             ))}
           </ul>
         )}
+        {challengeMessage && <p className="friends-success" role="status">{challengeMessage}</p>}
       </section>
 
       {data.outgoing.length > 0 && (
@@ -216,23 +244,51 @@ function dayLabel(date) {
 }
 
 // Completed tasks of every friend in the last 7 days, grouped by day, newest first (the server sorts them).
-function ActivityFeed({ hasFriends }) {
+function ActivityFeed({ hasFriends, navigate }) {
   const [entries, setEntries] = useState(null)
+  const [invitations, setInvitations] = useState([])
   const [error, setError] = useState(null)
+  const [busyInvitationId, setBusyInvitationId] = useState(null)
 
   useEffect(() => {
     let cancelled = false
-    getFriendFeed()
-      .then((feed) => !cancelled && setEntries(feed))
+    const load = () => Promise.all([getFriendFeed(), getBattleInvitations()])
+      .then(([feed, pending]) => {
+        if (cancelled) return
+        setEntries(feed)
+        setInvitations(pending)
+        setError(null)
+      })
       .catch((err) => !cancelled && setError(err))
+    load()
+    const intervalId = window.setInterval(load, 10000)
     return () => {
       cancelled = true
+      window.clearInterval(intervalId)
     }
   }, [])
 
+  async function respondToInvitation(invitationId, accept) {
+    setBusyInvitationId(invitationId)
+    setError(null)
+    try {
+      if (accept) {
+        const battle = await acceptBattleInvitation(invitationId)
+        navigate(`/battle?battleId=${encodeURIComponent(battle.battleId)}`)
+        return
+      }
+      await declineBattleInvitation(invitationId)
+      setInvitations((current) => current.filter((item) => item.invitationId !== invitationId))
+    } catch (responseError) {
+      setError(responseError)
+    } finally {
+      setBusyInvitationId(null)
+    }
+  }
+
   if (error) return <p className="challenges-error" role="alert">No se pudo cargar la actividad.</p>
   if (entries === null) return <p className="friends-section friends-muted">Cargando…</p>
-  if (entries.length === 0) {
+  if (entries.length === 0 && invitations.length === 0) {
     return (
       <div className="challenges-empty-state">
         <h2>Sin actividad esta semana</h2>
@@ -250,30 +306,66 @@ function ActivityFeed({ hasFriends }) {
     else days.push({ date: entry.task.date, entries: [entry] })
   }
 
-  return days.map((day) => (
-    <section key={day.date} className="friends-section" aria-label={dayLabel(day.date)}>
-      <h2>{dayLabel(day.date)}</h2>
-      <ul className="friends-list">
-        {day.entries.map(({ player, task }) => (
-          <li key={`${player.userId}-${task.id}`}>
-            <Link to={`/friends/${player.userId}`} className="friend-row is-link">
-              <div className="friend-summary">
-                <AvatarDisplay avatar={player.profileUrl || player.userIcon || '⚔️'} size={44} />
-                <div>
-                  <strong>{task.icon} {task.title}</strong>
-                  <span className="friends-muted">
-                    {[player.playerName, activityById(task.activityType).label, formatDuration(task.durationMinutes)]
-                      .filter(Boolean).join(' · ')}
-                  </span>
+  return (
+    <>
+      {invitations.length > 0 && (
+        <section className="friends-section" aria-label="Retos de combate">
+          <h2>Retos de combate</h2>
+          <ul className="friends-list">
+            {invitations.map((invitation) => (
+              <li key={invitation.invitationId} className="friend-row">
+                <div className="friend-summary">
+                  <AvatarDisplay avatar="⚔️" size={44} />
+                  <div>
+                    <strong>{invitation.challengerName} te reta a combatir</strong>
+                    <span className="friends-muted">
+                      {invitation.challengerClass} · Nivel {invitation.challengerLevel}
+                    </span>
+                  </div>
                 </div>
-              </div>
-              <span className="challenge-status is-completed">+{task.xp} XP</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  ))
+                <div className="friend-row-actions">
+                  <button type="button" className="challenge-action-button"
+                    disabled={busyInvitationId === invitation.invitationId}
+                    onClick={() => respondToInvitation(invitation.invitationId, true)}>
+                    Unirse
+                  </button>
+                  <button type="button" className="friends-secondary-button"
+                    disabled={busyInvitationId === invitation.invitationId}
+                    onClick={() => respondToInvitation(invitation.invitationId, false)}>
+                    Rechazar
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {days.map((day) => (
+        <section key={day.date} className="friends-section" aria-label={dayLabel(day.date)}>
+          <h2>{dayLabel(day.date)}</h2>
+          <ul className="friends-list">
+            {day.entries.map(({ player, task }) => (
+              <li key={`${player.userId}-${task.id}`}>
+                <Link to={`/friends/${player.userId}`} className="friend-row is-link">
+                  <div className="friend-summary">
+                    <AvatarDisplay avatar={player.profileUrl || player.userIcon || '⚔️'} size={44} />
+                    <div>
+                      <strong>{task.icon} {task.title}</strong>
+                      <span className="friends-muted">
+                        {[player.playerName, activityById(task.activityType).label, formatDuration(task.durationMinutes)]
+                          .filter(Boolean).join(' · ')}
+                      </span>
+                    </div>
+                  </div>
+                  <span className="challenge-status is-completed">+{task.xp} XP</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
+  )
 }
 
 export function PlayerSummary({ player }) {

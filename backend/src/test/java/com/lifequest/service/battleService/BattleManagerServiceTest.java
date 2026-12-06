@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,6 +29,10 @@ import com.lifequest.model.entity.battleSystem.PlayerPassives;
 import com.lifequest.model.entity.Reward;
 import com.lifequest.model.entity.RewardSource;
 import com.lifequest.model.entity.CharacterStats;
+import com.lifequest.model.entity.Friendship;
+import com.lifequest.model.entity.FriendshipStatus;
+import com.lifequest.model.entity.PlayerClass;
+import com.lifequest.repository.FriendshipRepository;
 import com.lifequest.service.BattleInventoryService;
 import com.lifequest.service.CharacterStatsService;
 import com.lifequest.service.RewardService;
@@ -40,8 +45,10 @@ class BattleManagerServiceTest {
 	private final BossCatalog bossCatalog = mock(BossCatalog.class);
 	private final BattleInventoryService inventoryService = mock(BattleInventoryService.class);
 	private final BattleLimitService battleLimitService = mock(BattleLimitService.class);
+	private final FriendshipRepository friendshipRepository = mock(FriendshipRepository.class);
 	private final BattleManagerService service = new BattleManagerService(
-			characterStatsService, rewardService, monsterCatalog, bossCatalog, inventoryService, battleLimitService);
+			characterStatsService, rewardService, monsterCatalog, bossCatalog, inventoryService, battleLimitService,
+			friendshipRepository);
 
 	@BeforeEach
 	void setup() {
@@ -57,7 +64,7 @@ class BattleManagerServiceTest {
 				monster(101L, "Monstruo A", 1000L, 1, 50, 200, 1),
 				monster(102L, "Monstruo B", 1000L, 1, 50, 200, 1));
 
-		Battle battle = service.createBattle(712, partyA, partyB, 50L, 25L);
+		Battle battle = service.createBattle(712, partyA, partyB, 50L, 25L, 28L);
 
 		assertThat(service.findBattleById(712)).isSameAs(battle);
 		assertThat(battle.getnOfCommandsToStart()).isEqualTo(2);
@@ -89,7 +96,7 @@ class BattleManagerServiceTest {
 				member(monster(108L, "Monstruo rival", 1000L, 1, 100, 50, 1)),
 				boss(109L, "Jefe rival"));
 
-		Battle battle = service.createBattle(717, partyA, partyB, 80L, 40L);
+		Battle battle = service.createBattle(717, partyA, partyB, 80L, 40L, 111L);
 		service.insertBattleCommand(battle, service.createCommand(battle, CommandType.PASS, 61L, 61L), 61L);
 		var result = service.insertBattleCommand(
 				battle, service.createCommand(battle, CommandType.PASS, 62L, 62L), 62L);
@@ -108,7 +115,7 @@ class BattleManagerServiceTest {
 		Battle battle = service.createBattle(718,
 				party(player(71L, "Jugador A", 1000L, 20, 100, 50, 10)),
 				party(player(72L, "Jugador B", 1000L, 20, 100, 50, 10)),
-				10L, 5L);
+				10L, 5L, 15L);
 
 		service.insertBattleCommand(battle,
 				service.createCommand(battle, CommandType.ATTACK, 71L, 72L), 71L);
@@ -141,14 +148,14 @@ class BattleManagerServiceTest {
 		when(characterStatsService.getByUserId(23L)).thenReturn(characterStats("Jugador C"));
 		Battle battle = service.createBattle(719,
 				party(player(21L, "A", 100L, 20, 50, 20, 5), player(22L, "B", 100L, 20, 50, 20, 5)),
-				party(monster(103L, "Enemigo", 200L, 1, 30, 200, 1)), 10L, 5L);
+				party(monster(103L, "Enemigo", 200L, 1, 30, 200, 1)), 10L, 5L, 25L);
 
 		var first = service.insertBattleCommand(
 				battle, service.createCommand(battle, CommandType.PASS, 21L, 21L), 21L);
 		assertThat(first.status()).isEqualTo("WAIT");
 		assertThat(first.partyA().get(0).commandSubmitted()).isTrue();
 
-		var joined = service.joinBattle(battle, 23L, true);
+		var joined = service.joinBattle(battle.getCreatorId(), battle, 23L, true);
 		assertThat(joined.status()).isEqualTo("JOINED");
 		assertThat(battle.getnOfCommandsToStart()).isEqualTo(2);
 		assertThat(joined.partyA()).extracting(member -> member.commandSubmitted())
@@ -169,10 +176,10 @@ class BattleManagerServiceTest {
 	void activeBattlesAndDeletionAreScopedToTheRequestingPlayer() {
 		service.createBattle(720,
 				party(player(91L, "Dueño", 100L, 20, 50, 20, 5)),
-				party(monster(110L, "Monstruo", 200L, 1, 30, 1, 1)), 10L, 5L);
+				party(monster(110L, "Monstruo", 200L, 1, 30, 1, 1)), 10L, 5L, 10L);
 		service.createBattle(721,
 				party(player(92L, "Otro jugador", 100L, 20, 50, 20, 5)),
-				party(monster(111L, "Otro monstruo", 200L, 1, 30, 1, 1)), 10L, 5L);
+				party(monster(111L, "Otro monstruo", 200L, 1, 30, 1, 1)), 10L, 5L, 10L);
 
 		assertThat(service.findActiveBattlesForPlayer(91L))
 				.extracting(status -> status.battleId())
@@ -183,11 +190,81 @@ class BattleManagerServiceTest {
 	}
 
 	@Test
+	void acceptingFriendChallengeMakesAcceptorCreatorAndStartsSixtySecondWindow() {
+		Friendship friendship = new Friendship();
+		friendship.setStatus(FriendshipStatus.ACCEPTED);
+		when(friendshipRepository.findBetween(81L, 82L)).thenReturn(java.util.Optional.of(friendship));
+		when(characterStatsService.getByUserId(81L)).thenReturn(characterStats("Retador"));
+		when(characterStatsService.getByUserId(82L)).thenReturn(characterStats("Oponente"));
+
+		var invitation = service.createBattleInvitation(81L, 82L);
+		var battle = service.acceptBattleInvitation(invitation.invitationId(), 82L);
+
+		assertThat(battle.creatorId()).isEqualTo(82L);
+		assertThat(battle.partyA()).extracting(member -> member.memberId()).containsExactly(82L);
+		assertThat(battle.partyB()).extracting(member -> member.memberId()).containsExactly(81L);
+		assertThat(battle.firstTurnDeadline()).isAfter(Instant.now());
+		assertThat(service.getBattleInvitations(82L)).isEmpty();
+	}
+
+	@Test
+	void creatorCanJoinRequestedPlayerOnChosenSideAndRequestIsConsumed() {
+		when(characterStatsService.getByUserId(103L)).thenReturn(characterStats("Solicitante"));
+		Battle battle = service.createBattle(725,
+				party(player(101L, "Creador", 100L, 20, 50, 20, 5)),
+				party(monster(113L, "Monstruo", 200L, 1, 30, 1, 1)), 10L, 5L, 101L);
+
+		var request = service.requestBattleJoin(725, 103L, false);
+		assertThat(request.proposedSide()).isEqualTo("B");
+		assertThat(service.getBattleJoinRequests(725, 101L)).containsExactly(request);
+		battle.setLastActivityAt(Instant.now().minus(Duration.ofMinutes(1)));
+
+		var joined = service.joinBattle(101L, battle, 103L, true);
+
+		assertThat(joined.status()).isEqualTo("JOINED");
+		assertThat(joined.partyA()).extracting(member -> member.memberId()).contains(103L);
+		assertThat(service.getBattleJoinRequests(725, 101L)).isEmpty();
+		assertThat(battle.getLastActivityAt()).isAfter(Instant.now().minusSeconds(1));
+	}
+
+	@Test
+	void onlyCreatorCanJoinMembersAndExternalRequestsCloseAfterBattleStarts() {
+		Battle battle = service.createBattle(729,
+				party(player(107L, "Creador", 100L, 20, 50, 20, 5)),
+				party(player(108L, "Oponente", 100L, 20, 50, 20, 5)), 10L, 5L, 107L);
+
+		assertThat(service.joinBattle(108L, battle, 109L, true).status()).isEqualTo("UNAUTHORIZED");
+		service.insertBattleCommand(battle, service.createCommand(battle, CommandType.PASS, 107L, 107L), 107L);
+		service.insertBattleCommand(battle, service.createCommand(battle, CommandType.PASS, 108L, 108L), 108L);
+
+		assertThatThrownBy(() -> service.requestBattleJoin(729, 109L, true))
+				.isInstanceOf(com.lifequest.exception.InvalidStateException.class);
+	}
+
+	@Test
+	void cleanupRemovesIdleBattlesAndUnstartedFriendBattlesAfterDeadline() {
+		Battle idleBattle = service.createBattle(726,
+				party(player(104L, "Inactivo", 100L, 20, 50, 20, 5)),
+				party(monster(114L, "Monstruo", 200L, 1, 30, 1, 1)), 10L, 5L, 104L);
+		Battle timedBattle = service.createBattle(727,
+				party(player(105L, "Retador", 100L, 20, 50, 20, 5)),
+				party(player(106L, "Oponente", 100L, 20, 50, 20, 5)), 1L, 0L, 105L);
+		Instant now = Instant.now();
+		idleBattle.setLastActivityAt(now.minus(Duration.ofMinutes(11)));
+		timedBattle.setFirstTurnDeadline(now.minusSeconds(1));
+
+		service.cleanupExpiredBattles(now);
+
+		assertThat(service.findBattleById(726)).isNull();
+		assertThat(service.findBattleById(727)).isNull();
+	}
+
+	@Test
 	void deletingBattleIsRejectedWhenMoreThanOnePlayerParticipates() {
 		Battle battle = service.createBattle(722,
 				party(player(93L, "Jugador A", 100L, 20, 50, 20, 5),
 						player(94L, "Jugador B", 100L, 20, 50, 20, 5)),
-				party(monster(112L, "Monstruo", 200L, 1, 30, 1, 1)), 10L, 5L);
+				party(monster(112L, "Monstruo", 200L, 1, 30, 1, 1)), 10L, 5L, 93L);
 
 		assertThatThrownBy(() -> service.removeBattleForUser(722, 93L))
 				.isInstanceOf(com.lifequest.exception.InvalidStateException.class);
@@ -198,7 +275,7 @@ class BattleManagerServiceTest {
 	void rejectsAttackTargetsOnTheSameParty() {
 		Battle battle = service.createBattle(713,
 				party(player(21L, "A", 100L, 20, 50, 20, 5), player(22L, "B", 100L, 20, 50, 20, 5)),
-				party(monster(103L, "Enemigo", 200L, 1, 30, 1, 1)), 10L, 5L);
+				party(monster(103L, "Enemigo", 200L, 1, 30, 1, 1)), 10L, 5L, 93L);
 
 		assertThatThrownBy(() -> service.createCommand(battle, CommandType.ATTACK, 21L, 22L))
 				.isInstanceOf(InvalidRequestException.class)
@@ -214,7 +291,7 @@ class BattleManagerServiceTest {
 		playerMember.setActualStamina(20);
 		PartyMember enemy = member(monster(104L, "Enemigo", 500L, 1, 50, 1, 1));
 		Battle battle = service.createBattle(714, new Party(new ArrayList<>(List.of(playerMember))),
-				new Party(new ArrayList<>(List.of(enemy))), 10L, 5L);
+				new Party(new ArrayList<>(List.of(enemy))), 10L, 5L, 10L);
 		when(inventoryService.consumePotion(31L, 501L))
 				.thenReturn(new BattleInventoryService.PotionEffect(25, 4, "Poción de prueba"));
 
@@ -263,7 +340,7 @@ class BattleManagerServiceTest {
 	void claimingMonsterVictoryRecordsPerPlayerRewardAndRemovesBattle() {
 		Party players = party(player(51L, "Ganador", 100L, 20, 50, 20, 5));
 		Party monsters = party(monster(105L, "Monstruo", 100L, 1, 20, 1, 1));
-		Battle battle = service.createBattle(715, players, monsters, 30L, 12L);
+		Battle battle = service.createBattle(715, players, monsters, 30L, 12L, 24L);
 		battle.setFinished(true);
 		battle.setWinner(players);
 		when(characterStatsService.addXp(51L, 30L)).thenReturn(27L);
@@ -281,17 +358,43 @@ class BattleManagerServiceTest {
 	}
 
 	@Test
+	void dividesTeamRewardAcrossWinningPlayersAndReturnsClaimantsShare() {
+		Party players = party(player(52L, "Ganador B", 100L, 20, 50, 20, 5),
+				player(51L, "Ganador A", 100L, 20, 50, 20, 5));
+		Party monsters = party(monster(115L, "Monstruo", 100L, 1, 20, 1, 1));
+		Battle battle = service.createBattle(728, players, monsters, 5L, 7L, 51L);
+		battle.setFinished(true);
+		battle.setWinner(players);
+		when(characterStatsService.addXp(51L, 3L)).thenReturn(3L);
+		when(characterStatsService.addXp(52L, 2L)).thenReturn(2L);
+
+		var reward = service.claimReward(728, 52L);
+
+		verify(characterStatsService).addGold(51L, 4L);
+		verify(characterStatsService).addGold(52L, 3L);
+		assertThat(reward.xp()).isEqualTo(2L);
+		assertThat(reward.gold()).isEqualTo(3L);
+		ArgumentCaptor<Reward> savedRewards = ArgumentCaptor.forClass(Reward.class);
+		verify(rewardService, org.mockito.Mockito.times(2)).claim(
+				savedRewards.capture(),
+				org.mockito.ArgumentMatchers.anyLong(),
+				org.mockito.ArgumentMatchers.anyLong(),
+				org.mockito.ArgumentMatchers.any(Instant.class));
+		assertThat(savedRewards.getAllValues()).extracting(Reward::getUserId).containsExactly(51L, 52L);
+	}
+
+	@Test
 	void claimsBossAndPlayerVictoriesWithTheirRewardSources() {
 		Party playerWinner = party(player(61L, "Ganador", 100L, 20, 50, 20, 5));
 		Party bossParty = partyMembers(bossMember(106L, "Rey Troll"));
-		Battle bossBattle = service.createBattle(723, playerWinner, bossParty, 10L, 5L);
+		Battle bossBattle = service.createBattle(723, playerWinner, bossParty, 10L, 5L, 43L);
 		bossBattle.setFinished(true);
 		bossBattle.setWinner(playerWinner);
 		service.claimReward(723, 61L);
 
 		Party otherPlayerParty = party(player(62L, "Rival", 100L, 20, 50, 20, 5));
 		Party pvpWinner = party(player(63L, "Campeón", 100L, 20, 50, 20, 5));
-		Battle pvpBattle = service.createBattle(724, pvpWinner, otherPlayerParty, 0L, 0L);
+		Battle pvpBattle = service.createBattle(724, pvpWinner, otherPlayerParty, 0L, 0L, 33L);
 		pvpBattle.setFinished(true);
 		pvpBattle.setWinner(pvpWinner);
 		service.claimReward(724, 63L);
@@ -351,6 +454,7 @@ class BattleManagerServiceTest {
 		CharacterStats stats = new CharacterStats();
 		stats.setPlayerName(playerName);
 		stats.setLevel(1);
+		stats.setPlayerClass(PlayerClass.knight);
 		return stats;
 	}
 
