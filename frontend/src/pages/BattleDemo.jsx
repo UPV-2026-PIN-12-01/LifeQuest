@@ -83,10 +83,23 @@ function ProgressBar({ value = 0, max = 0, type, attackCost = 0 }) {
   )
 }
 
-function FighterCard({ member, active, icon }) {
+function FighterCard({ member, active, icon, selectable = false, selected = false, onSelect }) {
   const playerImage = PLAYER_IMAGES[String(member.playerClass ?? '').toLowerCase()]
+  function handleKeyDown(event) {
+    if (selectable && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault()
+      onSelect?.()
+    }
+  }
   return (
-    <div className={`rounded-2xl bg-white p-3 transition sm:p-5 ${active ? 'ring-4 ring-indigo-400' : ''}`}>
+    <div
+      role={selectable ? 'button' : undefined}
+      tabIndex={selectable ? 0 : undefined}
+      aria-pressed={selectable ? selected : undefined}
+      onClick={selectable ? onSelect : undefined}
+      onKeyDown={handleKeyDown}
+      className={`rounded-2xl bg-white p-3 transition sm:p-5 ${active ? 'ring-4 ring-indigo-400' : ''} ${selected ? 'ring-4 ring-amber-400' : ''} ${selectable ? 'cursor-pointer hover:ring-2 hover:ring-amber-300' : ''} ${Number(member.actualHp) > 0 ? '' : 'opacity-60'}`}
+    >
       <div className="mb-4 flex flex-col items-center gap-3 sm:flex-row">
         <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-indigo-950 text-4xl">
           {member.fighterType === 'Player'
@@ -103,6 +116,7 @@ function FighterCard({ member, active, icon }) {
             </p>
           </div>
           <p className="text-xs text-slate-400">{member.fighterType || 'Combatiente'}</p>
+          {selected && <p className="text-xs font-semibold text-amber-700">Objetivo seleccionado</p>}
         </div>
       </div>
       <div className="space-y-2">
@@ -126,6 +140,7 @@ export default function Battle() {
   const routeBattleId = searchParams.get('battleId')
   const [selected, setSelected] = useState(ENEMIES[0])
   const [battle, setBattle] = useState(null)
+  const [selectedTargetId, setSelectedTargetId] = useState(null)
   const [enemySelection, setEnemySelection] = useState(null)
   const [stats, setStats] = useState(null)
   const [inventory, setInventory] = useState([])
@@ -134,6 +149,7 @@ export default function Battle() {
   const [showPotions, setShowPotions] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [claimNotice, setClaimNotice] = useState('')
   const [refreshVersion, setRefreshVersion] = useState(0)
   const [joinId, setJoinId] = useState('')
   const [joinSide, setJoinSide] = useState('A')
@@ -166,7 +182,10 @@ export default function Battle() {
   const opponentParty = ownPartyKey
     ? battle?.[ownPartyKey === 'partyA' ? 'partyB' : 'partyA'] ?? []
     : []
-  const target = opponentParty.find((member) => member.alive)
+  const aliveOpponents = opponentParty.filter((member) => Number(member.actualHp) > 0)
+  const target = aliveOpponents.find(
+    (member) => String(member.memberId) === String(selectedTargetId),
+  ) ?? aliveOpponents[0] ?? null
   const targetId = target?.memberId
   const isWon = Boolean(ownPartyKey && battle?.winnerParty === (ownPartyKey === 'partyA' ? 'PARTY_A' : 'PARTY_B'))
   const isFinished = Boolean(battle?.finished)
@@ -235,6 +254,7 @@ export default function Battle() {
       try {
         const data = await getBattle(savedId)
         if (cancelled) return
+        setSelectedTargetId(null)
         const meta = enemyFor(saved?.enemyKind, saved?.enemyId)
         setEnemySelection(meta ?? ENEMIES[0])
         setSelected(meta ?? ENEMIES[0])
@@ -413,10 +433,12 @@ export default function Battle() {
     }
     setBusy(true)
     setError('')
+    setClaimNotice('')
     try {
       const data = await createBattle({ type: enemy.kind, typeId: enemy.id })
       setSelected(enemy)
       setEnemySelection(enemy)
+      setSelectedTargetId(null)
       traceRef.current = []
       setBattleTrace([])
       applyBattleResponse(data, enemy)
@@ -445,7 +467,6 @@ export default function Battle() {
         setError(data.trace?.join(' ') || 'El servidor no pudo aceptar la acción.')
       }
 
-      commandHandlerRef.current = handleInsertCommand
       if (command === 'HEAL') {
         invalidateCachedData('/api/players/me/market')
         const market = await getJson('/api/players/me/market')
@@ -461,6 +482,10 @@ export default function Battle() {
     }
   }
 
+  useEffect(() => {
+    commandHandlerRef.current = handleInsertCommand
+  })
+
   async function handleClaimBattleReward() {
     if (!battle?.battleId) return
     setBusy(true)
@@ -468,6 +493,7 @@ export default function Battle() {
     try {
       const reward = await claimBattle(battle.battleId)
       if (reward?.status !== 'OK') throw new Error('El servidor no pudo reclamar la recompensa.')
+      setClaimNotice('')
       clearCachedData()
       writeSessionValue(activeBattleKey, null)
       writeSessionValue(pendingRewardKey, null)
@@ -477,10 +503,27 @@ export default function Battle() {
       setActiveBattles((current) => current.filter((item) => item.battleId !== battle.battleId))
       setBattle(null)
       setEnemySelection(null)
+      setSelectedTargetId(null)
       traceRef.current = []
       setBattleTrace([])
       return reward
     } catch (claimError) {
+      if (claimError.status === 404) {
+        clearCachedData()
+        writeSessionValue(activeBattleKey, null)
+        writeSessionValue(pendingRewardKey, null)
+        await refreshPlayer?.()
+        setRefreshVersion((version) => version + 1)
+        setActiveBattles((current) => current.filter((item) => item.battleId !== battle.battleId))
+        setBattle(null)
+        setEnemySelection(null)
+        setSelectedTargetId(null)
+        traceRef.current = []
+        setBattleTrace([])
+        setError('')
+        setClaimNotice('Otro participante ya reclamó la recompensa. Tu parte ya se ha aplicado a tu personaje.')
+        return { status: 'ALREADY_CLAIMED' }
+      }
       setError(claimError.message || 'No se pudo reclamar la recompensa.')
       return null
     } finally {
@@ -541,6 +584,7 @@ export default function Battle() {
         && enemy.name === enemyMember?.name)
       setSelected(metadata ?? ENEMIES[0])
       setEnemySelection(metadata ?? ENEMIES[0])
+      setSelectedTargetId(null)
       traceRef.current = []
       setBattleTrace([])
       applyBattleResponse(data, metadata ?? ENEMIES[0])
@@ -582,6 +626,7 @@ export default function Battle() {
     writeSessionValue(pendingRewardKey, null)
     setBattle(null)
     setEnemySelection(null)
+    setSelectedTargetId(null)
     traceRef.current = []
     setBattleTrace([])
     setError('')
@@ -599,6 +644,7 @@ export default function Battle() {
       setBattle(null)
       setJoinRequests([])
       setEnemySelection(null)
+      setSelectedTargetId(null)
       traceRef.current = []
       setBattleTrace([])
     } catch (deleteError) {
@@ -653,14 +699,22 @@ export default function Battle() {
               <div className="space-y-3">
                 {teamA.map((member) => (
                   <FighterCard key={member.memberId} member={member}
-                    active={canAct && String(member.memberId) === String(ownMember?.memberId)} icon="⚔️" />
+                    active={canAct && String(member.memberId) === String(ownMember?.memberId)}
+                    selectable={ownPartyKey === 'partyB' && Number(member.actualHp) > 0}
+                    selected={String(member.memberId) === String(targetId)}
+                    onSelect={() => setSelectedTargetId(member.memberId)}
+                    icon="⚔️" />
                 ))}
               </div>
               <div className="pt-8 text-lg font-black text-white sm:pt-12 sm:text-2xl">VS</div>
               <div className="space-y-3">
                 {teamB.map((member) => (
                   <FighterCard key={member.memberId} member={member}
-                    active={false} icon={enemyMeta?.icon ?? '👾'} />
+                    active={canAct && String(member.memberId) === String(ownMember?.memberId)}
+                    selectable={ownPartyKey === 'partyA' && Number(member.actualHp) > 0}
+                    selected={String(member.memberId) === String(targetId)}
+                    onSelect={() => setSelectedTargetId(member.memberId)}
+                    icon={enemyMeta?.icon ?? '👾'} />
                 ))}
               </div>
             </div>
@@ -697,9 +751,9 @@ export default function Battle() {
                           <option value="A">{creatorSide === 'A' ? 'Aliado' : 'Enemigo'}</option>
                           <option value="B">{creatorSide === 'B' ? 'Aliado' : 'Enemigo'}</option>
                         </select>
-                        <button type="button" disabled={busy}
+                        <button type="button" disabled={busy} style={{ color: 'blue', fontSize: '16px', backgroundColor: 'white', border: '2px solid blue'}}
                           onClick={() => handleAcceptJoinRequest(request, side)}
-                          className="rounded-xl bg-indigo-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-40">
+                          className=" rounded-xl bg-indigo-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-40">
                           Añadir
                         </button>
                       </div>
@@ -717,6 +771,9 @@ export default function Battle() {
                   <h2 className="font-bold text-slate-800">Acciones</h2>
                   <span className="text-xs text-slate-400">Las acciones y resultados los determina el servidor.</span>
                 </div>
+                <p className="mb-3 text-xs text-slate-500">
+                  Objetivo: {target?.name ?? 'No quedan enemigos con vida'} · Haz clic en una tarjeta enemiga para cambiarlo.
+                </p>
                 {autoAttackActionKey && autoAttackSeconds !== null && (
                   <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800">
                     Atacar automáticamente en {autoAttackSeconds}s si no eliges una acción.
@@ -830,6 +887,7 @@ export default function Battle() {
         )}
       </div>
       {error && <p role="alert" className="mb-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
+      {claimNotice && <p role="status" className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{claimNotice}</p>}
       {activeBattles.length > 0 && (
         <section className="mb-6 rounded-2xl border border-slate-100 bg-white p-4">
           <h2 className="mb-3 font-bold text-slate-800">Tus combates activos</h2>
