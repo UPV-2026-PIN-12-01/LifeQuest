@@ -13,6 +13,7 @@ import AchievementsPage from '../pages/AchievementsPage.jsx';
 import BattleDemo from '../pages/BattleDemo.jsx';
 import PomodoroPage from '../pages/PomodoroPage.jsx';
 import SocialPage from '../pages/SocialPage.jsx';
+import DuelPage from '../pages/DuelPage.jsx';
 
 import { hasSession } from '../services/session.js';
 
@@ -34,6 +35,7 @@ export default function AppRoutes() {
           <Route path="/friends" element={<Navigate to="/social?tab=friends" replace />} />
           <Route path="/friends/:friendUserId" element={<FriendProfilePage />} />
           <Route path="/ranking" element={<Navigate to="/social" replace />} />
+          <Route path="/duels/:duelId" element={<DuelPage />} />
           <Route path="/home" element={<HomePage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/settings" element={<ProfilePage />} />

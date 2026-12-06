@@ -6,10 +6,14 @@ import {
   getFriends,
   sendFriendRequest,
 } from '../../services/friends.js'
+import { challengeFriend, getDuels } from '../../services/duels.js'
 import { getFriendsRanking } from '../../services/rankings.js'
+import DuelsCard from './DuelsCard.jsx'
 import MyPositionCard from './MyPositionCard.jsx'
 import PlayerSummary from './PlayerSummary.jsx'
 import RankingRow from './RankingRow.jsx'
+
+const NO_DUELS = { incoming: [], outgoing: [], active: [], recent: [] }
 
 const SEND_ERRORS = {
   404: 'No existe ningún jugador con ese nombre.',
@@ -17,7 +21,7 @@ const SEND_ERRORS = {
   409: 'Ya sois amigos o la solicitud ya está enviada.',
 }
 
-// You and your friends by total XP, the "add friend" box and the pending requests.
+// You and your friends by total XP (each friend with a duel button), the "add friend" box, duels and pending requests.
 export default function FriendsTab() {
   const [ranking, setRanking] = useState(null)
   const [requests, setRequests] = useState({ incoming: [], outgoing: [] })
@@ -25,8 +29,13 @@ export default function FriendsTab() {
   const [playerName, setPlayerName] = useState('')
   const [sendState, setSendState] = useState({ busy: false, message: null, error: false })
   const [busyRequestId, setBusyRequestId] = useState(null)
+  const [duels, setDuels] = useState(NO_DUELS)
+  const [challengingId, setChallengingId] = useState(null)
+  const [duelMessage, setDuelMessage] = useState(null)
 
   const load = useCallback(() => {
+    // Duels load on their own so a duel error never hides the friends list.
+    getDuels().then(setDuels).catch(() => setDuels(NO_DUELS))
     return Promise.all([getFriendsRanking(), getFriends()])
       .then(([friendsRanking, overview]) => {
         setRanking(friendsRanking)
@@ -77,6 +86,47 @@ export default function FriendsTab() {
     }
   }
 
+  async function challenge(player) {
+    setChallengingId(player.userId)
+    setDuelMessage(null)
+    try {
+      await challengeFriend(player.userId)
+      setDuelMessage({ error: false, text: `Has retado a ${player.playerName}. El duelo empieza cuando acepte.` })
+    } catch (error) {
+      setDuelMessage({
+        error: true,
+        text: error.status === 409
+          ? `Ya tienes un duelo pendiente o en curso con ${player.playerName}.`
+          : 'No se pudo enviar el reto. Inténtalo de nuevo.',
+      })
+    } finally {
+      setChallengingId(null)
+      getDuels().then(setDuels).catch(() => {})
+    }
+  }
+
+  // Friends with a pending or running duel cannot be challenged again until it ends.
+  const openDuelRivals = new Set(
+    [...duels.incoming, ...duels.outgoing, ...duels.active].map((duel) => duel.rival?.userId),
+  )
+
+  function duelButton(entry) {
+    if (entry.me) return <span className="ranking-you">Tú</span>
+    if (entry.relation !== 'FRIEND') return null
+    const busy = openDuelRivals.has(entry.player.userId)
+    return (
+      <button
+        type="button"
+        className="ranking-add-button duel-challenge-button"
+        disabled={busy || challengingId === entry.player.userId}
+        title={busy ? 'Ya tenéis un duelo pendiente o en curso' : `Retar a ${entry.player.playerName} a un duelo`}
+        onClick={() => challenge(entry.player)}
+      >
+        {busy ? '⚔️ En duelo' : '⚔️ Retar'}
+      </button>
+    )
+  }
+
   const friendCount = ranking ? ranking.entries.filter((entry) => !entry.me).length : 0
 
   return (
@@ -114,6 +164,12 @@ export default function FriendsTab() {
             )}
           </form>
 
+          {duelMessage && (
+            <p className={`${duelMessage.error ? 'challenges-error' : 'friends-success'} social-card-message`} role={duelMessage.error ? 'alert' : 'status'}>
+              {duelMessage.text}
+            </p>
+          )}
+
           {loadError && (
             <p className="challenges-error social-card-message" role="alert">No se pudieron cargar tus amigos. Inténtalo de nuevo.</p>
           )}
@@ -130,7 +186,7 @@ export default function FriendsTab() {
               <ol className="ranking-list">
                 {ranking.entries.map((entry) => (
                   <li key={entry.player.userId}>
-                    <RankingRow entry={entry} action={entry.me ? <span className="ranking-you">Tú</span> : null} />
+                    <RankingRow entry={entry} action={duelButton(entry)} />
                   </li>
                 ))}
               </ol>
@@ -141,6 +197,8 @@ export default function FriendsTab() {
 
       <aside className="social-aside">
         {ranking && friendCount > 0 && <MyPositionCard ranking={ranking} label="Tu posición entre amigos" percent={false} />}
+
+        <DuelsCard duels={duels} onChange={load} />
 
         <section className="social-card social-requests" aria-labelledby="friends-incoming-title">
           <header className="social-card-header">
