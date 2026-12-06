@@ -38,7 +38,7 @@ function AccountAvatar({ profileUrl, userIcon, username }) {
   )
 }
 
-export default function Sidebar({ player, onLogout }) {
+export default function Sidebar({ player, onLogout, hasActiveBattles = false }) {
   const { pathname, hash } = useLocation()
   const playerClass = classById(player.playerClass)
   const xp = Number(player.xp) || 0
@@ -116,6 +116,7 @@ export default function Sidebar({ player, onLogout }) {
       <nav aria-label="Navegación principal" className="mt-4 flex-1 space-y-1 overflow-y-auto px-3" style={{ scrollbarColor: 'rgba(196,181,253,0.18) transparent' }}>
         {NAV.map(({ to, icon, label }) => {
           const selected = isSelected(to, pathname, hash)
+          const currentIcon = to === '/battle' && hasActiveBattles ? '🚨' : icon
           return (
             <Link
               key={to}
@@ -127,7 +128,7 @@ export default function Sidebar({ player, onLogout }) {
                 color: selected ? 'white' : 'var(--lq-violet-200)',
               }}
             >
-              <span aria-hidden="true" className="text-base">{icon}</span>
+              <span aria-hidden="true" className="text-base">{currentIcon}</span>
               {label}
             </Link>
           )

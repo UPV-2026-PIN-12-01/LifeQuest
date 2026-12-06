@@ -6,23 +6,30 @@ import com.lifequest.exception.InvalidStateException;
 import com.lifequest.model.dto.BattleRewardDto;
 import com.lifequest.model.dto.BattleStatusDto;
 import com.lifequest.model.dto.BattleStatusDto.MemberStatusDto;
+import com.lifequest.model.dto.BattleInvitationDto;
+import com.lifequest.model.dto.BattleJoinRequestDto;
 import com.lifequest.model.entity.CharacterStats;
+import com.lifequest.model.entity.FriendshipStatus;
 import com.lifequest.model.entity.Reward;
 import com.lifequest.model.entity.RewardSource;
 import com.lifequest.model.entity.battleSystem.*;
+import com.lifequest.repository.FriendshipRepository;
 import com.lifequest.service.BattleInventoryService;
 import com.lifequest.service.CharacterStatsService;
 import com.lifequest.service.RewardService;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.scheduling.annotation.Scheduled;
 
 import java.time.Instant;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Comparator;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -31,11 +38,15 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class BattleManagerService {
     private final Map<Integer, Battle> activeBattles = new ConcurrentHashMap<>();
     private static final AtomicInteger idGenerator = new AtomicInteger(1);
+    private static final AtomicLong invitationIdGenerator = new AtomicLong(1);
+    private static final Duration BATTLE_IDLE_TIMEOUT = Duration.ofMinutes(10);
+    private static final Duration FIRST_TURN_TIMEOUT = Duration.ofSeconds(60);
     public static final double DEFENSE_CONSTANT = 0.5;
     public static final double TURN_STAMINA_RESTORED = 0.15;
     public static final double ATTACK_STAMINA_COST = 0.2;
     public static final double POTION_EXTRA_HEAL = 0.1;
-    public static final double RETURN_DMG = 0.25;
+    public static final double EXTRA_DEFEND_COST = 0.25;
+    private static final double DEFENSE_HEAL = 0.025;
     private final RewardService rewardService;
     private final MonsterCatalog monsterCatalog;
     private final BossCatalog bossCatalog;
@@ -43,16 +54,21 @@ public class BattleManagerService {
     private final CharacterStatsService characterStatsService;
     private final BattleInventoryService battleInventoryService;
     private final BattleLimitService battleLimitService;
+    private final FriendshipRepository friendshipRepository;
+    private final Map<Long, BattleInvitation> pendingInvitations = new ConcurrentHashMap<>();
+    private final Map<Integer, Map<Long, BattleJoinRequestDto>> joinRequests = new ConcurrentHashMap<>();
 
     public BattleManagerService(CharacterStatsService characterStatsService,
             RewardService rewardService, MonsterCatalog monsterCatalog, BossCatalog bossCatalog,
-            BattleInventoryService battleInventoryService, BattleLimitService battleLimitService) {
+            BattleInventoryService battleInventoryService, BattleLimitService battleLimitService,
+            FriendshipRepository friendshipRepository) {
         this.characterStatsService = characterStatsService;
         this.rewardService = rewardService;
         this.monsterCatalog = monsterCatalog;
         this.bossCatalog = bossCatalog;
         this.battleInventoryService = battleInventoryService;
         this.battleLimitService = battleLimitService;
+        this.friendshipRepository = friendshipRepository;
     }
 
     @Transactional
@@ -178,6 +194,175 @@ public class BattleManagerService {
         return battle;
     }
 
+    public BattleInvitationDto createBattleInvitation(Long challengerId, Long challengedId) {
+        if (challengerId == null || challengedId == null || Objects.equals(challengerId, challengedId)) {
+            throw new InvalidRequestException("Debes seleccionar a otro jugador para retarlo.");
+        }
+        friendshipRepository.findBetween(challengerId, challengedId)
+                .filter(row -> row.getStatus() == FriendshipStatus.ACCEPTED)
+                .orElseThrow(() -> new InvalidRequestException("Solo puedes retar a un amigo."));
+
+        CharacterStats challenger = characterStatsService.getByUserId(challengerId);
+        characterStatsService.getByUserId(challengedId);
+        synchronized (pendingInvitations) {
+            boolean alreadyPending = pendingInvitations.values().stream()
+                    .anyMatch(invitation -> invitation.challengedId.equals(challengedId)
+                            && invitation.challengerId.equals(challengerId));
+            if (alreadyPending) {
+                throw new InvalidStateException("Ya hay un reto pendiente para este jugador.");
+            }
+            long invitationId = invitationIdGenerator.getAndIncrement();
+            BattleInvitation invitation = new BattleInvitation(invitationId, challengerId, challengedId,
+                    challenger.getPlayerName(), challenger.getPlayerClass().displayName(),
+                    challenger.getLevel() == null ? 1 : challenger.getLevel(), Instant.now());
+            pendingInvitations.put(invitationId, invitation);
+            return invitation.toDto();
+        }
+    }
+
+    public List<BattleInvitationDto> getBattleInvitations(Long userId) {
+        return pendingInvitations.values().stream()
+                .filter(invitation -> Objects.equals(invitation.challengedId, userId))
+                .sorted(Comparator.comparing(invitation -> invitation.createdAt))
+                .map(BattleInvitation::toDto)
+                .toList();
+    }
+
+    public BattleStatusDto acceptBattleInvitation(Long invitationId, Long userId) {
+        BattleInvitation invitation = pendingInvitations.get(invitationId);
+        if (invitation == null) {
+            throw new InvalidRequestException("El reto ya no está disponible.");
+        }
+        synchronized (invitation) {
+            if (!Objects.equals(invitation.challengedId, userId)) {
+                throw new InvalidRequestException("Este reto no está dirigido a tu personaje.");
+            }
+            if (pendingInvitations.get(invitationId) != invitation) {
+                throw new InvalidRequestException("El reto ya no está disponible.");
+            }
+            boolean stillFriends = friendshipRepository.findBetween(invitation.challengerId, userId)
+                    .filter(row -> row.getStatus() == FriendshipStatus.ACCEPTED)
+                    .isPresent();
+            if (!stillFriends) {
+                pendingInvitations.remove(invitationId, invitation);
+                throw new InvalidStateException("Ya no sois amigos; el reto se ha cancelado.");
+            }
+            BattleStatusDto created = createNewBattle(userId, "player", invitation.challengerId);
+            Battle battle = findBattleById(created.battleId());
+            synchronized (battle) {
+                battle.setFirstTurnDeadline(Instant.now().plus(FIRST_TURN_TIMEOUT));
+                battle.setLastActivityAt(Instant.now());
+                created = buildStatusDto(battle, List.of(), "CREATED");
+            }
+            pendingInvitations.remove(invitationId, invitation);
+            return created;
+        }
+    }
+
+    public boolean declineBattleInvitation(Long invitationId, Long userId) {
+        BattleInvitation invitation = pendingInvitations.get(invitationId);
+        if (invitation == null || !Objects.equals(invitation.challengedId, userId)) {
+            return false;
+        }
+        synchronized (invitation) {
+            return pendingInvitations.remove(invitationId, invitation);
+        }
+    }
+
+    public BattleJoinRequestDto requestBattleJoin(int battleId, Long userId, boolean isTeamA) {
+        Battle battle = findBattleById(battleId);
+        if (battle == null) {
+            throw new InvalidRequestException("La batalla ya no está disponible.");
+        }
+        synchronized (battle) {
+            if (battle.isFinished() || battle.getTurn() > 0) {
+                throw new InvalidStateException("Solo se puede solicitar unirse antes de que empiece la batalla.");
+            }
+            if (Objects.equals(battle.getCreatorId(), userId)
+                    || findPartyMemberById(getAllMembers(battle), userId) != null) {
+                throw new InvalidStateException("Ya formas parte de esta batalla.");
+            }
+            CharacterStats stats = characterStatsService.getByUserId(userId);
+            BattleJoinRequestDto request = new BattleJoinRequestDto(
+                    userId,
+                    stats.getPlayerName(),
+                    stats.getPlayerClass().displayName(),
+                    stats.getLevel() == null ? 1 : stats.getLevel(),
+                    stats.getHp() == null ? 0L : stats.getHp(),
+                    stats.getStrength() == null ? 0 : stats.getStrength(),
+                    stats.getSpeed() == null ? 0 : stats.getSpeed(),
+                    stats.getStamina() == null ? 0 : stats.getStamina(),
+                    stats.getWisdom() == null ? 0 : stats.getWisdom(),
+                    isTeamA ? "A" : "B");
+            joinRequests.computeIfAbsent(battleId, ignored -> new ConcurrentHashMap<>())
+                    .put(userId, request);
+            return request;
+        }
+    }
+
+    public List<BattleJoinRequestDto> getBattleJoinRequests(int battleId, Long userId) {
+        Battle battle = findBattleById(battleId);
+        if (battle == null) {
+            return List.of();
+        }
+        synchronized (battle) {
+            if (!Objects.equals(battle.getCreatorId(), userId)) {
+                throw new InvalidRequestException("Solo el creador puede consultar las solicitudes.");
+            }
+            return joinRequests.getOrDefault(battleId, Map.of()).values().stream()
+                    .sorted(Comparator.comparing(BattleJoinRequestDto::playerName,
+                            String.CASE_INSENSITIVE_ORDER))
+                    .toList();
+        }
+    }
+
+    @Scheduled(fixedDelay = 1000)
+    public void cleanupExpiredBattles() {
+        cleanupExpiredBattles(Instant.now());
+    }
+
+    void cleanupExpiredBattles(Instant now) {
+        activeBattles.forEach((battleId, battle) -> {
+            synchronized (battle) {
+                Instant lastActivity = battle.getLastActivityAt();
+                boolean idleExpired = lastActivity != null
+                        && !lastActivity.plus(BATTLE_IDLE_TIMEOUT).isAfter(now);
+                Instant firstTurnDeadline = battle.getFirstTurnDeadline();
+                boolean firstTurnExpired = battle.getTurn() == 0 && firstTurnDeadline != null
+                        && !firstTurnDeadline.isAfter(now);
+                if ((idleExpired || firstTurnExpired) && activeBattles.remove(battleId, battle)) {
+                    joinRequests.remove(battleId);
+                }
+            }
+        });
+    }
+
+    private static final class BattleInvitation {
+        private final long id;
+        private final Long challengerId;
+        private final Long challengedId;
+        private final String challengerName;
+        private final String challengerClass;
+        private final int challengerLevel;
+        private final Instant createdAt;
+
+        private BattleInvitation(long id, Long challengerId, Long challengedId, String challengerName,
+                String challengerClass, int challengerLevel, Instant createdAt) {
+            this.id = id;
+            this.challengerId = challengerId;
+            this.challengedId = challengedId;
+            this.challengerName = challengerName;
+            this.challengerClass = challengerClass;
+            this.challengerLevel = challengerLevel;
+            this.createdAt = createdAt;
+        }
+
+        private BattleInvitationDto toDto() {
+            return new BattleInvitationDto(id, challengerId, challengerName, challengerClass,
+                    challengerLevel, createdAt);
+        }
+    }
+
     public Command createCommand(Battle battle, CommandType type, Long userId, Long targetId) {
         return createCommand(battle, type, userId, targetId, null);
     }
@@ -250,6 +435,7 @@ public class BattleManagerService {
 
     public void removeBattle(int battleId) {
         activeBattles.remove(battleId);
+        joinRequests.remove(battleId);
     }
 
     public boolean isBattleParticipant(int battleId, Long userId) {
@@ -315,7 +501,7 @@ public class BattleManagerService {
         }
 
         if (!Objects.equals(battle.getCreatorId(), userId)) {
-            return emptyErrorDto(0, "UNAUTORIZED");
+            return emptyErrorDto(0, "UNAUTHORIZED");
         }       
 
         synchronized (battle) {
@@ -342,6 +528,11 @@ public class BattleManagerService {
                 return buildStatusDto(battle, List.of("No se pudo unir al equipo seleccionado."), "BAD");
             }
             battle.setnOfCommandsToStart(countPendingPlayerCommands(battle));
+            battle.setLastActivityAt(Instant.now());
+            Map<Long, BattleJoinRequestDto> requests = joinRequests.get(battle.getId());
+            if (requests != null) {
+                requests.remove(memberId);
+            }
             return buildStatusDto(battle, List.of(), "JOINED");
         }
     }
@@ -374,6 +565,7 @@ public class BattleManagerService {
                 || !Objects.equals(command.getSource().getFighterId(), fighterId)) {
             return buildStatusDto(battle, List.of("Ya has enviado una acción o el actor no coincide."), "BAD_COMMAND");
         }
+        battle.setLastActivityAt(Instant.now());
         int commandsLeft = battle.insertCommand(command, actor);
         if (commandsLeft < 0) {
             return buildStatusDto(battle, List.of(), "BAD_COMMAND_N:" + battle.getnOfCommandsToStart());
@@ -492,7 +684,7 @@ public class BattleManagerService {
 
                         if (defenders.contains(victimMember)){
                             //No puede ser nunca mayor que la estamina máxima
-                            int increasedCost = ((int) Math.min(cost * (1+RETURN_DMG), attacker.getStamina()));
+                            int increasedCost = ((int) Math.min(cost * (1 + EXTRA_DEFEND_COST), attacker.getStamina()));
                             //Si se tenía suficiente estamina, no se puede cancelar el ataque porque el enemigo se defienda
                             if (cost <= attackerMember.getActualStamina())
                                 cost = ((int) Math.min(increasedCost, attackerMember.getActualStamina()));
@@ -519,8 +711,10 @@ public class BattleManagerService {
 
                             if(defenders.contains(victimMember)){
                                 int returnDamage = BattleCalculator.basicDamageCalc(damage, attackerMember.getActualStamina(), attackerMember.getDmgBuff(), attackerMember.getDmgReduction());
-                                decreaseHp((int)(returnDamage*RETURN_DMG), attackerMember);
-                                commandTrace.add("¡"+attacker.getName()+" sufre daño de contraataque!");
+                                int decreasedHp = (int)(returnDamage*(0.5*(attacker.getStamina()-attackerMember.getActualStamina())*1.0/(attacker.getStamina()*1.0)
+                                                                        + 0.5*(victimMember.getActualStamina()*1.0)/(victim.getStamina()*1.0)));
+                                decreaseHp(decreasedHp, attackerMember);
+                                commandTrace.add("¡"+attacker.getName()+" sufre "+decreasedHp+" de daño de contraataque!");
                             }
                         }
                     }
@@ -611,6 +805,10 @@ public class BattleManagerService {
         }
 
         battle.setnOfCommandsToStart(countPendingPlayerCommands(battle));
+        if (battle.getTurn() > 0) {
+            battle.setFirstTurnDeadline(null);
+            joinRequests.remove(battle.getId());
+        }
 
         String status = battle.isFinished() ? "FINISHED" : "OK";
 
@@ -661,7 +859,8 @@ public class BattleManagerService {
                 trace != null ? trace : List.of(),
                 battle.getXpReward(),
                 battle.getGoldReward(),
-                battle.getCreatorId()
+                battle.getCreatorId(),
+                battle.getFirstTurnDeadline()
         );
     }
 
@@ -677,7 +876,8 @@ public class BattleManagerService {
                 List.of(),
                 0L,
                 0L,
-                0L
+                0L,
+                null
         );
     }
 
@@ -748,7 +948,7 @@ public class BattleManagerService {
                         member.setCommand(CommandType.PASS, member.getFighter());
                 }
 
-                if(member!=null && "Boss".equals(member.getFighterType()) && "Piel de piedra".equals(member.getPassive()) && Math.random()>0.75)
+                if(member!=null && "Boss".equals(member.getFighterType()) && "Piel de piedra".equals(member.getPassive()) && Math.random()>0.75 && (turn%2)==0)
                     member.setCommand(CommandType.DEFEND, member.getFighter());
 
         }
@@ -821,6 +1021,9 @@ public class BattleManagerService {
         increaseStamina(regenerated, defender);
         defender.setDmgReduction(Math.min(0.99, defender.getDmgReduction() + DEFENSE_CONSTANT));
         defenders.add(defender);
+
+        int healed = (int) (defender.getActualStamina()*DEFENSE_HEAL);
+        increaseHp(healed, defender);
     }
 
     // Precondición: DEFENSE_CONSTANT > 0
@@ -869,23 +1072,38 @@ public class BattleManagerService {
         long gold = battle.getGoldReward() == null ? 0L : battle.getGoldReward();
         RewardSource source = getRewardSource(battle);
         long claimantXp = 0L;
-        for (PartyMember winner : battle.getWinner().getMembers()) {
-            if (winner == null || winner.getMemberId() == null || !(winner.getFighter() instanceof Player)) {
-                continue;
-            }
-            characterStatsService.addGold(winner.getMemberId(), gold);
-            long awardedXp = characterStatsService.addXp(winner.getMemberId(), xp);
+        long claimantGold = 0L;
+        List<PartyMember> winners = battle.getWinner().getMembers().stream()
+                .filter(Objects::nonNull)
+                .filter(winner -> winner.getMemberId() != null && winner.getFighter() instanceof Player)
+                .sorted(Comparator.comparing(PartyMember::getMemberId))
+                .toList();
+        for (int index = 0; index < winners.size(); index++) {
+            PartyMember winner = winners.get(index);
+            long playerXp = rewardShare(xp, winners.size(), index);
+            long playerGold = rewardShare(gold, winners.size(), index);
+            characterStatsService.addGold(winner.getMemberId(), playerGold);
+            long awardedXp = characterStatsService.addXp(winner.getMemberId(), playerXp);
             Reward reward = new Reward();
             reward.setUserId(winner.getMemberId());
             reward.setSource(source);
-            rewardService.claim(reward, awardedXp, gold, Instant.now());
+            rewardService.claim(reward, awardedXp, playerGold, Instant.now());
             if (Objects.equals(winner.getMemberId(), userId)) {
                 claimantXp = awardedXp;
+                claimantGold = playerGold;
             }
         }
 
         removeBattle(battleId);
-        return new BattleRewardDto(claimantXp, gold, "OK");
+        return new BattleRewardDto(claimantXp, claimantGold, "OK");
+    }
+
+    private static long rewardShare(long total, int participants, int index) {
+        if (participants <= 0) {
+            return 0L;
+        }
+        long remainder = total % participants;
+        return total / participants + (index < remainder ? 1L : 0L);
     }
 
     private RewardSource getRewardSource(Battle battle) {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
+import { useOutletContext, useSearchParams } from 'react-router-dom'
 import { ENEMIES, getEnemyStatsAtLevel } from '../data'
 import warriorImg from '../assets/warrior1.png'
 import archerImg from '../assets/archer1.png'
@@ -10,11 +10,13 @@ import {
   claimBattle,
   createBattle,
   deleteBattle,
+  getBattleJoinRequests,
   getActiveBattles,
   getBattle,
   getBattleLimits,
   insertCommand,
   joinBattle,
+  requestBattleJoin,
 } from '../services/battle.js'
 import '../styles/achievements.css'
 
@@ -120,6 +122,8 @@ function FighterCard({ member, active, icon }) {
 export default function Battle() {
   const outletContext = useOutletContext() ?? {}
   const { player, refreshPlayer, notifyReward } = outletContext
+  const [searchParams, setSearchParams] = useSearchParams()
+  const routeBattleId = searchParams.get('battleId')
   const [selected, setSelected] = useState(ENEMIES[0])
   const [battle, setBattle] = useState(null)
   const [enemySelection, setEnemySelection] = useState(null)
@@ -135,6 +139,14 @@ export default function Battle() {
   const [joinSide, setJoinSide] = useState('A')
   const [activeBattles, setActiveBattles] = useState([])
   const [battleLimits, setBattleLimits] = useState(null)
+  const [joinRequests, setJoinRequests] = useState([])
+  const [joinSides, setJoinSides] = useState({})
+  const [joinRequestNotice, setJoinRequestNotice] = useState('')
+  const [autoAttackSeconds, setAutoAttackSeconds] = useState(null)
+  const [firstTurnSeconds, setFirstTurnSeconds] = useState(null)
+  const commandInFlightRef = useRef(false)
+  const autoAttackKeyRef = useRef(null)
+  const commandHandlerRef = useRef(null)
 
   const potions = useMemo(
     () => inventory.filter((item) => item.category?.toLowerCase() === 'poción' && item.quantity > 0),
@@ -155,9 +167,14 @@ export default function Battle() {
     ? battle?.[ownPartyKey === 'partyA' ? 'partyB' : 'partyA'] ?? []
     : []
   const target = opponentParty.find((member) => member.alive)
+  const targetId = target?.memberId
   const isWon = Boolean(ownPartyKey && battle?.winnerParty === (ownPartyKey === 'partyA' ? 'PARTY_A' : 'PARTY_B'))
   const isFinished = Boolean(battle?.finished)
   const canAct = Boolean(battle && ownMember?.alive && !ownMember.commandSubmitted && !isFinished)
+  const isFriendBattle = allMembers.length > 1 && allMembers.every((member) => member.fighterType === 'Player')
+  const autoAttackActionKey = isFriendBattle && canAct && targetId != null
+    ? `${battle.battleId}:${battle.turn}:${currentUserId}`
+    : null
   const enemyMeta = enemySelection ?? selected
 
   useEffect(() => {
@@ -182,18 +199,25 @@ export default function Battle() {
   useEffect(() => {
     if (currentUserId == null) return undefined
     let cancelled = false
-    async function loadBattleOverview() {
+    async function loadBattleOverview(includeLimits = false) {
       try {
-        const [battles, limits] = await Promise.all([getActiveBattles(), getBattleLimits()])
+        const [battles, limits] = await Promise.all([
+          getActiveBattles(),
+          includeLimits ? getBattleLimits() : Promise.resolve(null),
+        ])
         if (cancelled) return
         setActiveBattles(Array.isArray(battles) ? battles : [])
-        setBattleLimits(limits)
+        if (limits) setBattleLimits(limits)
       } catch (loadError) {
         if (!cancelled) setError(loadError.message || 'No se pudieron cargar tus combates.')
       }
     }
-    loadBattleOverview()
-    return () => { cancelled = true }
+    loadBattleOverview(true)
+    const intervalId = window.setInterval(() => loadBattleOverview(), 10000)
+    return () => {
+      cancelled = true
+      window.clearInterval(intervalId)
+    }
   }, [currentUserId, refreshVersion])
 
   useEffect(() => {
@@ -204,22 +228,26 @@ export default function Battle() {
     const legacyBattle = readSessionValue(ACTIVE_BATTLE_KEY)
     const legacyReward = readSessionValue(PENDING_REWARD_KEY)
     const saved = savedBattle ?? pendingReward ?? legacyBattle ?? legacyReward
-    const savedId = saved?.battleId
+    const savedId = routeBattleId ?? saved?.battleId
     if (savedId == null) return undefined
 
     async function restoreBattle() {
       try {
         const data = await getBattle(savedId)
         if (cancelled) return
-        const meta = enemyFor(saved.enemyKind, saved.enemyId)
+        const meta = enemyFor(saved?.enemyKind, saved?.enemyId)
         setEnemySelection(meta ?? ENEMIES[0])
         setSelected(meta ?? ENEMIES[0])
         setBattle(data)
-        traceRef.current = saved.trace ?? []
+        traceRef.current = saved?.trace ?? []
         setBattleTrace(traceRef.current)
-        const persisted = { ...saved, userId: currentUserId }
+        const persisted = { ...(saved ?? {}), battleId: data.battleId, userId: currentUserId }
         writeSessionValue(ACTIVE_BATTLE_KEY, null)
         writeSessionValue(PENDING_REWARD_KEY, null)
+        setActiveBattles((current) => [
+          data,
+          ...current.filter((item) => item.battleId !== data.battleId),
+        ])
         if (data.finished) {
           writeSessionValue(activeBattleKey, null)
           if (data.winnerParty) writeSessionValue(pendingRewardKey, persisted)
@@ -227,12 +255,27 @@ export default function Battle() {
         } else {
           writeSessionValue(activeBattleKey, persisted)
         }
+        if (routeBattleId != null) {
+          setSearchParams((current) => {
+            const next = new URLSearchParams(current)
+            next.delete('battleId')
+            return next
+          }, { replace: true })
+        }
       } catch (restoreError) {
         if (cancelled) return
         writeSessionValue(activeBattleKey, null)
         writeSessionValue(pendingRewardKey, null)
         writeSessionValue(ACTIVE_BATTLE_KEY, null)
         writeSessionValue(PENDING_REWARD_KEY, null)
+        setActiveBattles((current) => current.filter((item) => String(item.battleId) !== String(savedId)))
+        if (routeBattleId != null) {
+          setSearchParams((current) => {
+            const next = new URLSearchParams(current)
+            next.delete('battleId')
+            return next
+          }, { replace: true })
+        }
         setError(restoreError.status === 404
           ? 'La batalla guardada ya no está disponible en el servidor.'
           : restoreError.message || 'No se pudo recuperar la batalla.')
@@ -240,7 +283,103 @@ export default function Battle() {
     }
     restoreBattle()
     return () => { cancelled = true }
-  }, [currentUserId, activeBattleKey, pendingRewardKey])
+  }, [currentUserId, activeBattleKey, pendingRewardKey, routeBattleId, setSearchParams])
+
+  useEffect(() => {
+    if (!battle?.battleId || isFinished || currentUserId == null) {
+      return undefined
+    }
+    let cancelled = false
+    let polling = false
+    async function refreshBattle() {
+      if (polling || commandInFlightRef.current) return
+      polling = true
+      try {
+        const latest = await getBattle(battle.battleId)
+        if (cancelled) return
+        setBattle(latest)
+        setActiveBattles((current) => [
+          latest,
+          ...current.filter((item) => item.battleId !== latest.battleId),
+        ])
+        const saved = readSessionValue(activeBattleKey) ?? {}
+        const persisted = {
+          ...saved,
+          battleId: latest.battleId,
+          userId: currentUserId,
+          trace: traceRef.current,
+        }
+        if (latest.finished) {
+          writeSessionValue(activeBattleKey, null)
+          writeSessionValue(pendingRewardKey, latest.winnerParty ? persisted : null)
+        } else {
+          writeSessionValue(activeBattleKey, persisted)
+        }
+        if (latest.creatorId === currentUserId && latest.turn === 0) {
+          setJoinRequests(await getBattleJoinRequests(latest.battleId))
+        } else {
+          setJoinRequests([])
+        }
+      } catch (pollError) {
+        if (cancelled) return
+        if (pollError.status === 404) {
+          writeSessionValue(activeBattleKey, null)
+          writeSessionValue(pendingRewardKey, null)
+          setBattle(null)
+          setJoinRequests([])
+          setActiveBattles((current) => current.filter((item) => item.battleId !== battle.battleId))
+          setError('La batalla ya no existe o ha caducado por inactividad.')
+        } else {
+          setError(pollError.message || 'No se pudo actualizar el combate.')
+        }
+      } finally {
+        polling = false
+      }
+    }
+    const intervalId = window.setInterval(refreshBattle, 2000)
+    return () => {
+      cancelled = true
+      window.clearInterval(intervalId)
+    }
+  }, [battle?.battleId, isFinished, currentUserId, activeBattleKey, pendingRewardKey])
+
+  useEffect(() => {
+    if (!battle?.firstTurnDeadline || battle.turn > 0 || isFinished) {
+      return undefined
+    }
+    const deadline = new Date(battle.firstTurnDeadline).getTime()
+    const updateRemaining = () => setFirstTurnSeconds(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)))
+    const initialTimeout = window.setTimeout(updateRemaining, 0)
+    const intervalId = window.setInterval(updateRemaining, 250)
+    return () => {
+      window.clearTimeout(initialTimeout)
+      window.clearInterval(intervalId)
+    }
+  }, [battle?.firstTurnDeadline, battle?.turn, isFinished])
+
+  useEffect(() => {
+    if (!autoAttackActionKey || busy) {
+      return undefined
+    }
+    if (autoAttackKeyRef.current === autoAttackActionKey) return undefined
+    let remaining = 10
+    const initialTimeout = window.setTimeout(() => setAutoAttackSeconds(remaining), 0)
+    const intervalId = window.setInterval(() => {
+      remaining -= 1
+      setAutoAttackSeconds(Math.max(remaining, 0))
+      if (remaining <= 0) {
+        window.clearInterval(intervalId)
+        autoAttackKeyRef.current = autoAttackActionKey
+        if (!commandInFlightRef.current) {
+          commandHandlerRef.current?.({ command: 'ATTACK', targetId })
+        }
+      }
+    }, 1000)
+    return () => {
+      window.clearTimeout(initialTimeout)
+      window.clearInterval(intervalId)
+    }
+  }, [autoAttackActionKey, busy, targetId])
 
   function applyBattleResponse(data, metadata = enemyMeta) {
     setBattle(data)
@@ -293,6 +432,8 @@ export default function Battle() {
 
   async function handleInsertCommand(payload, targetId) {
     if (!battle?.battleId) throw new Error('No hay una batalla activa.')
+    if (commandInFlightRef.current) return null
+    commandInFlightRef.current = true
     setBusy(true)
     setError('')
     try {
@@ -303,6 +444,8 @@ export default function Battle() {
       if (data.status?.startsWith('BAD') || ['ERROR', 'NO_ACTOR', 'NO_COMMAND'].includes(data.status)) {
         setError(data.trace?.join(' ') || 'El servidor no pudo aceptar la acción.')
       }
+
+      commandHandlerRef.current = handleInsertCommand
       if (command === 'HEAL') {
         invalidateCachedData('/api/players/me/market')
         const market = await getJson('/api/players/me/market')
@@ -313,6 +456,7 @@ export default function Battle() {
       setError(commandError.message || 'No se pudo enviar la acción.')
       return null
     } finally {
+      commandInFlightRef.current = false
       setBusy(false)
     }
   }
@@ -346,31 +490,40 @@ export default function Battle() {
 
   const handleClaimReward = handleClaimBattleReward
 
-  async function handleJoinBattle(battleId, side) {
+  async function handleRequestBattleJoin(battleId, side) {
     if (currentUserId == null) {
-      setError('Espera a que se cargue tu personaje antes de unirte a una batalla.')
+      setError('Espera a que se cargue tu personaje antes de solicitar unirte.')
       return null
     }
     setBusy(true)
     setError('')
+    setJoinRequestNotice('')
     try {
-      const data = await joinBattle(battleId, side)
-      if (!['JOINED', 'ALREADY_JOINED'].includes(data.status)) {
-        setError(data.trace?.join(' ') || 'No se pudo unir al equipo seleccionado.')
-        return null
+      const request = await requestBattleJoin(battleId, side)
+      setJoinRequestNotice(`Solicitud enviada. El creador debe aceptarla antes de que comience el combate.`)
+      return request
+    } catch (joinError) {
+      setError(joinError.message || 'No se pudo solicitar acceso a la batalla.')
+      return null
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handleAcceptJoinRequest(request, side) {
+    if (!battle?.battleId) return
+    setBusy(true)
+    setError('')
+    try {
+      const data = await joinBattle(battle.battleId, request.memberId, side)
+      if (data.status !== 'JOINED' && data.status !== 'ALREADY_JOINED') {
+        throw new Error(data.trace?.join(' ') || 'No se pudo unir al jugador solicitado.')
       }
-      const enemyMember = [...(data.partyA ?? []), ...(data.partyB ?? [])]
-        .find((member) => member.fighterType === 'Monster' || member.fighterType === 'Boss')
-      const metadata = ENEMIES.find((enemy) => enemy.kind === enemyMember?.fighterType?.toLowerCase()
-        && enemy.name === enemyMember?.name)
-      if (metadata) {
-        setSelected(metadata)
-        setEnemySelection(metadata)
-      }
-      applyBattleResponse(data, metadata ?? enemyMeta)
+      setJoinRequests((current) => current.filter((item) => item.memberId !== request.memberId))
+      applyBattleResponse(data)
       return data
     } catch (joinError) {
-      setError(joinError.message || 'No se pudo unir a la batalla.')
+      setError(joinError.message || 'No se pudo unir al jugador solicitado.')
       return null
     } finally {
       setBusy(false)
@@ -393,6 +546,15 @@ export default function Battle() {
       applyBattleResponse(data, metadata ?? ENEMIES[0])
       return data
     } catch (resumeError) {
+      if (resumeError.status === 404) {
+        setActiveBattles((current) => current.filter((item) => item.battleId !== battleId))
+        writeSessionValue(activeBattleKey, null)
+        writeSessionValue(pendingRewardKey, null)
+        setBattle(null)
+        setJoinRequests([])
+        traceRef.current = []
+        setBattleTrace([])
+      }
       setError(resumeError.message || 'No se pudo recuperar el combate.')
       return null
     } finally {
@@ -435,6 +597,7 @@ export default function Battle() {
       writeSessionValue(pendingRewardKey, null)
       setActiveBattles((current) => current.filter((item) => item.battleId !== battle.battleId))
       setBattle(null)
+      setJoinRequests([])
       setEnemySelection(null)
       traceRef.current = []
       setBattleTrace([])
@@ -450,6 +613,9 @@ export default function Battle() {
     const teamB = battle.partyB ?? []
     const playerCount = allMembers.filter((member) => member.fighterType === 'Player').length
     const canDeleteBattle = playerCount === 1 && ownMember?.fighterType === 'Player'
+    const creatorSide = teamA.some((member) => String(member.memberId) === String(battle.creatorId)) ? 'A' : 'B'
+    const winningPlayers = (battle.winnerParty === 'PARTY_A' ? teamA : teamB)
+      .filter((member) => member.fighterType === 'Player').length
     const turnText = isFinished
       ? 'Combate finalizado'
       : canAct
@@ -463,7 +629,7 @@ export default function Battle() {
           <div className="mb-5 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-indigo-500">
-                Combate PvE · {enemyMeta?.kind === 'boss' ? 'Jefe' : 'Monstruo'}
+                {isFriendBattle ? 'Combate contra amigos' : `Combate PvE · ${enemyMeta?.kind === 'boss' ? 'Jefe' : 'Monstruo'}`}
               </p>
               <h1 className="text-2xl font-bold text-slate-800">Arena de combate</h1>
               <p className="text-xs text-slate-400">ID de batalla: {battle.battleId}</p>
@@ -500,6 +666,50 @@ export default function Battle() {
             </div>
           </div>
 
+          {firstTurnSeconds !== null && (
+            <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-900">
+              Primer turno: {firstTurnSeconds}s restantes. Si no se completa antes, el combate se cancelará.
+            </p>
+          )}
+
+          {joinRequests.length > 0 && String(ownMember?.memberId) === String(battle.creatorId) && battle.turn === 0 && (
+            <section className="mb-4 rounded-2xl border border-indigo-100 bg-white p-4">
+              <h2 className="mb-3 font-bold text-slate-800">Solicitudes para unirse</h2>
+              <div className="space-y-3">
+                {joinRequests.map((request) => {
+                  const side = joinSides[request.memberId] ?? request.proposedSide
+                  return (
+                    <div key={request.memberId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-3">
+                      <div>
+                        <strong className="text-slate-800">{request.playerName}</strong>
+                        <p className="text-xs text-slate-500">
+                          {request.playerClass} · Nivel {request.level} · Vida {request.hp} · Fuerza {request.strength} ·
+                          Velocidad {request.speed} · Estamina {request.stamina} · Sabiduría {request.wisdom}
+                        </p>
+                        <p className="text-xs font-semibold text-indigo-600">
+                          Se propone como {side === creatorSide ? 'aliado' : 'enemigo'}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <select aria-label={`Bando de ${request.playerName}`} value={side}
+                          onChange={(event) => setJoinSides((current) => ({ ...current, [request.memberId]: event.target.value }))}
+                          className="rounded-lg border border-slate-200 px-2 py-2 text-sm">
+                          <option value="A">{creatorSide === 'A' ? 'Aliado' : 'Enemigo'}</option>
+                          <option value="B">{creatorSide === 'B' ? 'Aliado' : 'Enemigo'}</option>
+                        </select>
+                        <button type="button" disabled={busy}
+                          onClick={() => handleAcceptJoinRequest(request, side)}
+                          className="rounded-xl bg-indigo-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-40">
+                          Añadir
+                        </button>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </section>
+          )}
+
           {!isFinished && (
             <div className="grid gap-4 lg:grid-cols-3">
               <div className="rounded-3xl border border-slate-100 bg-white p-4 lg:col-span-2">
@@ -507,6 +717,11 @@ export default function Battle() {
                   <h2 className="font-bold text-slate-800">Acciones</h2>
                   <span className="text-xs text-slate-400">Las acciones y resultados los determina el servidor.</span>
                 </div>
+                {autoAttackActionKey && autoAttackSeconds !== null && (
+                  <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800">
+                    Atacar automáticamente en {autoAttackSeconds}s si no eliges una acción.
+                  </p>
+                )}
                 <div className="grid grid-cols-2 gap-3">
                   <button type="button" title={`Atacar gasta ${ownMember?.attackStaminaCost ?? 0} de estamina`}
                     disabled={!canAct || busy || !target} onClick={() => sendSimpleAction('ATTACK')}
@@ -577,8 +792,11 @@ export default function Battle() {
                 </p>
                 {isWon && (
                   <div className="mt-5 grid grid-cols-2 gap-3">
-                    <div className="rounded-2xl bg-violet-50 p-3"><p className="font-bold text-violet-600">+{battle.xpReward ?? 0} XP</p><p className="text-xs text-violet-400">Experiencia</p></div>
-                    <div className="rounded-2xl bg-amber-50 p-3"><p className="font-bold text-amber-600">+{battle.goldReward ?? 0} oro</p><p className="text-xs text-amber-400">Oro</p></div>
+                    <div className="rounded-2xl bg-violet-50 p-3"><p className="font-bold text-violet-600">{battle.xpReward ?? 0} XP</p><p className="text-xs text-violet-400">Total del equipo</p></div>
+                    <div className="rounded-2xl bg-amber-50 p-3"><p className="font-bold text-amber-600">{battle.goldReward ?? 0} oro</p><p className="text-xs text-amber-400">Total del equipo</p></div>
+                    <p className="col-span-2 text-xs text-slate-500">
+                      Repartido entre {winningPlayers} {winningPlayers === 1 ? 'jugador vencedor' : 'jugadores vencedores'} al reclamar.
+                    </p>
                   </div>
                 )}
                 {error && <p role="alert" className="mt-3 text-sm text-rose-700">{error}</p>}
@@ -642,11 +860,11 @@ export default function Battle() {
         onSubmit={(event) => {
           event.preventDefault()
           const parsedId = Number(joinId)
-          if (Number.isInteger(parsedId) && parsedId > 0) handleJoinBattle(parsedId, joinSide)
+          if (Number.isInteger(parsedId) && parsedId > 0) handleRequestBattleJoin(parsedId, joinSide)
           else setError('Introduce un ID de batalla válido.')
         }}>
         <label className="flex-1 text-xs font-semibold text-slate-600">
-          ID de batalla
+          Solicitar unirse a una batalla
           <input value={joinId} onChange={(event) => setJoinId(event.target.value)} inputMode="numeric"
             className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
         </label>
@@ -658,9 +876,10 @@ export default function Battle() {
           </select>
         </label>
         <button type="submit" disabled={busy || currentUserId == null} className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">
-          Recuperar / unirse
+          Solicitar unirse
         </button>
       </form>
+      {joinRequestNotice && <p role="status" className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{joinRequestNotice}</p>}
       {['monster', 'boss'].map((kind) => (
         <section key={kind} className="mb-6">
           <div className="mb-3">

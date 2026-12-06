@@ -23,7 +23,7 @@ public class BattleCalculator {
     }
 
     public static double critChanceCalc(int wisdomAtt, int wisdomDef){
-        return Math.min((wisdomAtt*1.0/wisdomDef) * (wisdomAtt*1.0/wisdomDef) * BASE_CRITICAL_CHANCE, 1);
+        return Math.min((wisdomAtt*1.0/wisdomDef) * Math.sqrt(wisdomAtt*1.0/wisdomDef) * BASE_CRITICAL_CHANCE, 1);
     }
 
     public static double critDamageCalc(double critChance, double critExtraDamage){
@@ -45,19 +45,27 @@ public class BattleCalculator {
 
         double critChance = critChanceCalc(wisdomAtt, wisdomDef);
         if ("Ontología mágica".equals(attackerPassive))
-            critChance*=Math.min(1.5*critChance, 1);
+            critChance=Math.min(critChance+BASE_CRITICAL_DAMAGE, 1);
 
         double critcalc = critDamageCalc(critChance, critExtraDamage);
+        int result;
 
-        if(critcalc>1.0)
+        if(critcalc>1.0){
             trace.add("¡Un golpe crítico!");
-
-        int result =(int)(basicDamageCalc(attack, stamina, dmgBuff, dmgReduction) * critcalc);
+            result = (int)(basicDamageCalc(attack, stamina, dmgBuff, dmgReduction*0.65) * critcalc); //Se ignora un 50% de la defensa rival
+        }else{
+            result = basicDamageCalc(attack, stamina, dmgBuff, dmgReduction);
+        }
 
         result = hitChanceCalc(speedAtt, speedDef) >= 1-Math.random() ? Math.max(result, DAMAGE_MIN) : 0;
 
-        if(result==0)
-            trace.add("¡El ataque falló!");
+        if(result==0 )
+            if(critcalc>1.0)
+                trace.add("...¡pero falló!");
+            else
+                trace.add("¡El ataque falló!");
+        else
+            trace.add("¡Recibió " +result+ " puntos de daño!");
 
         return result;
     }
@@ -74,7 +82,7 @@ public class BattleCalculator {
     public static void quickShotAbilityLogic(PartyMember attackerMember, PartyMember victimMember) {
         double quickShotBuff = 0.0;
         if (attackerMember.getFighter().getSpeed()>0 && victimMember.getFighter().getSpeed()>0)
-            quickShotBuff =0.15+0.65*Math.min(2.0,
+            quickShotBuff =0.25+0.85*Math.min(2.0,
                                         Math.max((attackerMember.getFighter().getSpeed()*1.0/
                                         victimMember.getFighter().getSpeed())-1,
                                 0));
@@ -85,7 +93,7 @@ public class BattleCalculator {
     public static void magicWisdomAbilityLogic(PartyMember attackerMember, PartyMember victimMember) {
         double magicCrit = 0.0;
         if (attackerMember.getFighter().getWisdom()>0 && victimMember.getFighter().getWisdom()>0)
-            magicCrit =   1.5* Math.min(BASE_CRITICAL_DAMAGE*3,
+            magicCrit =  1.125* Math.min(BASE_CRITICAL_DAMAGE*2,
                                         Math.max((attackerMember.getFighter().getWisdom()*1.0/
                                         victimMember.getFighter().getWisdom())-1,
                                 0));

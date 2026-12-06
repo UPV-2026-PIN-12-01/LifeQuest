@@ -1,5 +1,6 @@
 package com.lifequest.model.dto;
 
+import java.time.Instant;
 import java.util.List;
 
 import com.lifequest.model.entity.battleSystem.PlayerPassives;
@@ -15,7 +16,8 @@ public record BattleStatusDto(
     List<String> trace,
     Long xpReward,
     Long goldReward,
-    Long creatorId
+    Long creatorId,
+    Instant firstTurnDeadline
 ) {
     public record MemberStatusDto(
         Long memberId,

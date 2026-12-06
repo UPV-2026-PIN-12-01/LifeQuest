@@ -40,9 +40,9 @@ public class MonsterCatalog {
         stats[1] = new MonsterStatsDto(40, 12, 11, 8, 9, 120L, 60L, 3);
         stats[2] = new MonsterStatsDto(45, 10, 10, 15, 7, 150L, 70L, 5);
         stats[3] = new MonsterStatsDto(60, 22, 9, 8, 7, 200L, 90L, 7);
-        stats[4] = new MonsterStatsDto(50, 20, 5, 8, 8, 120L, 100L, 9);
-        stats[5] = new MonsterStatsDto(35, 14, 9, 11, 7,110L, 85L, 11);
-        stats[6] = new MonsterStatsDto(35, 10, 20, 12, 5,200L, 100L, 14);
+        stats[4] = new MonsterStatsDto(50, 18, 7, 8, 9, 120L, 100L, 9);
+        stats[5] = new MonsterStatsDto(35, 14, 9, 11, 8,110L, 85L, 11);
+        stats[6] = new MonsterStatsDto(35, 10, 20, 12, 7,200L, 100L, 14);
         stats[7] = new MonsterStatsDto(30, 13, 14, 7, 8,180L, 80L, 17);
         stats[8] = new MonsterStatsDto(45, 15, 15, 12, 12,225L, 120L, 20);
         stats[9] = new MonsterStatsDto(50, 14, 12, 16, 7,250L, 80L, 22);

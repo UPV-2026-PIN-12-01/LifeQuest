@@ -1,5 +1,6 @@
 package com.lifequest.model.entity.battleSystem;
 import java.util.List;
+import java.time.Instant;
 
 public class Battle {
     private Party partyA;
@@ -12,6 +13,8 @@ public class Battle {
     private Long xpReward;
     private Long goldReward;
     private Long creatorId;
+    private Instant lastActivityAt;
+    private Instant firstTurnDeadline;
 
     public Battle(int id, Party partyA, Party partyB, Long xp, Long gold, Long creatorId){
         this.id = id;
@@ -24,6 +27,7 @@ public class Battle {
         this.xpReward = xp;
         this.goldReward = gold; 
         this.creatorId = creatorId;
+        this.lastActivityAt = Instant.now();
     }
 
     public int insertCommand(Command command, PartyMember member){
@@ -99,7 +103,7 @@ public class Battle {
     }
 
     public void setGoldReward(Long gold){
-        this.xpReward=gold;
+        this.goldReward=gold;
     }
 
 
@@ -109,5 +113,21 @@ public class Battle {
 
     public void setCreatorId(Long creatorId){
         this.creatorId = creatorId;
+    }
+
+    public Instant getLastActivityAt() {
+        return lastActivityAt;
+    }
+
+    public void setLastActivityAt(Instant lastActivityAt) {
+        this.lastActivityAt = lastActivityAt;
+    }
+
+    public Instant getFirstTurnDeadline() {
+        return firstTurnDeadline;
+    }
+
+    public void setFirstTurnDeadline(Instant firstTurnDeadline) {
+        this.firstTurnDeadline = firstTurnDeadline;
     }
 }
