@@ -108,12 +108,21 @@ public class FriendshipService {
 			return List.of();
 		}
 		Map<Long, FriendSummaryDto> summaries = summaries(ids);
-		Map<Long, String> relations = friendshipRepository.findBetweenUserAnd(userId, ids).stream()
-				.collect(Collectors.toMap(f -> f.otherUserId(userId), f -> relation(f, userId), (a, b) -> a));
+		Map<Long, String> relations = relations(userId, ids);
 		return ids.stream()
 				.filter(summaries::containsKey)
 				.map(id -> new PlayerSuggestionDto(summaries.get(id), relations.getOrDefault(id, "NONE")))
 				.toList();
+	}
+
+	// FRIEND, OUTGOING or INCOMING for each of the others that has a friendship row with the user.
+	@Transactional(readOnly = true)
+	public Map<Long, String> relations(Long userId, List<Long> others) {
+		if (others.isEmpty()) {
+			return Map.of();
+		}
+		return friendshipRepository.findBetweenUserAnd(userId, others).stream()
+				.collect(Collectors.toMap(f -> f.otherUserId(userId), f -> relation(f, userId), (a, b) -> a));
 	}
 
 	private static String relation(Friendship friendship, Long userId) {
@@ -206,14 +215,20 @@ public class FriendshipService {
 				completed);
 	}
 
+	// Ids of every accepted friend of the user.
+	@Transactional(readOnly = true)
+	public List<Long> friendIds(Long userId) {
+		return friendshipRepository.findByUserAndStatus(userId, FriendshipStatus.ACCEPTED).stream()
+				.map(friendship -> friendship.otherUserId(userId))
+				.distinct()
+				.toList();
+	}
+
 	// Completed tasks of all friends in the last week, newest first. Sorted by end time on the server so the
 	// order is right within a day, but the times themselves are not sent.
 	@Transactional(readOnly = true)
 	public List<FriendActivityDto> activityFeed(Long userId) {
-		List<Long> friendIds = friendshipRepository.findByUserAndStatus(userId, FriendshipStatus.ACCEPTED).stream()
-				.map(friendship -> friendship.otherUserId(userId))
-				.distinct()
-				.toList();
+		List<Long> friendIds = friendIds(userId);
 		Map<Long, FriendSummaryDto> summaries = summaries(friendIds);
 		record Entry(FriendSummaryDto player, TaskDto task) {
 		}
@@ -258,7 +273,9 @@ public class FriendshipService {
 		friendship.setAcceptedAt(clock.instant());
 	}
 
-	private Map<Long, FriendSummaryDto> summaries(List<Long> userIds) {
+	// List card (name, class, avatar, level) of each of these players that has a character.
+	@Transactional(readOnly = true)
+	public Map<Long, FriendSummaryDto> summaries(List<Long> userIds) {
 		if (userIds.isEmpty()) {
 			return Map.of();
 		}

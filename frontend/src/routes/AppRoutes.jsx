@@ -7,12 +7,12 @@ import HomePage from '../pages/HomePage.jsx';
 import ProfilePage from '../pages/ProfilePage.jsx';
 import SignupPage from '../pages/SignupPage.jsx';
 import GoalsPage from '../pages/GoalsPage.jsx';
-import FriendsPage from '../pages/FriendsPage.jsx';
 import FriendProfilePage from '../pages/FriendProfilePage.jsx';
 import DashboardPage from '../pages/DashboardPage.jsx';
 import AchievementsPage from '../pages/AchievementsPage.jsx';
 import BattleDemo from '../pages/BattleDemo.jsx';
 import PomodoroPage from '../pages/PomodoroPage.jsx';
+import SocialPage from '../pages/SocialPage.jsx';
 
 import { hasSession } from '../services/session.js';
 
@@ -30,8 +30,10 @@ export default function AppRoutes() {
           <Route path="/chat" element={<GuidePage />} />
           <Route path="/guide" element={<Navigate to="/chat" replace />} />
           <Route path="/goals" element={<GoalsPage />} />
-          <Route path="/friends" element={<FriendsPage />} />
+          <Route path="/social" element={<SocialPage />} />
+          <Route path="/friends" element={<Navigate to="/social?tab=friends" replace />} />
           <Route path="/friends/:friendUserId" element={<FriendProfilePage />} />
+          <Route path="/ranking" element={<Navigate to="/social" replace />} />
           <Route path="/home" element={<HomePage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/settings" element={<ProfilePage />} />
