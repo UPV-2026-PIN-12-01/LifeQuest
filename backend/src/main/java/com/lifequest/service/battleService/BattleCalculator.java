@@ -45,16 +45,18 @@ public class BattleCalculator {
 
         double critChance = critChanceCalc(wisdomAtt, wisdomDef);
         if ("Ontología mágica".equals(attackerPassive))
-            critChance=Math.min(critChance+BASE_CRITICAL_DAMAGE, 1);
+            critChance=Math.min(critChance+BASE_CRITICAL_CHANCE, 1);
 
         double critcalc = critDamageCalc(critChance, critExtraDamage);
         int result;
 
         if(critcalc>1.0){
             trace.add("¡Un golpe crítico!");
+            System.out.println("CRIT: "+critChance);
             result = (int)(basicDamageCalc(attack, stamina, dmgBuff, dmgReduction*0.65) * critcalc); //Se ignora un 50% de la defensa rival
         }else{
             result = basicDamageCalc(attack, stamina, dmgBuff, dmgReduction);
+                    System.out.println("NON-CRIT "+critChance);
         }
 
         result = hitChanceCalc(speedAtt, speedDef) >= 1-Math.random() ? Math.max(result, DAMAGE_MIN) : 0;
@@ -93,7 +95,7 @@ public class BattleCalculator {
     public static void magicWisdomAbilityLogic(PartyMember attackerMember, PartyMember victimMember) {
         double magicCrit = 0.0;
         if (attackerMember.getFighter().getWisdom()>0 && victimMember.getFighter().getWisdom()>0)
-            magicCrit =  1.125* Math.min(BASE_CRITICAL_DAMAGE*2,
+            magicCrit =  1.25* Math.min(BASE_CRITICAL_DAMAGE*2,
                                         Math.max((attackerMember.getFighter().getWisdom()*1.0/
                                         victimMember.getFighter().getWisdom())-1,
                                 0));
