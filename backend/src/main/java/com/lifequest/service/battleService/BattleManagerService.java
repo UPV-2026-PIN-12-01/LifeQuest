@@ -45,6 +45,7 @@ public class BattleManagerService {
     public static final double TURN_STAMINA_RESTORED = 0.15;
     public static final double ATTACK_STAMINA_COST = 0.2;
     public static final double POTION_EXTRA_HEAL = 0.1;
+    public static final int DUEL_POTION_HEAL = 35;
     public static final double EXTRA_DEFEND_COST = 0.25;
     private static final double DEFENSE_HEAL = 0.025;
     private final RewardService rewardService;
@@ -739,8 +740,9 @@ public class BattleManagerService {
                         }
                         long hpBefore = getHp(victimMember);
                         int staminaBefore = victimMember.getActualStamina();
-                        BattleInventoryService.PotionEffect potion =
-                                battleInventoryService.consumePotion(attacker.getFighterId(), command.getPotionId());
+                        BattleInventoryService.PotionEffect potion = battle.getDuelPotions() != null
+                                ? consumeDuelPotion(battle, attackerMember)
+                                : battleInventoryService.consumePotion(attacker.getFighterId(), command.getPotionId());
                         increaseHp((int)(potion.heal() + POTION_EXTRA_HEAL*(victim.getHp()-victimMember.getActualHp())), victimMember);
                         increaseStamina(potion.staminaRestore(), victimMember);
                         commandTrace.add(attacker.getName() + " usa " + potion.name() + " y recupera "
@@ -813,6 +815,17 @@ public class BattleManagerService {
         String status = battle.isFinished() ? "FINISHED" : "OK";
 
         return buildStatusDto(battle, commandTrace, status);
+    }
+
+    // A friend duel gives each player 3 potions of their own; heals like a basic health potion.
+    static BattleInventoryService.PotionEffect consumeDuelPotion(Battle battle, PartyMember member) {
+        int left = battle.getDuelPotions().getOrDefault(member.getMemberId(), 0);
+        if (left < 1) {
+            throw new InvalidRequestException("No te quedan pociones de duelo.");
+        }
+        battle.getDuelPotions().put(member.getMemberId(), left - 1);
+        return new BattleInventoryService.PotionEffect(
+                (int) (DUEL_POTION_HEAL * (1 + member.getLevel() / 10.0)), 0, "Poción de duelo");
     }
 
     static void applyAttackPassives(PartyMember attacker, PartyMember victim) {
@@ -1146,4 +1159,4 @@ public class BattleManagerService {
         return buildStatusDto(battle, List.of(), status);
         }
     }
-}
+}

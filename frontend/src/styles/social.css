@@ -217,3 +217,51 @@
     width: 100%;
   }
 }
+
+/* Duels card (Amigos tab) */
+.duel-group h3 {
+  margin: 0;
+  padding: 14px 24px 0;
+  color: #617492;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.duel-link-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 12px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.duel-outcome {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  font-weight: 800;
+}
+
+.duel-outcome.is-won {
+  color: var(--lq-gold-ink);
+  background: var(--lq-gold-soft);
+}
+
+.duel-outcome.is-lost {
+  color: #617492;
+  background: #eef1f7;
+}
+
+.duel-outcome.is-draw {
+  color: var(--lq-violet-600);
+  background: var(--lq-violet-100);
+}
+
+.social-request-actions .friends-muted {
+  align-self: center;
+  font-size: 0.85rem;
+}

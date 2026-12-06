@@ -12,6 +12,8 @@ public class Battle {
     private Party winner;
     private Long xpReward;
     private Long goldReward;
+    // Only in friend duels: duel potions left per member id. Duels never use inventory potions.
+    private java.util.Map<Long, Integer> duelPotions;
     private Long creatorId;
     private Instant lastActivityAt;
     private Instant firstTurnDeadline;
@@ -98,6 +100,14 @@ public class Battle {
         return this.goldReward;
     }
 
+    public java.util.Map<Long, Integer> getDuelPotions(){
+        return this.duelPotions;
+    }
+
+    public void setDuelPotions(java.util.Map<Long, Integer> duelPotions){
+        this.duelPotions = duelPotions;
+    }
+    
     public void setXpReward(Long xp){
         this.xpReward=xp;
     }
