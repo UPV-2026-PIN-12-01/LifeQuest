@@ -1,7 +1,10 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@400&display=swap');
+
 /* Figma 415:1353 Calendario de mes — 402×2659 artboard, skip dump nav. */
 .xek-home {
+  position: relative;
   height: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   overflow-y: auto;
   background: #4b6dfe;
   font-family: 'Instrument Sans', system-ui, sans-serif;
@@ -28,4 +31,690 @@
 
 .xek-home-art img {
   max-width: none;
+}
+
+.xek-home-art [data-name='fechas'],
+.xek-home-art [data-name='+'] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.xek-home-art.is-day-view [data-node-id='415:1455'] {
+  visibility: hidden;
+}
+
+.xek-home-month-layer {
+  position: absolute;
+  left: 28px;
+  top: 707px;
+  z-index: 3;
+  width: 344px;
+}
+
+.xek-home-month {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.xek-home-month-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 34.394px;
+}
+
+.xek-home-month-day {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34.394px;
+  height: 34.394px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #152970;
+  font-family: Inter, 'Instrument Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.xek-home-month-day img {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 30px;
+  height: 30px;
+}
+
+.xek-home-month-day span {
+  position: relative;
+  z-index: 1;
+}
+
+.xek-home-month-day.is-selected {
+  color: #fff;
+}
+
+.xek-home-month-day.is-outside {
+  color: #aaa;
+}
+
+.xek-home-month-day.has-task:not(.is-selected)::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 4px;
+  height: 2px;
+  background: #ff9924;
+  border-radius: 2px;
+}
+
+.xek-home-filter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 85px;
+  height: 27px;
+  padding: 0;
+  border: 1px solid #060071;
+  border-radius: 18px;
+  background: transparent;
+  color: #060071;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.xek-home-filter.is-active {
+  border-color: transparent;
+  background: #ff9924;
+  color: #fff;
+}
+
+.xek-home-live {
+  position: relative;
+  z-index: 5;
+  margin: 0;
+  padding: 8px 0 calc(var(--phone-tab-h) + 140px);
+  color: #152970;
+}
+
+.xek-home-sr-add {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.xek-home-agenda {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  width: 100%;
+}
+
+.xek-home-pending {
+  box-sizing: border-box;
+  width: 356px;
+  margin: 0;
+  padding: 5px 13px;
+  border-radius: 10px;
+  background: #fff38c;
+  font-size: 13px;
+  font-weight: 600;
+  color: #152970;
+}
+
+.xek-home-live-empty {
+  margin: 0;
+  padding: 6px 12px;
+  color: #152970;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.xek-home-group {
+  width: 351px;
+}
+
+.xek-home-group-label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  margin: 0 0 16px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.xek-home-group-label img {
+  width: 10px;
+  height: 7px;
+}
+
+.xek-home-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xek-home-slot-time {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.xek-home-slot-time img {
+  width: 100%;
+  height: 13px;
+}
+
+.xek-home-task-card {
+  position: relative;
+  box-sizing: border-box;
+  width: 281px;
+  min-height: 136px;
+  margin-left: auto;
+  padding: 18px 54px 14px 21px;
+  border-radius: 27px;
+  background: #fff;
+}
+
+.xek-home-task-main {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.xek-home-task-card h3 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.xek-home-task-card p {
+  margin: 8px 0 0;
+  color: #697cbd;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.xek-home-task-chips {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-top: 18px;
+}
+
+.xek-home-chip-activity,
+.xek-home-chip-priority,
+.xek-home-chip-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0 12px;
+  border-radius: 21px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.xek-home-chip-activity {
+  min-width: 85px;
+  background: #ff9924;
+  color: #fff;
+}
+
+.xek-home-chip-priority {
+  gap: 8px;
+  min-width: 65px;
+  padding-left: 10px;
+  background: #ffe931;
+  color: #152970;
+}
+
+.xek-home-chip-priority img {
+  width: 6px;
+  height: 11px;
+}
+
+.xek-home-chip-status {
+  height: 17px;
+  min-width: 41px;
+  padding: 0 8px;
+  border-radius: 13px;
+  background: #bad3ff;
+  font-size: 10px;
+  font-weight: 600;
+  color: #152970;
+}
+
+.xek-home-task-go {
+  position: absolute;
+  top: 14px;
+  right: 15px;
+  display: grid;
+  place-items: center;
+  width: 41px;
+  height: 41px;
+  padding: 0;
+  border: 0;
+  border-radius: 20.5px;
+  background: #152970;
+  cursor: pointer;
+}
+
+.xek-home-task-go img {
+  width: 21px;
+  height: 21px;
+}
+
+.xek-home-task-card .task-actions {
+  margin-top: 10px;
+}
+
+.xek-home-task-card .task-modal-action,
+.xek-home-task-card .task-modal-action-secondary {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 16px;
+  background: #152970;
+  color: #fff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.xek-home-task-card .task-modal-action-secondary {
+  background: #bad3ff;
+  color: #152970;
+}
+
+.xek-home-task-card .task-session,
+.xek-home-task-card .task-verification {
+  margin: 8px 0 0;
+  color: #697cbd;
+  font-size: 11px;
+}
+
+.xek-home-challenges {
+  width: 100%;
+  min-width: 0;
+}
+
+.xek-home-goals {
+  width: 100%;
+  min-width: 0;
+}
+
+.xek-home-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: calc(100% - 46px);
+  margin: 0 auto 16px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.xek-home-section-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.xek-home-challenge-row {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 17px 8px;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.xek-home-challenge-row::-webkit-scrollbar {
+  display: none;
+}
+
+.xek-home-challenge-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 166px;
+  box-sizing: border-box;
+  width: 166px;
+  min-height: 156px;
+  padding: 8px 10px 8px;
+  border-radius: 13px;
+  background: #fff;
+  pointer-events: auto;
+  overflow-anchor: none;
+}
+
+.xek-home-challenge-tags {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
+
+.xek-home-challenge-tags .xek-home-chip-difficulty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 17px;
+  min-width: 41px;
+  padding: 0 10px;
+  border-radius: 13px;
+  background: #ffe931;
+  color: #152970;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.xek-home-challenge-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: calc(2.2em + 1.2em + 14px);
+}
+
+.xek-home-challenge-card h3 {
+  min-height: 2.2em;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.xek-home-challenge-card p {
+  flex-shrink: 0;
+  margin: 4px 0 10px;
+  color: #4b6dfe;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.xek-home-challenge-claim {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 143px;
+  height: 37px;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 32px;
+  background: #152970;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.xek-home-challenge-claim.is-blocked,
+.xek-home-challenge-claim:disabled {
+  opacity: 0.55;
+  cursor: pointer;
+}
+
+.xek-home-goal-stage {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.xek-home-goal-row {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  padding: 0 17px 8px;
+  scroll-padding-inline: 17px;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.xek-home-goal-row::-webkit-scrollbar {
+  display: none;
+}
+
+.xek-home-goal-card {
+  position: relative;
+  flex: 0 0 354px;
+  width: 354px;
+  height: 244px;
+  margin: 0;
+  overflow: visible;
+  scroll-snap-align: start;
+  overflow-anchor: none;
+  pointer-events: auto;
+}
+
+.xek-home-goal-union {
+  display: block;
+  width: 354px;
+  height: 244px;
+}
+
+.xek-home-goal-next {
+  position: absolute;
+  left: 315px;
+  top: 187px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #152970;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.xek-home-goal-next:disabled {
+  cursor: default;
+  opacity: 0.85;
+}
+
+.xek-home-goal-next img {
+  display: block;
+  width: 21px;
+  height: 21px;
+}
+
+.xek-home-goal-dates {
+  position: absolute;
+  left: 14px;
+  top: 13px;
+  display: flex;
+  align-items: center;
+  color: #ff9924;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.xek-home-goal-dates span:first-child {
+  width: 60px;
+}
+
+.xek-home-goal-dates img {
+  width: 25px;
+  height: 15px;
+  margin: 0 8px 0 1px;
+}
+
+.xek-home-goal-status {
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  height: 22px;
+  min-width: 52px;
+  padding: 0 6px;
+}
+
+.xek-home-goal-card h3 {
+  position: absolute;
+  left: 16px;
+  top: 69px;
+  width: 219px;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.xek-home-goal-copy {
+  position: absolute;
+  left: 16px;
+  top: 98px;
+  width: 305px;
+  margin: 0;
+  color: #697cbd;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.xek-home-goal-reward {
+  position: absolute;
+  left: 17px;
+  top: 131px;
+  margin: 0;
+  color: #bad3ff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.xek-home-goal-claim {
+  position: absolute;
+  left: 6px;
+  top: 190px;
+  z-index: 1;
+  width: 257px;
+  height: 49px;
+  padding: 0;
+  border: 0;
+  border-radius: 30px;
+  background: #152970;
+  color: #fff;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.xek-home-goal-claim.is-blocked,
+.xek-home-goal-claim:disabled {
+  opacity: 0.55;
+}
+
+.xek-home-live.is-fab-open {
+  z-index: auto;
+}
+
+.xek-home-fab-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+
+.xek-home-fab {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  width: fit-content;
+  margin: -48px 24px 8px auto;
+}
+
+.xek-home-fab.is-open {
+  z-index: 8;
+}
+
+.xek-home-fab-menu {
+  display: grid;
+  gap: 8px;
+  margin-right: 8px;
+}
+
+.xek-home-fab-menu button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 20px;
+  background: #152970;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.xek-home-fab-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 65px;
+  height: 65px;
+  padding: 0;
+  border: 0;
+  border-radius: 32.5px;
+  background: #152970;
+  color: #fff;
+  cursor: pointer;
+}
+
+.xek-home-fab-btn svg {
+  display: block;
+  width: 28px;
+  height: 28px;
 }

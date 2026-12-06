@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { claimAchievement, getAchievements } from '../../services/achievements.js'
 
-export default function LogrosSheet() {
+export default function LogrosSheet({ startOpen = false }) {
   const [achievements, setAchievements] = useState([])
   const [error, setError] = useState(null)
   const [selected, setSelected] = useState(null)
   const [claiming, setClaiming] = useState(false)
+  const [expanded, setExpanded] = useState(Boolean(startOpen))
 
   useEffect(() => {
     let cancelled = false
@@ -38,9 +39,16 @@ export default function LogrosSheet() {
   const unlocked = achievements.filter((item) => item.unlocked).length
 
   return (
-    <div className="xek-logros">
+    <div className={`xek-logros${expanded ? ' is-expanded' : ''}`}>
+      <button
+        type="button"
+        className="xek-logros-hit"
+        aria-label={expanded ? 'Cerrar logros' : 'Abrir logros'}
+        onClick={() => setExpanded((value) => !value)}
+      />
       <p className="xek-logros-count">
-        {achievements.length ? `${unlocked} / ${achievements.length}` : 'Logros'}
+        <span>Logros</span>
+        <span>{achievements.length ? `${unlocked} / ${achievements.length}` : ''}</span>
       </p>
       {error ? <p className="xek-live-error">No se pudieron cargar los logros.</p> : null}
       <ul>

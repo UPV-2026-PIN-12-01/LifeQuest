@@ -19,12 +19,32 @@ import '../styles/home.css'
 import '../styles/xek-dashboard.css'
 
 const DIFFICULTY_LABEL = { high: 'Difícil', medium: 'Media', low: 'Fácil' }
+const CHART_BAR_MAX = 129
+const CHART_BAR_BASE = 1431.29
+const CHART_BAR_LEFT = [-99.94, -59.44, -17.94, 23.06, 64.56, 105.06, 147.06]
+const CHART_BAR_WIDTH = [35, 34, 35, 35, 34, 35, 35]
+
+function chartBars(xpByDay) {
+  const peak = Math.max(5, ...xpByDay.map((day) => day.count))
+  return xpByDay.map((day, index) => {
+    const height = Math.round((day.count / peak) * CHART_BAR_MAX)
+    return {
+      key: day.iso,
+      height,
+      width: CHART_BAR_WIDTH[index],
+      left: CHART_BAR_LEFT[index],
+      top: CHART_BAR_BASE - height,
+    }
+  })
+}
 
 export default function DashboardPage() {
   const { player } = useOutletContext()
   const [adding, setAdding] = useState(false)
+  const [logrosOpen, setLogrosOpen] = useState(false)
   const [challengeCount, setChallengeCount] = useState(0)
   const { weekStart, summary, reload } = useWeekTasks()
+  const bars = chartBars(summary.xpByDay)
   const h = heather(player)
   useEffect(() => {
     getChallenges(false).then((items) => setChallengeCount(items.length)).catch(() => {})
@@ -39,15 +59,15 @@ export default function DashboardPage() {
           <p className="font-['Instrument_Sans:SemiBold'] font-semibold relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="I415:2598;217:780" style={{ fontVariationSettings: '"wdth" 100' }}>
             {h.name}
           </p>
-          <p className="font-['Instrument_Sans:Regular'] font-normal min-w-full relative shrink-0 text-[#8c8383] text-[16px] w-[min-content] whitespace-pre-wrap" data-node-id="I415:2598;217:781" style={{ fontVariationSettings: '"wdth" 100' }}>{h.levelLabel}</p>
+          <p className="font-['Instrument_Sans:Regular'] font-normal min-w-full relative shrink-0 text-[#8c8383] text-[16px] w-[min-content] whitespace-pre-wrap" data-node-id="I415:2598;217:781" style={{ fontVariationSettings: '"wdth" 100' }}>{`Nivel ${h.level}`}</p>
         </div>
         <div className="absolute contents inset-[6.02%_74.51%_21.8%_1.62%]" data-node-id="I415:2598;426:1888">
           <div className="absolute inset-[6.02%_74.51%_21.8%_1.62%]" data-node-id="I415:2598;426:1889" data-name="image 39 [Vectorized]">
             <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgImage39Vectorized} />
           </div>
         </div>
-        <div className="absolute inset-[0_78.65%_40.6%_0]" data-node-id="I415:2598;217:782">
-          <img alt="" className="absolute block inset-0 max-w-none size-full" height="79" src={h.face} width="79" />
+        <div className="xek-dashboard-avatar" data-node-id="I415:2598;217:782">
+          <img alt="" height="79" src={h.face} width="79" />
         </div>
         <div className="absolute content-stretch flex gap-[16px] inset-[47.37%_0.15%_35.76%_72.16%] items-center" data-node-id="I415:2598;217:783">
           <div className="content-stretch flex gap-[4px] items-center relative shrink-0" data-node-id="I415:2598;217:784">
@@ -70,7 +90,11 @@ export default function DashboardPage() {
         <div className="absolute contents inset-[86.47%_0_-10.53%_0]" data-node-id="I415:2598;217:793" data-name="heather">
           <div className="absolute contents inset-[101.5%_0_-10.53%_0]" data-node-id="I415:2598;217:794">
             <div className="absolute bg-[#9d9d9d] inset-[101.5%_0_-10.53%_0] rounded-[34px]" data-node-id="I415:2598;217:795" />
-            <div className="absolute bg-black inset-[101.5%_36.39%_-10.53%_0] rounded-[34px]" data-node-id="I415:2598;217:796" />
+            <div
+              className="xek-dashboard-xp-fill"
+              data-node-id="I415:2598;217:796"
+              style={{ right: `${Math.max(0, 100 - h.xpPercent)}%` }}
+            />
           </div>
           <div className="[word-break:break-word] absolute content-stretch flex font-['Inter:Regular'] font-normal inset-[86.47%_0_1.5%_0] items-center justify-between leading-[normal] not-italic text-[13px] whitespace-nowrap" data-node-id="I415:2598;217:797">
             <p className="relative shrink-0 text-[#060071]" data-node-id="I415:2598;217:798">
@@ -91,7 +115,7 @@ export default function DashboardPage() {
       </div>
       <div className="[word-break:break-word] absolute contents font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] left-[151px] text-white top-[185px] whitespace-nowrap" data-node-id="458:3877" data-name="Títulos">
         <p className="absolute left-[151px] text-[20px] top-[246px]" data-node-id="415:2675" style={{ fontVariationSettings: '"wdth" 100' }}>
-          Semana: {weekRangeLabel(weekStart)}
+          Semana: {weekRangeLabel(weekStart).replace('–', '-')}
         </p>
         <p className="absolute left-[250px] text-[24px] top-[185px]" data-node-id="415:2607" style={{ fontVariationSettings: '"wdth" 100' }}>
           Dashboard
@@ -104,6 +128,12 @@ export default function DashboardPage() {
         <p className="[word-break:break-word] absolute font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] left-[281.5px] text-[#060071] text-[24px] top-[1831px] whitespace-nowrap" data-node-id="415:2610" style={{ fontVariationSettings: '"wdth" 100' }}>
           Logros
         </p>
+        <button
+          type="button"
+          className="xek-dashboard-logros-open"
+          aria-label="Logros"
+          onClick={() => setLogrosOpen(true)}
+        />
       </div>
       <div className="-translate-x-1/2 absolute contents left-[calc(50%+5.12px)] top-[240px]" data-node-id="415:2611" data-name="Dashboard">
         <div className="-translate-x-1/2 absolute contents left-[calc(50%+89px)] top-[1622.29px]" data-node-id="415:2663" data-name="No superados">
@@ -143,13 +173,18 @@ export default function DashboardPage() {
           <div className="-translate-x-1/2 absolute contents left-[calc(50%-0.1px)] top-[1302.29px]" data-node-id="415:2621">
             <div className="-translate-x-1/2 absolute contents left-[calc(50%+25.06px)] top-[1302.29px]" data-node-id="415:2622">
               <div className="-translate-x-1/2 absolute contents left-[calc(50%+23.56px)] top-[1302.29px]" data-node-id="415:2623">
-                <div className="-translate-x-1/2 absolute bg-[#4b6dfe] h-[129px] left-[calc(50%-99.94px)] rounded-[9px] top-[1302.29px] w-[35px]" data-node-id="415:2624" />
-                <div className="-translate-x-1/2 absolute bg-[#4b6dfe] h-[75px] left-[calc(50%-59.44px)] rounded-[9px] top-[1356.29px] w-[34px]" data-node-id="415:2625" />
-                <div className="-translate-x-1/2 absolute bg-[#4b6dfe] h-[129px] left-[calc(50%-17.94px)] rounded-[9px] top-[1302.29px] w-[35px]" data-node-id="415:2626" />
-                <div className="-translate-x-1/2 absolute bg-[#4b6dfe] h-[119px] left-[calc(50%+23.06px)] rounded-[9px] top-[1312.29px] w-[35px]" data-node-id="415:2627" />
-                <div className="-translate-x-1/2 absolute bg-[#4b6dfe] h-[38px] left-[calc(50%+147.06px)] rounded-[9px] top-[1393.29px] w-[35px]" data-node-id="415:2628" />
-                <div className="-translate-x-1/2 absolute bg-[#4b6dfe] h-[119px] left-[calc(50%+64.56px)] rounded-[9px] top-[1312.29px] w-[34px]" data-node-id="415:2629" />
-                <div className="-translate-x-1/2 absolute bg-[#4b6dfe] h-[129px] left-[calc(50%+105.06px)] rounded-[9px] top-[1302.29px] w-[35px]" data-node-id="415:2630" />
+                {bars.map((bar) => (
+                  <div
+                    key={bar.key}
+                    className="xek-dashboard-chart-bar"
+                    style={{
+                      height: bar.height,
+                      width: bar.width,
+                      left: `calc(50% + ${bar.left}px)`,
+                      top: bar.top,
+                    }}
+                  />
+                ))}
               </div>
               <div className="-translate-x-1/2 [word-break:break-word] absolute contents font-['Instrument_Sans:Medium'] font-medium leading-[normal] left-[calc(50%+28.56px)] text-[#060071] text-[13px] top-[1434.24px]" data-node-id="415:2631">
                 <p className="absolute h-[15px] left-[calc(50%-110.44px)] top-[1434.29px] w-[24px]" data-node-id="415:2632" style={{ fontVariationSettings: '"wdth" 100' }}>
@@ -259,7 +294,14 @@ export default function DashboardPage() {
           </p>
         </div>
       </div>
-      <LogrosSheet />
+      {logrosOpen ? (
+        <div className="xek-dashboard-logros-layer">
+          <button type="button" className="xek-dashboard-logros-dismiss" onClick={() => setLogrosOpen(false)}>
+            Cerrar
+          </button>
+          <LogrosSheet />
+        </div>
+      ) : null}
       {adding ? (
         <TaskFormModal
           player={player}

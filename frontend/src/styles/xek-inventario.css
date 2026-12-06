@@ -35,3 +35,237 @@
   appearance: none;
   -webkit-appearance: none;
 }
+
+.xek-inventario-art .xek-dump-equipped,
+.xek-inventario-art .xek-dump-items {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.xek-inventario-art .character-figma-inventory {
+  position: absolute;
+  left: 0;
+  top: 307px;
+  z-index: 4;
+  width: 402px;
+  color: #fff;
+}
+
+.character-figma-equipped-head,
+.character-figma-bag-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: 341px;
+  margin-left: 31px;
+}
+
+.character-figma-bag-head {
+  margin-top: 64px;
+}
+
+.character-figma-equipped-head p,
+.character-figma-bag-head p {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.character-figma-equipped-head button {
+  font-size: 16px;
+  font-weight: 400;
+  color: #fff;
+  cursor: pointer;
+}
+
+.character-figma-upgrade {
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+}
+
+.character-figma-upgrade img {
+  display: block;
+  width: 36px;
+  height: 36px;
+}
+
+.character-figma-equipped {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0 0 29px;
+}
+
+.xek-inventario-art button.character-figma-slot,
+.xek-inventario-art button.character-figma-slot:disabled,
+.xek-inventario-art .character-figma-slot {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 0;
+  background: #fff;
+  border: 8px solid #bad3ff;
+  border-radius: 21px;
+  opacity: 1;
+  color: inherit;
+  filter: none;
+}
+
+.character-figma-slot.is-equipped {
+  width: 109px;
+  height: 101px;
+}
+
+.character-figma-slot.is-bag {
+  width: 158px;
+  height: 147px;
+}
+
+.character-figma-slot-hit {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.character-figma-bag {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  width: 343px;
+  margin: 32px 0 0 29px;
+}
+
+.character-figma-filters {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 22px 0 0 37px;
+}
+
+.xek-inventario-art .character-figma-chip {
+  box-sizing: border-box;
+  height: 25px;
+  padding: 0 8px;
+  border: 1px solid #fff;
+  border-radius: 30px;
+  color: #fff;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.character-figma-chip.is-active {
+  border-color: #fff;
+  background: #fff;
+  color: #060071;
+}
+
+.character-figma-stats {
+  position: absolute;
+  left: 12px;
+  right: 8px;
+  bottom: 8px;
+  color: #898181;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.character-figma-stats p {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin: 0;
+}
+
+.character-figma-stats img {
+  width: 8px;
+  height: 8px;
+}
+
+.xek-inventario-art .character-figma-art {
+  position: absolute;
+  inset: 10px 12px 36px;
+  display: grid;
+  place-items: center;
+}
+
+.xek-inventario-art .character-figma-art,
+.xek-inventario-art .character-figma-art img {
+  max-width: 78%;
+  max-height: 78%;
+  object-fit: contain;
+}
+
+.xek-inventario-art .character-figma-art-body,
+.xek-inventario-art .character-figma-art-liquid {
+  position: absolute;
+  inset: 8%;
+  width: auto;
+  height: auto;
+}
+
+.xek-inventario-art .character-figma-art-liquid {
+  inset: 42% 18% 8%;
+}
+
+.xek-inventario-art .character-figma-slot.is-equipped .character-figma-art {
+  inset: 8px;
+}
+
+.xek-inventario-art .character-figma-art.is-potion {
+  transform: rotate(18deg);
+}
+
+.xek-inventario-art .character-figma-art.is-fallback {
+  color: #060071;
+  font-size: 32px;
+}
+
+.character-figma-slot-actions {
+  position: absolute;
+  inset: auto 6px 6px;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+}
+
+.character-figma-slot-actions button {
+  flex: 1;
+  padding: 4px 0;
+  border-radius: 10px;
+  background: #060071;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.character-figma-empty {
+  margin: 16px 31px;
+  font-size: 14px;
+}
+
+.character-figma-modal {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 80px;
+  z-index: 8;
+  padding: 18px;
+  border-radius: 20px;
+  background: #fff38c;
+  color: #060071;
+}
+
+.character-figma-modal button {
+  margin-right: 8px;
+  margin-top: 10px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: #060071;
+  color: #fff;
+  cursor: pointer;
+}

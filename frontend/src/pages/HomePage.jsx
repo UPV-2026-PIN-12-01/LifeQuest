@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import HomeLiveAgenda from '../components/xek/HomeLiveAgenda.jsx'
+import HomeMonthCalendar from '../components/home/HomeMonthCalendar.jsx'
 import { useWeekTasks } from '../hooks/useWeekTasks.js'
 import { heather } from '../utils/heather.js'
+import { toIsoDate } from '../utils/week.js'
 import '../styles/xek-live.css'
 import imgPradera from '../assets/xek/home/pradera.svg'
 import imgVector20 from '../assets/xek/home/vector20.svg'
@@ -28,18 +30,21 @@ import imgVector2 from '../assets/xek/home/vector2.svg'
 import '../styles/xek-home.css'
 
 export default function HomePage() {
-  const { player } = useOutletContext()
+  const { player, refreshPlayer } = useOutletContext()
   const { tasks, replaceTask, reload } = useWeekTasks()
   const [form, setForm] = useState(null)
   const [fabOpen, setFabOpen] = useState(false)
+  const [selectedIso, setSelectedIso] = useState(() => toIsoDate(new Date()))
+  const [calendarView, setCalendarView] = useState('month')
+  const [markedIsos, setMarkedIsos] = useState([])
   const h = heather(player)
-  const today = new Date()
-  const weekday = today.toLocaleDateString('es-ES', { weekday: 'long' })
-  const dayMonth = `${today.getDate()}/${today.getMonth() + 1}`
+  const shown = parseHomeIso(selectedIso)
+  const weekday = shown.toLocaleDateString('es-ES', { weekday: 'long' })
+  const dayMonth = `${shown.getDate()}/${shown.getMonth() + 1}`
   return (
     <div className="xek-home">
       <div className="xek-home-scale">
-        <div className="xek-home-art" data-node-id="415:1353" data-name="Calendario de mes">
+        <div className={`xek-home-art${calendarView === 'day' ? ' is-day-view' : ''}`} data-node-id="415:1353" data-name="Calendario de mes">
       <div className="absolute h-[2340.5px] left-[-22px] top-[1083px] w-[424px]" data-node-id="415:1375" data-name="pradera">
         <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgPradera} />
       </div>
@@ -420,7 +425,7 @@ export default function HomePage() {
           </p>
           <div className="absolute contents left-[15px] text-[#152970] text-[16px] top-[459px] whitespace-nowrap" data-node-id="415:1452">
             <p className="absolute left-[346px] top-[459px]" data-node-id="415:1453" style={{ fontVariationSettings: '"wdth" 100' }}>
-              {today.getFullYear()}
+              {shown.getFullYear()}
             </p>
             <p className="absolute left-[15px] top-[459px]" data-node-id="415:1454" style={{ fontVariationSettings: '"wdth" 100' }}>
               hoy
@@ -672,21 +677,28 @@ export default function HomePage() {
           </div>
         </div>
       </div>
+      {calendarView === 'month' ? (
+        <div className="xek-home-month-layer">
+          <HomeMonthCalendar selectedIso={selectedIso} markedIsos={markedIsos} onSelect={setSelectedIso} />
+        </div>
+      ) : null}
       <div className="absolute content-stretch flex gap-[8px] items-center left-[207px] top-[407px]" data-node-id="428:3256" data-name="Sección de filtros">
-        <div className="content-stretch flex items-start relative shrink-0" data-node-id="428:3263" data-name="día">
-          <div className="border border-[#060071] border-solid content-stretch flex h-[27px] items-center justify-center pb-[6px] pl-[32px] pr-[28px] pt-[3px] relative rounded-[18px] shrink-0 w-[84.857px]" data-node-id="428:3271" data-name="Component 6">
-            <p className="[word-break:break-word] font-['Instrument_Sans:Regular'] font-normal leading-[normal] relative shrink-0 text-[#060071] text-[16px] whitespace-nowrap" data-node-id="428:3272" style={{ fontVariationSettings: '"wdth" 100' }}>
-              Día
-            </p>
-          </div>
-        </div>
-        <div className="content-stretch flex items-start relative shrink-0" data-node-id="428:3266" data-name="mes">
-          <div className="bg-[#ff9924] content-stretch flex h-[27px] items-center justify-center p-[10px] relative rounded-[18px] shrink-0 w-[85px]" data-node-id="428:3269" data-name="Component 7">
-            <p className="[word-break:break-word] absolute font-['Instrument_Sans:Regular'] font-normal leading-[normal] left-[27.14px] text-[16px] text-white top-[3px] whitespace-nowrap" data-node-id="428:3270" style={{ fontVariationSettings: '"wdth" 100' }}>
-              Mes
-            </p>
-          </div>
-        </div>
+        <button
+          type="button"
+          className={`xek-home-filter${calendarView === 'day' ? ' is-active' : ''}`}
+          aria-pressed={calendarView === 'day'}
+          onClick={() => setCalendarView('day')}
+        >
+          Día
+        </button>
+        <button
+          type="button"
+          className={`xek-home-filter${calendarView === 'month' ? ' is-active' : ''}`}
+          aria-pressed={calendarView === 'month'}
+          onClick={() => setCalendarView('month')}
+        >
+          Mes
+        </button>
       </div>
       <div className="absolute h-[136px] left-[16px] top-[246px] w-[369.75px]" data-node-id="415:1354" data-name="Banner">
         <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgBanner} />
@@ -728,7 +740,7 @@ export default function HomePage() {
         <div className="absolute contents inset-[86.47%_0_-10.53%_0]" data-node-id="I415:1372;217:793" data-name="heather">
           <div className="absolute contents inset-[101.5%_0_-10.53%_0]" data-node-id="I415:1372;217:794">
             <div className="absolute bg-[#bad3ff] inset-[101.5%_0_-10.53%_0] rounded-[34px]" data-node-id="I415:1372;217:795" />
-            <div className="absolute bg-[#4b6dfe] inset-[101.5%_36.39%_-10.53%_0] rounded-[34px]" data-node-id="I415:1372;217:796" />
+            <div className="absolute bg-[#4b6dfe] inset-[101.5%_36.39%_-10.53%_0] rounded-[34px]" data-node-id="I415:1372;217:796" style={{ inset: `101.5% ${Math.max(0, 100 - h.xpPercent)}% -10.53% 0` }} />
           </div>
           <div className="[word-break:break-word] absolute content-stretch flex font-['Inter:Regular'] font-normal inset-[86.47%_0_1.5%_0] items-center justify-between leading-[normal] not-italic text-[13px] whitespace-nowrap" data-node-id="I415:1372;217:797">
             <p className="relative shrink-0 text-[#152970]" data-node-id="I415:1372;217:798">
@@ -748,12 +760,23 @@ export default function HomePage() {
       </div>
       <HomeLiveAgenda
         player={player}
+        refreshPlayer={refreshPlayer}
         tasks={tasks}
         onTaskChanged={replaceTask}
         onReload={reload}
         form={form}
         setForm={setForm}
+        selectedIso={selectedIso}
+        calendarView={calendarView}
+        fabOpen={fabOpen}
+        setFabOpen={setFabOpen}
+        onMonthDates={setMarkedIsos}
       />
     </div>
   )
+}
+
+function parseHomeIso(iso) {
+  const [year, month, day] = iso.split('-').map(Number)
+  return new Date(year, month - 1, day)
 }

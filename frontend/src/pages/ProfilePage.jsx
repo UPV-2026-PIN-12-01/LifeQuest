@@ -4,13 +4,41 @@ import { getJson, patchForm, patchJson } from '../services/http.js'
 import UserIconPicker from '../components/UserIconPicker.jsx'
 import { classById, classPortrait } from '../utils/playerClasses.js'
 import { validatePhoto, validateProfile } from '../utils/validation.js'
+import atras from '../assets/xek/ranking/atras.svg'
 import '../styles/profile.css'
 
-const LATER_ROWS = ['Notificaciones', 'Privacidad', 'Tema visual']
+const PREFS_KEY = 'lifequest.settingsPrefs'
+const LATER_ROWS = [
+  { id: 'privacy', label: 'Privacidad' },
+  { id: 'theme', label: 'Tema visual' },
+]
+
+function readLocalPrefs() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null')
+    if (!stored || typeof stored !== 'object') {
+      return { notifications: true, language: 'es' }
+    }
+    return {
+      notifications: stored.notifications !== false,
+      language: stored.language === 'en' ? 'en' : 'es',
+    }
+  } catch {
+    return { notifications: true, language: 'es' }
+  }
+}
+
+function writeLocalPrefs(prefs) {
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs))
+  } catch {
+    // Storage can be blocked.
+  }
+}
 
 export default function ProfilePage() {
   const navigate = useNavigate()
-  const { refreshPlayer } = useOutletContext()
+  const { player, refreshPlayer, onLogout } = useOutletContext()
   const photoId = useId()
   const nameId = useId()
   const emailId = useId()
@@ -39,6 +67,7 @@ export default function ProfilePage() {
   const [formError, setFormError] = useState(null)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [prefs, setPrefs] = useState(readLocalPrefs)
 
   useEffect(() => {
     if (loadError?.status === 401) navigate('/login', { replace: true })
@@ -112,6 +141,14 @@ export default function ProfilePage() {
     setPhotoFile(file)
     setPhotoPreview(nextUrl)
     clearError('photo')
+  }
+
+  function updatePrefs(patch) {
+    setPrefs((current) => {
+      const next = { ...current, ...patch }
+      writeLocalPrefs(next)
+      return next
+    })
   }
 
   async function handleSubmit(event) {
@@ -191,19 +228,31 @@ export default function ProfilePage() {
 
   const classIcon = userIcon || classById(playerClass).icon
   const faceUrl = profileUrl || photoPreview || classPortrait(playerClass)
+  const level = Number(player?.level) || 1
+  const xpBoost = Math.max(0, Math.round((xpAccBoost - 1) * 100))
 
   return (
-    <main className="profile-page">
-      <div className="profile-wrap">
-        <h1 className="settings-title">Ajustes</h1>
+    <main className="settings-page">
+      <div className="settings-body">
+        <header className="settings-topbar">
+          <button
+            type="button"
+            className="settings-back"
+            aria-label="Atrás"
+            onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/character'))}
+          >
+            <img alt="" src={atras} />
+          </button>
+          <h1 className="settings-title">Ajustes</h1>
+        </header>
 
         {loading ? (
-          <section className="profile-card" aria-busy="true">
-            <p className="profile-hint">Cargando…</p>
+          <section className="settings-card" aria-busy="true">
+            <p className="settings-hint">Cargando…</p>
           </section>
         ) : loadError ? (
-          <section className="profile-card">
-            <p className="profile-error" role="alert">
+          <section className="settings-card">
+            <p className="settings-error" role="alert">
               {loadErrorMessage(loadError)}
             </p>
           </section>
@@ -211,14 +260,13 @@ export default function ProfilePage() {
           <>
             <form className="settings-form" onSubmit={handleSubmit} noValidate>
               <section className="settings-hero">
-                <h2>Personaje</h2>
                 <div className="settings-hero-body">
-                  <div className="profile-photo">
-                    <div className="profile-photo-face">
+                  <div className="settings-photo">
+                    <div className="settings-photo-face">
                       {faceUrl ? (
                         <img src={faceUrl} alt="Foto del personaje" />
                       ) : (
-                        <span className="profile-photo-emoji" aria-hidden="true">
+                        <span className="settings-photo-emoji" aria-hidden="true">
                           {classIcon}
                         </span>
                       )}
@@ -228,8 +276,8 @@ export default function ProfilePage() {
                       ✎
                     </label>
                   </div>
-                  <div className="profile-field settings-name">
-                    <label className="profile-label" htmlFor={nameId}>
+                  <div className="settings-hero-copy">
+                    <label className="settings-label" htmlFor={nameId}>
                       Nombre del personaje
                     </label>
                     <input
@@ -248,29 +296,33 @@ export default function ProfilePage() {
                     />
                     {playerClass && (
                       <p className="settings-class">
-                        {playerClass} · Racha diaria: {streakDays} días · Tareas seguidas: {taskStreak} · Bonus XP: +{Math.max(0, Math.round((xpAccBoost - 1) * 100))}%
-                        <br />
-                        Mayor racha: {maxStreak} días
+                        {playerClass} · Nivel {level} · Racha {streakDays}d
                       </p>
                     )}
-                    {errors.name && (
-                      <p className="profile-error" id={`${nameId}-error`} role="alert">
-                        {errors.name}
-                      </p>
-                    )}
-                    <UserIconPicker
-                      value={userIcon}
-                      disabled={saving}
-                      onChange={(icon) => {
-                        setUserIcon(icon)
-                        forgetSaved()
-                      }}
-                    />
                   </div>
                 </div>
+                {errors.name && (
+                  <p className="settings-error" id={`${nameId}-error`} role="alert">
+                    {errors.name}
+                  </p>
+                )}
+                <p className="settings-meta">
+                  Tareas seguidas {taskStreak} · Máx. {maxStreak}d · +{xpBoost}% XP
+                </p>
+                <details className="settings-icons">
+                  <summary>Icono del perfil {userIcon}</summary>
+                  <UserIconPicker
+                    value={userIcon}
+                    disabled={saving}
+                    onChange={(icon) => {
+                      setUserIcon(icon)
+                      forgetSaved()
+                    }}
+                  />
+                </details>
                 <input
                   id={photoId}
-                  className="profile-file"
+                  className="settings-file"
                   type="file"
                   accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif"
                   onChange={handlePhotoChange}
@@ -278,19 +330,20 @@ export default function ProfilePage() {
                   aria-describedby={errors.photo ? `${photoId}-error` : undefined}
                 />
                 {errors.photo && (
-                  <p className="profile-error" id={`${photoId}-error`} role="alert">
+                  <p className="settings-error" id={`${photoId}-error`} role="alert">
                     {errors.photo}
                   </p>
                 )}
               </section>
 
-              <section className="profile-card settings-account">
-                <header className="settings-account-head">
-                  <h2>Cuenta</h2>
+              <h2 className="settings-heading">Cuenta</h2>
+              <section className="settings-account">
+                <div className="settings-pill">
+                  <span className="settings-label">Usuario</span>
                   <p className="settings-static">{accountName}</p>
-                </header>
-                <div className="profile-field">
-                  <label className="profile-label" htmlFor={emailId}>
+                </div>
+                <div className="settings-pill is-field">
+                  <label className="settings-label" htmlFor={emailId}>
                     Correo
                   </label>
                   <input
@@ -308,17 +361,17 @@ export default function ProfilePage() {
                     aria-describedby={errors.email ? `${emailId}-error` : undefined}
                   />
                   {errors.email && (
-                    <p className="profile-error" id={`${emailId}-error`} role="alert">
+                    <p className="settings-error" id={`${emailId}-error`} role="alert">
                       {errors.email}
                     </p>
                   )}
                 </div>
-                <div className="profile-field profile-password">
-                  <span className="profile-label">Contraseña</span>
-                  <p className="profile-hint" id={passwordHintId}>
+                <div className="settings-pill is-field settings-password">
+                  <span className="settings-label">Contraseña</span>
+                  <p className="settings-hint" id={passwordHintId}>
                     Déjala en blanco si no quieres cambiarla.
                   </p>
-                  <label className="profile-sublabel" htmlFor={passwordId}>
+                  <label className="settings-sublabel" htmlFor={passwordId}>
                     Nueva contraseña
                   </label>
                   <input
@@ -338,11 +391,11 @@ export default function ProfilePage() {
                     }
                   />
                   {errors.password && (
-                    <p className="profile-error" id={`${passwordId}-error`} role="alert">
+                    <p className="settings-error" id={`${passwordId}-error`} role="alert">
                       {errors.password}
                     </p>
                   )}
-                  <label className="profile-sublabel" htmlFor={confirmId}>
+                  <label className="settings-sublabel" htmlFor={confirmId}>
                     Repetir contraseña
                   </label>
                   <input
@@ -362,39 +415,82 @@ export default function ProfilePage() {
                     }
                   />
                   {errors.confirmPassword && (
-                    <p className="profile-error" id={`${confirmId}-error`} role="alert">
+                    <p className="settings-error" id={`${confirmId}-error`} role="alert">
                       {errors.confirmPassword}
                     </p>
                   )}
                 </div>
 
-                <button className="profile-save" type="submit" disabled={saving}>
+                <button className="settings-save" type="submit" disabled={saving}>
                   {saving ? 'Guardando…' : 'Guardar cambios'}
                 </button>
                 {formError && (
-                  <p className="profile-error" role="alert">
+                  <p className="settings-error" role="alert">
                     {formError}
                   </p>
                 )}
                 {saved && (
-                  <p className="profile-saved" role="status">
+                  <p className="settings-saved" role="status">
                     Cambios guardados.
                   </p>
                 )}
               </section>
             </form>
 
+            <h2 className="settings-heading">Preferencias</h2>
             <ul className="settings-rows">
-              {LATER_ROWS.map((label) => (
-                <li key={label}>
-                  <span>{label}</span>
+              <li>
+                <span>Notificaciones</span>
+                <button
+                  type="button"
+                  className={`settings-toggle${prefs.notifications ? ' is-on' : ''}`}
+                  aria-pressed={prefs.notifications}
+                  onClick={() => updatePrefs({ notifications: !prefs.notifications })}
+                >
+                  <span className="visually-hidden">
+                    {prefs.notifications ? 'Desactivar notificaciones' : 'Activar notificaciones'}
+                  </span>
+                </button>
+              </li>
+              <li>
+                <span>Idioma</span>
+                <div className="settings-segment" role="group" aria-label="Idioma">
+                  <button
+                    type="button"
+                    className={prefs.language === 'es' ? 'is-active' : ''}
+                    aria-pressed={prefs.language === 'es'}
+                    onClick={() => updatePrefs({ language: 'es' })}
+                  >
+                    ES
+                  </button>
+                  <button
+                    type="button"
+                    className={prefs.language === 'en' ? 'is-active' : ''}
+                    aria-pressed={prefs.language === 'en'}
+                    onClick={() => updatePrefs({ language: 'en' })}
+                  >
+                    EN
+                  </button>
+                </div>
+              </li>
+              {LATER_ROWS.map((row) => (
+                <li key={row.id}>
+                  <span>{row.label}</span>
                   <span className="settings-soon">Pronto</span>
                 </li>
               ))}
             </ul>
           </>
         )}
+
+        <button type="button" className="settings-logout" onClick={onLogout}>
+          Cerrar sesión
+        </button>
       </div>
+
+      <footer className="settings-footer">
+        <p className="settings-footer-copy">Tu aventura, tus reglas</p>
+      </footer>
     </main>
   )
 }

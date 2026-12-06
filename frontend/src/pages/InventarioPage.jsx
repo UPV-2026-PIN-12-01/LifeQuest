@@ -1,5 +1,5 @@
 import { Link, useOutletContext } from 'react-router-dom'
-import CharacterInventoryView from '../components/character/CharacterInventoryView.jsx'
+import FigmaInventoryLive from '../components/character/FigmaInventoryLive.jsx'
 import { useMarketBoard } from '../hooks/useMarketBoard.js'
 import { heather } from '../utils/heather.js'
 import '../styles/character.css'
@@ -29,6 +29,7 @@ export default function InventarioPage() {
   const { player } = useOutletContext()
   const board = useMarketBoard()
   const h = heather(player)
+  const xpGap = Math.max(0, 100 - h.xpPercent)
   return (
     <div className="xek-inventario">
       <div className="xek-inventario-scale">
@@ -70,7 +71,7 @@ export default function InventarioPage() {
         <div className="absolute contents inset-[86.47%_0_-10.53%_0]" data-node-id="I415:2392;217:793" data-name="heather">
           <div className="absolute contents inset-[101.5%_0_-10.53%_0]" data-node-id="I415:2392;217:794">
             <div className="absolute bg-[#9d9d9d] inset-[101.5%_0_-10.53%_0] rounded-[34px]" data-node-id="I415:2392;217:795" />
-            <div className="absolute bg-black inset-[101.5%_36.39%_-10.53%_0] rounded-[34px]" data-node-id="I415:2392;217:796" />
+            <div className="absolute bg-black rounded-[34px]" data-node-id="I415:2392;217:796" style={{ inset: `101.5% ${xpGap}% -10.53% 0` }} />
           </div>
           <div className="[word-break:break-word] absolute content-stretch flex font-['Inter:Regular'] font-normal inset-[86.47%_0_1.5%_0] items-center justify-between leading-[normal] not-italic text-[13px] whitespace-nowrap" data-node-id="I415:2392;217:797">
             <p className="relative shrink-0 text-black" data-node-id="I415:2392;217:798">
@@ -216,7 +217,7 @@ export default function InventarioPage() {
               </div>
             </div>
           </div>
-          <div className="absolute contents left-[29px] top-[307px]" data-node-id="415:2444" data-name="items equipados">
+          <div className="xek-dump-equipped absolute contents left-[29px] top-[307px]" data-node-id="415:2444" data-name="items equipados">
             <div className="absolute content-stretch flex gap-[8px] items-center left-[29px] top-[355px]" data-node-id="415:2445" data-name="items equipados">
               <div className="bg-white border-8 border-[#bad3ff] border-solid h-[101px] relative rounded-[21px] shrink-0 w-[109px]" data-node-id="415:2446" />
               <div className="absolute contents h-[68.487px] left-[22px] top-[17px] w-[65.951px]" data-node-id="415:2450">
@@ -278,24 +279,17 @@ export default function InventarioPage() {
         </p>
       </div>
       {board.feedback ? <p className="xek-live-feedback">{board.feedback}</p> : null}
-      <div className="xek-live-panel">
-        <p className="xek-live-gold">{board.currentStats.gold} oro</p>
-        {board.marketError ? <p className="xek-live-error" role="alert">{board.marketError}</p> : null}
-        <CharacterInventoryView
-          tab="inventory"
-          market={board.market}
-          marketLoading={board.marketLoading}
-          gold={board.currentStats.gold}
-          level={board.currentStats.level}
-          filter={board.filter}
-          setFilter={board.setFilter}
-          onBuy={board.buy}
-          onSell={board.sell}
-          onToggleEquip={board.toggleEquip}
-          onUpgrade={board.upgrade}
-          busy={board.pendingAction}
-        />
-      </div>
+      {board.marketError ? <p className="xek-live-error" role="alert">{board.marketError}</p> : null}
+      <FigmaInventoryLive
+        market={board.market}
+        marketLoading={board.marketLoading}
+        gold={board.currentStats.gold}
+        level={board.currentStats.level}
+        onSell={board.sell}
+        onToggleEquip={board.toggleEquip}
+        onUpgrade={board.upgrade}
+        busy={board.pendingAction}
+      />
         </div>
       </div>
     </div>

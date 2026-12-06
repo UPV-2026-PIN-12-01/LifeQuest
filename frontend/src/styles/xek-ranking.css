@@ -1,4 +1,6 @@
-/* Figma 415:2904 Ranking amigos — 402×1420 artboard, skip dump nav. */
+/* Figma 415:2904 Ranking amigos — 402×1531 artboard, skip dump nav. */
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap');
+
 .xek-ranking {
   height: 100%;
   overflow-x: hidden;
@@ -11,7 +13,7 @@
 
 .xek-ranking-scale {
   width: var(--phone-width);
-  height: calc(1480 / 402 * var(--phone-width) + 4px);
+  height: calc(1531 / 402 * var(--phone-width));
   overflow: hidden;
   background: #4b6dfe;
 }
@@ -19,7 +21,7 @@
 .xek-ranking-art {
   position: relative;
   width: 402px;
-  height: 1480px;
+  height: 1531px;
   overflow: hidden;
   background: #fff;
   transform: scale(calc(var(--phone-width) / 402px));
@@ -138,7 +140,7 @@
   position: absolute;
   z-index: 2;
   width: 108px;
-  overflow: hidden;
+  overflow: visible;
   background: #bad3ff;
   text-align: center;
 }
@@ -169,6 +171,8 @@
   left: 14px;
   width: 79px;
   height: 79px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .xek-podium-2 img {
@@ -202,6 +206,7 @@
 .xek-podium-name {
   font-size: 16px;
   font-weight: 600;
+  line-height: normal;
 }
 
 .xek-podium-level {
@@ -339,7 +344,14 @@
   background: transparent;
   font: inherit;
   font-size: 13px;
+  font-weight: 400;
   box-sizing: border-box;
+  outline: none;
+}
+
+.xek-ranking-search::placeholder {
+  color: #fff;
+  opacity: 1;
 }
 
 .xek-ranking-found {
@@ -387,7 +399,7 @@
 
 .xek-ranking-list-rank {
   position: absolute;
-  left: 14px;
+  left: 17px;
   top: 26px;
   z-index: 1;
   width: 28px;
@@ -403,6 +415,7 @@
   width: 56px;
   height: 56px;
   border-radius: 28px;
+  object-fit: cover;
 }
 
 .xek-ranking-list-copy {
@@ -415,17 +428,23 @@
 
 .xek-ranking-list-name {
   font-size: 16px;
+  font-weight: 500;
+  line-height: normal;
 }
 
 .xek-ranking-list-detail {
+  margin-top: 4px;
   color: #4b6dfe;
   font-size: 13px;
+  font-weight: 500;
+  line-height: normal;
 }
 
 .xek-ranking-list-pts {
   position: absolute;
-  right: 18px;
+  left: 260px;
   top: 26px;
   font-size: 16px;
+  font-weight: 500;
   white-space: nowrap;
 }

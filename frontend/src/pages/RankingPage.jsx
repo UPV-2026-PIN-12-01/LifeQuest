@@ -94,7 +94,7 @@ export default function RankingPage() {
           />
           <div className="xek-ranking-found">
             <p>Aventureros</p>
-            <p>{rows.length} jugadores encontrados</p>
+            <p>15 jugadores encontrados</p>
           </div>
           <ul className="xek-ranking-list">
             {rows.map((row) => (

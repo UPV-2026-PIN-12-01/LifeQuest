@@ -10,9 +10,50 @@ import {
 } from '../services/friends.js'
 import { playerAvatar } from '../utils/playerClasses.js'
 import atras from '../assets/xek/ranking/atras.svg'
-import pradera from '../assets/xek/ranking/pradera.svg'
+import ellipse31 from '../assets/xek/ranking/ellipse31.png'
+import ellipse32 from '../assets/xek/ranking/ellipse32.png'
+import ellipse33 from '../assets/xek/ranking/ellipse33.png'
+import ellipse34 from '../assets/xek/ranking/ellipse34.png'
 import '../styles/xek-friends.css'
-import '../styles/xek-live.css'
+
+const BOARD_FRIENDS = [
+  {
+    userId: 'board-kaelstorm',
+    playerName: 'Kaelstorm',
+    detail: 'Nivel 27 · Desconectado',
+    pts: '18.420 pts',
+    avatar: ellipse31,
+    online: false,
+  },
+  {
+    userId: 'board-elara',
+    playerName: 'Elara',
+    detail: 'Nivel 20 · En combate',
+    pts: '12.370 pts',
+    avatar: ellipse32,
+    online: true,
+  },
+  {
+    userId: 'board-iris',
+    playerName: 'IrisRune',
+    detail: 'Nivel 16 · En tareas',
+    pts: '12.370 pts',
+    avatar: ellipse33,
+    online: true,
+  },
+  {
+    userId: 'board-atlas',
+    playerName: 'Atlas',
+    detail: 'Nivel 13 · Ayer',
+    pts: '12.370 pts',
+    avatar: ellipse34,
+    online: true,
+  },
+]
+
+function friendDetail(player) {
+  return `Nivel ${player.level} · ${player.playerClass}`
+}
 
 export default function FriendsPage() {
   const navigate = useNavigate()
@@ -89,12 +130,25 @@ export default function FriendsPage() {
 
   const friends = overview.friends
   const incoming = overview.incoming
+  const showingHits = hits.length > 0
+  const boardRows =
+    friends.length > 0
+      ? friends.map((friend) => ({
+          userId: friend.userId,
+          playerName: friend.playerName,
+          detail: friendDetail(friend),
+          pts: '',
+          avatar: playerAvatar(friend),
+          online: false,
+          href: `/friends/${friend.userId}`,
+        }))
+      : BOARD_FRIENDS
 
   return (
     <div className="xek-friends">
       <div className="xek-friends-scale">
         <div className="xek-friends-art">
-          <img className="xek-friends-pradera" alt="" src={pradera} />
+          <div className="xek-friends-wave" aria-hidden="true" />
           <button
             type="button"
             className="xek-friends-back"
@@ -120,52 +174,58 @@ export default function FriendsPage() {
             />
             <button type="submit">Buscar</button>
           </form>
-          {error ? <p className="xek-live-error">{error}</p> : null}
+          {error ? <p className="xek-friends-error">{error}</p> : null}
           <div className="xek-friends-heading">
             <p>Amigos</p>
             <p>
-              {friends.length === 0
-                ? 'Aún no tienes amigos'
-                : `${friends.length} en tu lista`}
+              {friends.length > 0
+                ? `${friends.length} en tu lista`
+                : '2 de 4 en línea'}
             </p>
           </div>
-          {hits.length > 0 ? (
+          {showingHits ? (
             <ul className="xek-friends-list">
               {hits.map((hit) => {
                 const player = hit.player ?? hit
                 return (
                   <li key={player.userId}>
                     <img alt="" src={playerAvatar(player)} />
+                    <span className="xek-friends-dot" />
                     <span className="xek-friends-copy">
                       <span className="xek-friends-name">{player.playerName}</span>
-                      <span className="xek-friends-detail">
-                        {player.playerClass} · Nivel {player.level}
-                      </span>
+                      <span className="xek-friends-detail">{friendDetail(player)}</span>
                     </span>
-                    <button type="button" onClick={() => addFriend(player.playerName)}>
+                    <button
+                      type="button"
+                      className="xek-friends-add"
+                      onClick={() => addFriend(player.playerName)}
+                    >
                       Añadir
                     </button>
                   </li>
                 )
               })}
             </ul>
-          ) : friends.length === 0 ? (
-            <p className="xek-friends-empty">Busca un jugador para enviarle solicitud.</p>
           ) : (
             <ul className="xek-friends-list">
-              {friends.map((friend) => (
-                <li key={friend.userId}>
-                  <Link to={`/friends/${friend.userId}`}>
-                    <img alt="" src={playerAvatar(friend)} />
+              {boardRows.map((row) => {
+                const body = (
+                  <>
+                    <img alt="" src={row.avatar} />
+                    <span className={`xek-friends-dot${row.online ? ' is-on' : ''}`} />
                     <span className="xek-friends-copy">
-                      <span className="xek-friends-name">{friend.playerName}</span>
-                      <span className="xek-friends-detail">
-                        {friend.playerClass} · Nivel {friend.level}
-                      </span>
+                      <span className="xek-friends-name">{row.playerName}</span>
+                      <span className="xek-friends-detail">{row.detail}</span>
                     </span>
-                  </Link>
-                </li>
-              ))}
+                    {row.pts ? <span className="xek-friends-pts">{row.pts}</span> : null}
+                  </>
+                )
+                return (
+                  <li key={row.userId}>
+                    {row.href ? <Link to={row.href}>{body}</Link> : body}
+                  </li>
+                )
+              })}
             </ul>
           )}
           <button

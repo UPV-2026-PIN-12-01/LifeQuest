@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@400;500&display=swap');
+
 /* Figma 415:1784 Combate 402×2419 and 428:3113 Combate detalle 402×872. Skip dump nav. */
 .xek-battle,
 .xek-battle-fight {
@@ -11,15 +13,21 @@
 
 .xek-battle {
   background: #fff;
+  padding-bottom: var(--phone-tab-h);
+  box-sizing: content-box;
 }
 
 .xek-battle-fight {
   background: #bad3ff;
 }
 
+.phone-app:has(.xek-battle-fight) .phone-tab-bar {
+  display: none;
+}
+
 .xek-battle-scale {
   width: var(--phone-width);
-  height: calc(2364 / 402 * var(--phone-width));
+  height: calc(2419 / 402 * var(--phone-width));
   overflow: hidden;
   background: #fff;
 }
@@ -27,7 +35,7 @@
 .xek-battle-art {
   position: relative;
   width: 402px;
-  height: 2364px;
+  height: 2419px;
   overflow: hidden;
   background: #fff;
   transform: scale(calc(var(--phone-width) / 402px));
@@ -36,7 +44,7 @@
 
 .xek-battle-fight-scale {
   width: var(--phone-width);
-  height: calc(872 / 402 * var(--phone-width));
+  height: calc(887 / 402 * var(--phone-width));
   overflow: hidden;
   background: #bad3ff;
 }
@@ -44,7 +52,7 @@
 .xek-battle-fight-art {
   position: relative;
   width: 402px;
-  height: 872px;
+  height: 887px;
   overflow: hidden;
   background: #bad3ff;
   transform: scale(calc(var(--phone-width) / 402px));
@@ -60,13 +68,21 @@
   z-index: 8;
 }
 
+.xek-battle-xp-fill {
+  position: absolute;
+  top: 101.5%;
+  bottom: -10.53%;
+  left: 0;
+  border-radius: 34px;
+  background: #4b6dfe;
+}
+
 .xek-battle-stats {
   display: flex;
   flex-direction: column;
   gap: 10px;
   width: 370px;
-  font-family: 'Instrument Sans', system-ui, sans-serif;
-  font-variation-settings: 'wdth' 100;
+  font-family: Inter, 'Instrument Sans', system-ui, sans-serif;
 }
 
 .xek-battle-stats-player {
@@ -86,28 +102,30 @@
   height: 100%;
   gap: 3px;
   justify-content: space-between;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
 }
 
 .xek-battle-stat-label {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
   color: #060071;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .xek-battle-stat-label strong {
-  color: #152970;
+  color: #8d8989;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
 .xek-battle-stat-track {
   width: 100%;
-  height: 8px;
+  height: 12px;
   overflow: hidden;
   border-radius: 34px;
   background: #bad3ff;
@@ -125,6 +143,7 @@
 .xek-battle-stats-week .xek-battle-stat-label strong,
 .xek-battle-stats-night .xek-battle-stat-label,
 .xek-battle-stats-night .xek-battle-stat-label strong {
+  margin-bottom: 1px;
   color: #fff;
   font-size: 10px;
   font-weight: 400;
@@ -157,7 +176,7 @@
 .xek-battle-week {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 32px;
   width: 372px;
 }
 
@@ -177,4 +196,86 @@
   width: 337px;
   height: 472px;
   margin: 0 auto;
+}
+
+.xek-battle-fight-art [data-name='botones de acción'] {
+  z-index: 6;
+}
+
+.xek-battle-fight-art [data-name='Tu turno'] {
+  z-index: 7;
+}
+
+.xek-battle-turn-pill {
+  width: auto !important;
+  min-width: 169px;
+  max-width: 240px;
+  box-sizing: border-box;
+}
+
+.xek-battle-art button,
+.xek-battle-fight-art button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
+  appearance: none;
+}
+
+.xek-battle-week-deck button {
+  background: #fff38c;
+  color: #000;
+  font-size: 14.4px;
+  font-weight: 600;
+  border-radius: 27px;
+}
+
+.xek-battle-week-deck button p {
+  color: #000;
+}
+
+.xek-battle-week-deck button[data-node-id='I580:2675;580:2617'] {
+  background: #bad3ff;
+  font-size: 16px;
+  border-radius: 30px;
+}
+
+.xek-battle-art button[data-name='combate'],
+.xek-battle-art button[data-name='Combate'] {
+  background: #fff38c;
+  color: #152970;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 42px;
+}
+
+.xek-battle-art button[data-name='combate'] p,
+.xek-battle-art button[data-name='Combate'] p {
+  color: #152970;
+}
+
+.xek-battle-action {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.xek-battle-fight-art button[data-name='defender'],
+.xek-battle-fight-art button[data-name='Curar'] {
+  border-radius: 97px;
+}
+
+.xek-battle-fight-art button[data-name='defender'] {
+  background: #fff38c;
+}
+
+.xek-battle-fight-art button[data-name='Curar'] {
+  background: #bad3ff;
+}
+
+.xek-battle-fight-art button[data-name='atacar'] {
+  background: #ff9924;
+  border-radius: 48px;
 }

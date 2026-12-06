@@ -1,5 +1,5 @@
 import { Link, useOutletContext } from 'react-router-dom'
-import CharacterInventoryView from '../components/character/CharacterInventoryView.jsx'
+import FigmaShopLive from '../components/character/FigmaShopLive.jsx'
 import { useMarketBoard } from '../hooks/useMarketBoard.js'
 import { heather } from '../utils/heather.js'
 import '../styles/character.css'
@@ -33,6 +33,7 @@ export default function TiendaPage() {
   const { player } = useOutletContext()
   const board = useMarketBoard()
   const h = heather(player)
+  const xpGap = Math.max(0, 100 - h.xpPercent)
   return (
     <div className="xek-tienda">
       <div className="xek-tienda-scale">
@@ -78,7 +79,7 @@ export default function TiendaPage() {
           <div className="absolute contents inset-[86.47%_0_-10.53%_0]" data-node-id="I415:2680;217:793" data-name="heather">
             <div className="absolute contents inset-[101.5%_0_-10.53%_0]" data-node-id="I415:2680;217:794">
               <div className="absolute bg-[#bad3ff] inset-[101.5%_0_-10.53%_0] rounded-[34px]" data-node-id="I415:2680;217:795" />
-              <div className="absolute bg-[#4b6dfe] inset-[101.5%_36.39%_-10.53%_0] rounded-[34px]" data-node-id="I415:2680;217:796" />
+              <div className="absolute bg-[#4b6dfe] rounded-[34px]" data-node-id="I415:2680;217:796" style={{ inset: `101.5% ${xpGap}% -10.53% 0` }} />
             </div>
             <div className="[word-break:break-word] absolute content-stretch flex font-['Inter:Regular'] font-normal inset-[86.47%_0_1.5%_0] items-center justify-between leading-[normal] not-italic text-[13px] whitespace-nowrap" data-node-id="I415:2680;217:797">
               <p className="relative shrink-0 text-[#060071]" data-node-id="I415:2680;217:798">
@@ -101,7 +102,7 @@ export default function TiendaPage() {
         </div>
       </Link>
       <div className="absolute bg-[#4b6dfe] h-[1605px] left-0 rounded-[26px] top-[297px] w-[393px]" data-node-id="415:2685" data-name="tienda tarjeta" />
-      <div className="-translate-x-1/2 absolute content-stretch flex flex-col gap-[24px] items-start left-[calc(50%-0.5px)] top-[700.38px] w-[332px]" data-node-id="415:2687" data-name="Armas">
+      <div className="xek-dump-shop -translate-x-1/2 absolute content-stretch flex flex-col gap-[24px] items-start left-[calc(50%-0.5px)] top-[700.38px] w-[332px]" data-node-id="415:2687" data-name="Armas">
         <p className="[word-break:break-word] font-['Inter:Semi_Bold'] font-semibold leading-[normal] min-w-full not-italic relative shrink-0 text-[20px] text-white w-[min-content]" data-node-id="415:2688">
           Armas
         </p>
@@ -244,7 +245,7 @@ export default function TiendaPage() {
           </div>
         </div>
       </div>
-      <div className="-translate-x-1/2 absolute content-stretch flex flex-col gap-[24px] items-start left-1/2 top-[378.38px] w-[333px]" data-node-id="415:2772" data-name="Pociones">
+      <div className="xek-dump-shop -translate-x-1/2 absolute content-stretch flex flex-col gap-[24px] items-start left-1/2 top-[378.38px] w-[333px]" data-node-id="415:2772" data-name="Pociones">
         <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[20px] text-white w-full" data-node-id="415:2773" style={{ fontVariationSettings: '"wdth" 100' }}>
           Pociones
         </p>
@@ -380,7 +381,7 @@ export default function TiendaPage() {
           </div>
         </div>
       </div>
-      <div className="-translate-x-1/2 absolute content-stretch flex flex-col gap-[24px] items-center left-1/2 top-[1139.86px] w-[337px]" data-node-id="415:2832" data-name="Armaduras">
+      <div className="xek-dump-shop -translate-x-1/2 absolute content-stretch flex flex-col gap-[24px] items-center left-1/2 top-[1139.86px] w-[337px]" data-node-id="415:2832" data-name="Armaduras">
         <p className="[word-break:break-word] font-['Inter:Semi_Bold'] font-semibold leading-[normal] min-w-full not-italic relative shrink-0 text-[20px] text-white w-[min-content]" data-node-id="415:2833">
           Armaduras
         </p>
@@ -441,7 +442,7 @@ export default function TiendaPage() {
           </div>
         </div>
       </div>
-      <div className="absolute content-stretch flex gap-[8px] items-center leading-[0] left-[27px] top-[311px]" data-node-id="415:2887" data-name="Sección de filtros">
+      <div className="xek-dump-shop absolute content-stretch flex gap-[8px] items-center leading-[0] left-[27px] top-[311px]" data-node-id="415:2887" data-name="Sección de filtros">
         <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid place-items-start relative shrink-0" data-node-id="415:2888">
           <div className="bg-[#bad3ff] col-1 content-stretch flex h-[25px] items-center justify-center ml-0 mt-0 p-[8px] relative rounded-[30px] row-1 w-[49px]" data-node-id="415:2889">
             <p className="[word-break:break-word] font-['Instrument_Sans:Regular'] font-normal leading-[normal] relative shrink-0 text-[#4b6dfe] text-[16px] whitespace-nowrap" data-node-id="415:2890" style={{ fontVariationSettings: '"wdth" 100' }}>
@@ -477,24 +478,15 @@ export default function TiendaPage() {
         </div>
       </div>
       {board.feedback ? <p className="xek-live-feedback">{board.feedback}</p> : null}
-      <div className="xek-live-panel">
-        <p className="xek-live-gold">{board.currentStats.gold} oro</p>
-        {board.marketError ? <p className="xek-live-error" role="alert">{board.marketError}</p> : null}
-        <CharacterInventoryView
-          tab="shop"
-          market={board.market}
-          marketLoading={board.marketLoading}
-          gold={board.currentStats.gold}
-          level={board.currentStats.level}
-          filter={board.filter}
-          setFilter={board.setFilter}
-          onBuy={board.buy}
-          onSell={board.sell}
-          onToggleEquip={board.toggleEquip}
-          onUpgrade={board.upgrade}
-          busy={board.pendingAction}
-        />
-      </div>
+      {board.marketError ? <p className="xek-live-error" role="alert">{board.marketError}</p> : null}
+      <FigmaShopLive
+        market={board.market}
+        marketLoading={board.marketLoading}
+        gold={board.currentStats.gold}
+        level={board.currentStats.level}
+        onBuy={board.buy}
+        busy={board.pendingAction}
+      />
         </div>
       </div>
     </div>

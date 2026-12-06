@@ -1,5 +1,27 @@
-/* LifeQuest brand palette, taken from the signup gradient. Use these instead of new hex values. */
+/* Xek design system + leftover LifeQuest tokens. Shared chrome uses --xek-* / --phone-*. */
 :root {
+  --xek-navy: #060071;
+  --xek-blue: #4b6dfe;
+  --xek-sky: #bad3ff;
+  --xek-orange: #ff9924;
+  --xek-gold: #fff38c;
+  --xek-gold-soft: #ffe177;
+  --xek-yellow: #ffe566;
+  --xek-ink: #060071;
+  --xek-muted: #9a9999;
+  --xek-tab: #060071;
+  --xek-tab-icon: #fff;
+  --xek-font: 'Instrument Sans', system-ui, sans-serif;
+
+  --phone-width: 402px;
+  --phone-height: 887px;
+  --phone-tab-top: 766px;
+  --phone-tab-w: 341px;
+  --phone-tab-bar-h: 62px;
+  --phone-tab-left: 26px;
+  --phone-tab-reserve: calc(var(--phone-height) - var(--phone-tab-top));
+  --phone-tab-h: var(--phone-tab-reserve);
+
   --lq-violet-900: #2a1868;
   --lq-violet-800: #3b2594;
   --lq-violet-700: #4a2db8;

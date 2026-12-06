@@ -383,7 +383,9 @@ function CombateLobby({ onFight, h, stats }) {
           <p className="font-['Instrument_Sans:SemiBold'] font-semibold relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="I415:1785;217:780" style={{ fontVariationSettings: '"wdth" 100' }}>
             {h.name}
           </p>
-          <p className="font-['Instrument_Sans:Regular'] font-normal min-w-full relative shrink-0 text-[#8c8383] text-[16px] w-[min-content] whitespace-pre-wrap" data-node-id="I415:1785;217:781" style={{ fontVariationSettings: '"wdth" 100' }}>{h.levelLabel}</p>
+          <p className="font-['Instrument_Sans:Regular'] font-normal min-w-full relative shrink-0 text-[#8c8383] text-[16px] w-[min-content] whitespace-pre-wrap" data-node-id="I415:1785;217:781" style={{ fontVariationSettings: '"wdth" 100' }}>
+            Nivel {h.level}
+          </p>
         </div>
         <div className="absolute contents inset-[6.02%_74.51%_21.8%_1.62%]" data-node-id="I415:1785;426:1888">
           <div className="absolute inset-[6.02%_74.51%_21.8%_1.62%]" data-node-id="I415:1785;426:1889" data-name="image 39 [Vectorized]">
@@ -414,7 +416,11 @@ function CombateLobby({ onFight, h, stats }) {
         <div className="absolute contents inset-[86.47%_0_-10.53%_0]" data-node-id="I415:1785;217:793" data-name="heather">
           <div className="absolute contents inset-[101.5%_0_-10.53%_0]" data-node-id="I415:1785;217:794">
             <div className="absolute bg-[#bad3ff] inset-[101.5%_0_-10.53%_0] rounded-[34px]" data-node-id="I415:1785;217:795" />
-            <div className="absolute bg-[#4b6dfe] inset-[101.5%_36.39%_-10.53%_0] rounded-[34px]" data-node-id="I415:1785;217:796" />
+            <div
+              className="xek-battle-xp-fill"
+              data-node-id="I415:1785;217:796"
+              style={{ right: `${Math.max(0, 100 - h.xpPercent)}%` }}
+            />
           </div>
           <div className="[word-break:break-word] absolute content-stretch flex font-['Inter:Regular'] font-normal inset-[86.47%_0_1.5%_0] items-center justify-between leading-[normal] not-italic text-[13px] whitespace-nowrap" data-node-id="I415:1785;217:797">
             <p className="relative shrink-0 text-[#060071]" data-node-id="I415:1785;217:798">
@@ -448,22 +454,22 @@ function CombateFight({ onBack, name, level, stamina }) {
           </div>
         </div>
       </div>
-      <div className="-translate-x-1/2 absolute contents left-[calc(50%+0.5px)] top-[618px]" data-node-id="428:3118" data-name="botones de acción">
-        <div className="-translate-x-1/2 absolute bg-[#fff38c] content-stretch flex h-[52px] items-center justify-center left-[calc(50%-91px)] pl-[45px] pr-[44px] py-[14px] rounded-[97px] top-[618px] w-[178px]" data-node-id="428:3119" data-name="defender">
+      <div className="-translate-x-1/2 absolute contents left-[calc(50%+0.5px)] top-[715px]" data-node-id="428:3118" data-name="botones de acción">
+        <button type="button" className="xek-battle-action -translate-x-1/2 absolute bg-[#fff38c] content-stretch flex h-[52px] items-center justify-center left-[calc(50%-91px)] pl-[45px] pr-[44px] py-[14px] rounded-[97px] top-[715px] w-[178px]" data-node-id="428:3119" data-name="defender">
           <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[#ff9924] text-[20px] whitespace-nowrap" data-node-id="428:3120" style={{ fontVariationSettings: '"wdth" 100' }}>
             Defender
           </p>
-        </div>
-        <div className="-translate-x-1/2 absolute bg-[#bad3ff] content-stretch flex h-[52px] items-center justify-center left-[calc(50%+91.5px)] pl-[62px] pr-[61px] py-[14px] rounded-[97px] top-[618px] w-[177px]" data-node-id="428:3121" data-name="Curar">
+        </button>
+        <button type="button" className="xek-battle-action -translate-x-1/2 absolute bg-[#bad3ff] content-stretch flex h-[52px] items-center justify-center left-[calc(50%+91.5px)] pl-[62px] pr-[61px] py-[14px] rounded-[97px] top-[715px] w-[177px]" data-node-id="428:3121" data-name="Curar">
           <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="428:3122" style={{ fontVariationSettings: '"wdth" 100' }}>
             Curar x3
           </p>
-        </div>
-        <div className="-translate-x-1/2 absolute bg-[#ff9924] content-stretch flex h-[80px] items-center justify-center left-[calc(50%+0.5px)] pb-[26px] pl-[137px] pr-[149px] pt-[25px] rounded-[48px] top-[686px] w-[361px]" data-node-id="428:3123" data-name="atacar">
+        </button>
+        <button type="button" className="xek-battle-action -translate-x-1/2 absolute bg-[#ff9924] content-stretch flex h-[80px] items-center justify-center left-[calc(50%+0.5px)] pb-[26px] pl-[137px] pr-[149px] pt-[25px] rounded-[48px] top-[783px] w-[361px]" data-node-id="428:3123" data-name="atacar">
           <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[#ffe177] text-[24px] whitespace-nowrap" data-node-id="428:3124" style={{ fontVariationSettings: '"wdth" 100' }}>
             Atacar
           </p>
-        </div>
+        </button>
       </div>
       <div className="absolute contents left-[-51px] top-[416px]" data-node-id="428:3294" data-name="Tú">
         <div className="absolute contents left-[-51px] top-[416px]" data-node-id="442:1370" data-name="Arquera ilustración">
@@ -620,7 +626,7 @@ function CombateFight({ onBack, name, level, stamina }) {
           </div>
         </button>
         <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid leading-[0] place-items-start relative shrink-0" data-node-id="428:3218">
-          <div className="bg-[#fff38c] col-1 content-stretch flex h-[40px] items-center justify-center ml-0 mt-0 pl-[34px] pr-[33px] py-[9px] relative rounded-[100px] row-1 w-[169px]" data-node-id="428:3219">
+          <div className="xek-battle-turn-pill bg-[#fff38c] col-1 content-stretch flex h-[40px] items-center justify-center ml-0 mt-0 pl-[34px] pr-[33px] py-[9px] relative rounded-[100px] row-1 w-[169px]" data-node-id="428:3219">
             <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[#060071] text-[16px] whitespace-nowrap" data-node-id="428:3220" style={{ fontVariationSettings: '"wdth" 100' }}>
               Tu turno, {name}
             </p>

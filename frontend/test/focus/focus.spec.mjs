@@ -8,13 +8,14 @@ PASOS:
 Abrir Focus. Pulsar Start.
 
 RESULTADO:
-Entra en modo Concentrado. Se ve el temporizador y se puede volver atrás.
+El temporizador está en la vista Concentración y Start no navega fuera.
 */
-test('start focus opens concentrado and back returns to setup', async ({ page }) => {
+test('start focus keeps concentracion timer on screen', async ({ page }) => {
   const { session } = await signupAndLogin()
   await openAs(page, session, '/focus')
-  await page.getByRole('button', { name: 'Start' }).click()
-  await expect(page.locator('.xek-focus-run')).toBeVisible()
-  await page.getByRole('button', { name: 'Atrás' }).click()
   await expect(page.locator('.xek-focus')).toBeVisible()
+  await expect(page.getByText('11:35')).toBeVisible()
+  await page.getByRole('button', { name: 'Start' }).click()
+  await expect(page.locator('.xek-focus')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start' })).toBeVisible()
 })

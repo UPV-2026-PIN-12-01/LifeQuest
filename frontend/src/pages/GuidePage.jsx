@@ -8,7 +8,8 @@ import historialArt from '../assets/xek/chat/historial.svg'
 import iconoArt from '../assets/xek/chat/icono.svg'
 import sendArt from '../assets/xek/chat/arrow-up-right.svg'
 import micArt from '../assets/xek/chat/vector.svg'
-import { playerAvatar } from '../utils/playerClasses.js'
+import squireArt from '../assets/xek/chat/image39.svg'
+import ringArt from '../assets/xek/chat/foto.svg'
 import '../styles/guide.css'
 import '../styles/xek-chat.css'
 
@@ -364,9 +365,11 @@ export default function GuidePage() {
 
   return (
     <main className="guide-page xek-chat">
-      <div className="xek-chat-art">
+      <div className="xek-chat-scale">
+        <div className="xek-chat-art">
         <Link to="/character" className="xek-chat-avatar" aria-label="Perfil">
-          <img className="xek-chat-avatar-face" alt="" src={playerAvatar(player)} />
+          <img className="xek-chat-avatar-art" alt="" src={squireArt} />
+          <img className="xek-chat-avatar-ring" alt="" src={ringArt} />
         </Link>
         <button
           type="button"
@@ -382,7 +385,7 @@ export default function GuidePage() {
             <div className="xek-chat-empty-icon" aria-hidden="true">
               <img alt="" src={iconoArt} />
             </div>
-            <p className="xek-chat-empty-title">Consulta con tu escudero</p>
+            <p className="xek-chat-empty-title">Consulta con<br />tu escudero</p>
           </>
         )}
         {!showEmpty && (
@@ -426,7 +429,7 @@ export default function GuidePage() {
             disabled={pending || !ready}
             onClick={startChat}
           >
-            +
+            <span className="xek-chat-add-mark" aria-hidden="true" />
           </button>
           <input
             className="xek-chat-input"
@@ -444,7 +447,9 @@ export default function GuidePage() {
             aria-label="Enviar"
             disabled={pending || threadLoading || !thread || !draft.trim()}
           >
-            <img alt="" src={sendArt} />
+            <span className="xek-chat-send-face">
+              <img alt="" src={sendArt} />
+            </span>
           </button>
         </form>
         <section className={`guide-panel guide-history${historyOpen ? ' open' : ''}`} aria-label="Historial de chats">
@@ -468,6 +473,7 @@ export default function GuidePage() {
             ))}
           </div>
         </section>
+        </div>
       </div>
     </main>
   )

@@ -1,4 +1,4 @@
-import { Link, useOutletContext } from 'react-router-dom'
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
 import LogrosSheet from '../components/xek/LogrosSheet.jsx'
 import { heather } from '../utils/heather.js'
 import '../styles/xek-live.css'
@@ -18,7 +18,9 @@ import '../styles/xek-perfil.css'
 
 export default function PerfilPage() {
   const { player } = useOutletContext()
+  const [params] = useSearchParams()
   const h = heather(player)
+  const xpGap = Math.max(0, 100 - h.xpPercent)
   return (
     <div className="xek-perfil">
       <div className="xek-perfil-scale">
@@ -112,7 +114,7 @@ export default function PerfilPage() {
         <div className="absolute contents inset-[86.47%_0_-10.53%_0]" data-node-id="I415:1746;217:793" data-name="heather">
           <div className="absolute contents inset-[101.5%_0_-10.53%_0]" data-node-id="I415:1746;217:794">
             <div className="absolute bg-[#bad3ff] inset-[101.5%_0_-10.53%_0] rounded-[34px]" data-node-id="I415:1746;217:795" />
-            <div className="absolute bg-[#4b6dfe] inset-[101.5%_36.39%_-10.53%_0] rounded-[34px]" data-node-id="I415:1746;217:796" />
+            <div className="absolute bg-[#4b6dfe] rounded-[34px]" data-node-id="I415:1746;217:796" style={{ inset: `101.5% ${xpGap}% -10.53% 0` }} />
           </div>
           <div className="[word-break:break-word] absolute content-stretch flex font-['Inter:Regular'] font-normal inset-[86.47%_0_1.5%_0] items-center justify-between leading-[normal] not-italic text-[13px] whitespace-nowrap" data-node-id="I415:1746;217:797">
             <p className="relative shrink-0 text-[#060071]" data-node-id="I415:1746;217:798">
@@ -128,7 +130,7 @@ export default function PerfilPage() {
           <img alt="" className="absolute left-[10px] top-[11px] h-[20px] w-[22px] max-w-none" src={imgVector} />
         </Link>
       </div>
-      <LogrosSheet />
+      <LogrosSheet startOpen={params.get('logros') === '1'} />
         </div>
       </div>
     </div>

@@ -1,6 +1,29 @@
-/* Figma 450:4130 Concentración 402×1747. Concentrado is the same dump cropped to timer+actions. Skip dump nav. */
-.xek-focus,
-.xek-focus-run {
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap');
+
+/* Figma 450:4130 Concentración 402×1747. Dump nav stays in the frame (PNG has it at y=768). */
+:root:has(.xek-focus) {
+  --phone-width: 402px;
+  --phone-height: 887px;
+  background: #fff;
+}
+
+:root:has(.xek-focus) .phone-stage {
+  background: #fff;
+  min-height: 100svh;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+:root:has(.xek-focus) .phone-shell {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:root:has(.xek-focus) .phone-tab-bar {
+  display: block;
+}
+
+.xek-focus {
   height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
@@ -27,31 +50,18 @@
   transform-origin: top left;
 }
 
-.xek-focus-run-scale {
-  width: var(--phone-width);
-  height: calc(850 / 402 * var(--phone-width));
-  overflow: hidden;
-  background: #fff;
+.xek-focus-art,
+.xek-focus-art p,
+.xek-focus-art button {
+  font-family: 'Instrument Sans', system-ui, sans-serif !important;
 }
 
-.xek-focus-run-art {
-  position: relative;
-  width: 402px;
-  height: 850px;
-  overflow: hidden;
-  background: #fff;
-  transform: scale(calc(var(--phone-width) / 402px));
-  transform-origin: top left;
-}
-
-.xek-focus-art img,
-.xek-focus-run-art img {
+.xek-focus-art img {
   max-width: none;
 }
 
 /* App.css `button` is unlayered and beats Tailwind utilities. */
-.xek-focus-art button,
-.xek-focus-run-art button {
+.xek-focus-art button {
   font: inherit;
   color: inherit;
   padding: 0;
@@ -114,8 +124,7 @@
   border: 1px solid #152970;
 }
 
-.xek-focus-art [data-name='botones de acción'] button,
-.xek-focus-run-art [data-name='botones de acción'] button {
+.xek-focus-art [data-name='botones de acción'] button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -123,6 +132,23 @@
 }
 
 .xek-focus-art [data-name='atacar'],
-.xek-focus-run-art [data-name='atacar'] {
+.xek-focus-finish {
   border-radius: 48px;
+  z-index: 1;
+}
+
+.xek-focus-art [data-name='Barra de navegación'],
+.xek-focus-nav-hits {
+  display: none;
+}
+
+.xek-focus-nav-hits {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+}
+
+.xek-focus-nav-hits a {
+  flex: 1;
 }

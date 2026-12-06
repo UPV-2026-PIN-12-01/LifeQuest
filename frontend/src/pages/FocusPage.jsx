@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import imgDots from '../assets/xek/focus/dots.svg'
 import imgPause from '../assets/xek/focus/pause.svg'
 import imgRing from '../assets/xek/focus/ring.svg'
 import imgPlus from '../assets/xek/focus/plus.svg'
 import imgFlecha from '../assets/xek/focus/flecha.svg'
+import imgNavIcons from '../assets/xek/focus/nav-icons.svg'
 import '../styles/xek-focus.css'
+
+const START_SECONDS = 11 * 60 + 35
 
 const MODES = [
   { id: 'focus', label: 'Focus', seconds: 25 * 60, pill: { left: 85, width: 89 } },
@@ -27,13 +30,12 @@ function formatTime(total) {
 export default function FocusPage() {
   const navigate = useNavigate()
   const [mode, setMode] = useState('focus')
-  const [routine, setRoutine] = useState('estudio')
+  const [routine, setRoutine] = useState('super')
+  const [title, setTitle] = useState('Estudio')
   const [range, setRange] = useState('hoy')
-  const [remaining, setRemaining] = useState(25 * 60)
+  const [remaining, setRemaining] = useState(START_SECONDS)
   const [running, setRunning] = useState(false)
-  const [concentrado, setConcentrado] = useState(false)
   const duration = MODES.find((item) => item.id === mode)?.seconds ?? 25 * 60
-  const title = ROUTINES.find((item) => item.id === routine)?.label ?? 'Estudio'
 
   useEffect(() => {
     if (!running) return undefined
@@ -53,6 +55,7 @@ export default function FocusPage() {
   function pickRoutine(next) {
     const found = ROUTINES.find((item) => item.id === next)
     setRoutine(next)
+    setTitle(found?.label ?? 'Estudio')
     setRunning(false)
     setRemaining(found?.seconds ?? duration)
   }
@@ -60,122 +63,55 @@ export default function FocusPage() {
   function handleStart() {
     if (remaining === 0) setRemaining(duration)
     setRunning(true)
-    setConcentrado(true)
   }
 
   function handleReset() {
     setRunning(false)
-    setRemaining(duration)
-    setConcentrado(false)
+    setRemaining(START_SECONDS)
   }
 
   function handleFinish() {
     setRunning(false)
     setRemaining(0)
-    setConcentrado(false)
   }
 
-  function leaveConcentrado() {
-    setRunning(false)
-    setConcentrado(false)
-  }
+  const pill = MODES.find((item) => item.id === mode)?.pill ?? MODES[0].pill
 
-  const props = {
-    title,
-    remaining,
-    running,
-    mode,
-    routine,
-    range,
-    onBack: concentrado ? leaveConcentrado : () => (window.history.length > 1 ? navigate(-1) : navigate('/home')),
-    onStart: handleStart,
-    onReset: handleReset,
-    onFinish: handleFinish,
-    onMode: pickMode,
-    onRoutine: pickRoutine,
-    onRange: setRange,
-  }
-
-  return concentrado ? <ConcentradoArt {...props} /> : <ConcentracionArt {...props} />
-}
-
-function ConcentracionArt(props) {
   return (
     <div className="xek-focus">
       <div className="xek-focus-scale">
         <div className="xek-focus-art" data-node-id="450:4130" data-name="Concentración">
-          <DumpBody {...props} />
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function ConcentradoArt(props) {
-  return (
-    <div className="xek-focus-run">
-      <div className="xek-focus-run-scale">
-        <div className="xek-focus-run-art" data-name="Concentrado">
-          <DumpBody {...props} compact />
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function DumpBody({
-  title,
-  remaining,
-  running,
-  mode,
-  routine,
-  range,
-  compact,
-  onBack,
-  onStart,
-  onReset,
-  onFinish,
-  onMode,
-  onRoutine,
-  onRange,
-}) {
-  const pill = MODES.find((item) => item.id === mode)?.pill ?? MODES[0].pill
-
-  return (
-    <>
-      <div className="-translate-x-1/2 absolute contents left-1/2 top-[136px]" data-node-id="450:4132" data-name="Timer">
-        <div className="-translate-x-1/2 absolute bg-[#060071] content-stretch flex h-[525px] items-start left-1/2 pb-[47px] pl-[22px] pr-[23px] pt-[19px] rounded-[45px] top-[136px] w-[378px]" data-node-id="450:4140">
-          <div className="content-stretch flex flex-col gap-[8px] h-[422px] items-end relative shrink-0 w-[313.197px]" data-node-id="450:4141">
-            <p className="-translate-x-full [word-break:break-word] absolute font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] left-[325.2px] text-[24px] text-right text-white top-0 w-[313.197px]" data-node-id="450:4142" style={{ fontVariationSettings: '"wdth" 100' }}>
-              {title}
-            </p>
-            <div className="absolute contents left-[11px] top-[29px]" data-node-id="450:4143">
-              <div className="absolute left-[103px] top-[342px] h-[109px] w-[137px]" data-node-id="450:4144">
-                <p className="[word-break:break-word] absolute font-['Instrument_Sans:Medium'] font-medium leading-[normal] left-0 text-[64px] text-white top-0 whitespace-nowrap" data-node-id="450:4145" style={{ fontVariationSettings: '"wdth" 100' }}>
-                  {formatTime(remaining)}
+          <div className="-translate-x-1/2 absolute contents left-1/2 top-[136px]" data-node-id="450:4132" data-name="Timer">
+            <div className="-translate-x-1/2 absolute bg-[#060071] content-stretch flex h-[525px] items-start left-1/2 pb-[47px] pl-[22px] pr-[23px] pt-[19px] rounded-[45px] top-[136px] w-[378px]" data-node-id="450:4140">
+              <div className="content-stretch flex flex-col gap-[8px] h-[422px] items-end relative shrink-0 w-[313.197px]" data-node-id="450:4141">
+                <p className="-translate-x-full [word-break:break-word] absolute font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] left-[325.2px] text-[24px] text-right text-white top-0 w-[313.197px]" data-node-id="450:4142" style={{ fontVariationSettings: '"wdth" 100' }}>
+                  {title}
                 </p>
-                <div className="absolute h-[15px] left-[23px] top-[94px] w-[84px]" data-node-id="450:4146">
-                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgDots} />
-                </div>
-              </div>
-              <div className="absolute contents left-[11px] top-[29px]" data-node-id="450:4151">
-                {running ? null : (
-                  <div className="absolute h-[28px] left-[147px] top-[143px] w-[16.5px]" data-node-id="450:4152">
-                    <div className="absolute inset-[-17.86%_-30.3%]">
-                      <img alt="" className="block max-w-none size-full" src={imgPause} />
+                <div className="absolute contents left-[11px] top-[29px]" data-node-id="450:4143">
+                  <div className="absolute left-[103px] top-[342px] h-[109px] w-[137px]" data-node-id="450:4144">
+                    <p className="[word-break:break-word] absolute font-['Instrument_Sans:Medium'] font-medium leading-[normal] left-0 text-[64px] text-white top-0 whitespace-nowrap" data-node-id="450:4145" style={{ fontVariationSettings: '"wdth" 100' }}>
+                      {formatTime(remaining)}
+                    </p>
+                    <div className="absolute h-[15px] left-[23px] top-[94px] w-[84px]" data-node-id="450:4146">
+                      <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgDots} />
                     </div>
                   </div>
-                )}
-                <div className="absolute left-0 size-[313.197px] top-0" data-node-id="450:4155">
-                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgRing} />
+                  <div className="absolute contents left-[11px] top-[29px]" data-node-id="450:4151">
+                    {running ? null : (
+                      <div className="absolute h-[28px] left-[147px] top-[143px] w-[16.5px]" data-node-id="450:4152">
+                        <div className="absolute inset-[-17.86%_-30.3%]">
+                          <img alt="" className="block max-w-none size-full" src={imgPause} />
+                        </div>
+                      </div>
+                    )}
+                    <div className="absolute left-0 size-[313.197px] top-0" data-node-id="450:4155">
+                      <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgRing} />
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
-      {compact ? null : (
-        <>
           <div className="-translate-x-1/2 absolute contents left-1/2 top-[1150px]" data-node-id="450:4160" data-name="Tiempo total enfocado">
             <p className="[word-break:break-word] absolute font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] left-[calc(50%-189px)] text-[#152970] text-[20px] top-[1150px] w-[272px]" data-node-id="450:4161" style={{ fontVariationSettings: '"wdth" 100' }}>
               Tiempo total enfocado
@@ -184,7 +120,7 @@ function DumpBody({
               <div className="-translate-x-1/2 absolute contents left-[calc(50%+85.25px)] top-[1198px]" data-node-id="450:4163" data-name="Sección de filtros">
                 <button
                   type="button"
-                  onClick={() => onRange('hoy')}
+                  onClick={() => setRange('hoy')}
                   className={`xek-focus-range -translate-x-1/2 absolute left-[calc(50%+7.11px)] top-[1198px] h-[25.375px] w-[50.219px] ${range === 'hoy' ? 'is-on' : 'is-off'}`}
                   data-node-id="450:4164"
                   data-name="hoy"
@@ -193,7 +129,7 @@ function DumpBody({
                 </button>
                 <button
                   type="button"
-                  onClick={() => onRange('semana')}
+                  onClick={() => setRange('semana')}
                   className={`xek-focus-range -translate-x-1/2 absolute left-[calc(50%+80.79px)] top-[1198px] h-[25.375px] w-[81.306px] ${range === 'semana' ? 'is-on' : 'is-off'}`}
                   data-node-id="450:4167"
                   data-name="semana"
@@ -202,7 +138,7 @@ function DumpBody({
                 </button>
                 <button
                   type="button"
-                  onClick={() => onRange('mes')}
+                  onClick={() => setRange('mes')}
                   className={`xek-focus-range -translate-x-1/2 absolute left-[calc(50%+160.51px)] top-[1198px] h-[25px] w-[56px] ${range === 'mes' ? 'is-on' : 'is-off'}`}
                   data-node-id="450:4170"
                   data-name="mes"
@@ -240,7 +176,7 @@ function DumpBody({
             <div className="-translate-x-1/2 absolute contents left-1/2 top-[952px]" data-node-id="450:4183" data-name="ejemplos">
               <button
                 type="button"
-                onClick={() => onRoutine('super')}
+                onClick={() => pickRoutine('super')}
                 className={`xek-focus-routine -translate-x-1/2 absolute left-1/2 top-[1028px] cursor-pointer ${routine === 'super' ? 'is-on' : 'is-off'}`}
                 data-node-id="450:4184"
               >
@@ -249,7 +185,7 @@ function DumpBody({
               </button>
               <button
                 type="button"
-                onClick={() => onRoutine('estudio')}
+                onClick={() => pickRoutine('estudio')}
                 className={`xek-focus-routine -translate-x-1/2 absolute left-1/2 top-[952px] cursor-pointer ${routine === 'estudio' ? 'is-on' : 'is-off'}`}
                 data-node-id="450:4189"
                 data-name="rutinicas"
@@ -270,55 +206,71 @@ function DumpBody({
               +
             </p>
           </div>
-        </>
-      )}
-      <div className="absolute contents left-[47px] top-[72px]" data-node-id="479:3924" data-name="Sección de filtros">
-        <div className="absolute contents left-[78px] top-[72px]" data-node-id="479:3923" data-name="Filtros">
-          <div className="absolute bg-[#bad3ff] h-[48px] left-[78px] rounded-[30px] top-[72px] w-[257px]" data-node-id="450:4221" />
-          <div className="absolute bg-[#060071] h-[33px] rounded-[30px] top-[80px]" style={{ left: pill.left, width: pill.width }} data-node-id="450:4222" />
-          {MODES.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={mode === item.id}
-              onClick={() => onMode(item.id)}
-              className="absolute border-0 bg-transparent p-0 cursor-pointer font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] text-[16px] top-[86px] whitespace-nowrap"
-              style={{
-                left: item.id === 'focus' ? 107 : item.id === 'corto' ? 191 : 267,
-                color: mode === item.id ? '#fff' : '#060071',
-                fontVariationSettings: '"wdth" 100',
-              }}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-        <button type="button" onClick={onBack} aria-label="Atrás" className="absolute flex h-[21px] items-center justify-center left-[47px] top-[86px] w-[11px] border-0 bg-transparent p-0 cursor-pointer" data-node-id="450:4225">
-          <div className="flex-none rotate-180">
-            <div className="h-[21px] relative w-[11px]" data-name="Flecha">
-              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFlecha} />
+          <div className="absolute contents left-[47px] top-[72px]" data-node-id="479:3924" data-name="Sección de filtros">
+            <div className="absolute contents left-[78px] top-[72px]" data-node-id="479:3923" data-name="Filtros">
+              <div className="absolute bg-[#bad3ff] h-[48px] left-[78px] rounded-[30px] top-[72px] w-[257px]" data-node-id="450:4221" />
+              <div className="absolute bg-[#060071] h-[33px] rounded-[30px] top-[80px]" style={{ left: pill.left, width: pill.width }} data-node-id="450:4222" />
+              {MODES.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === item.id}
+                  onClick={() => pickMode(item.id)}
+                  className="absolute border-0 bg-transparent p-0 cursor-pointer font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] text-[16px] top-[86px] whitespace-nowrap"
+                  style={{
+                    left: item.id === 'focus' ? 107 : item.id === 'corto' ? 191 : 267,
+                    color: mode === item.id ? '#fff' : '#060071',
+                    fontVariationSettings: '"wdth" 100',
+                  }}
+                >
+                  {item.label}
+                </button>
+              ))}
             </div>
+            <button
+              type="button"
+              onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/home'))}
+              aria-label="Atrás"
+              className="absolute flex h-[21px] items-center justify-center left-[47px] top-[86px] w-[11px] border-0 bg-transparent p-0 cursor-pointer"
+              data-node-id="450:4225"
+            >
+              <div className="flex-none rotate-180">
+                <div className="h-[21px] relative w-[11px]" data-name="Flecha">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFlecha} />
+                </div>
+              </div>
+            </button>
           </div>
-        </button>
+          <div className="-translate-x-1/2 absolute contents left-[calc(50%+0.5px)] top-[691px]" data-node-id="454:4229" data-name="botones de acción">
+            <button type="button" onClick={handleStart} className="-translate-x-1/2 absolute content-stretch flex h-[52px] items-center justify-center left-[calc(50%-91px)] pl-[45px] pr-[44px] py-[14px] rounded-[97px] top-[691px] w-[178px] border-0 cursor-pointer" data-node-id="454:4230" data-name="defender" style={{ background: '#fff38c' }}>
+              <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[#ff9924] text-[20px] whitespace-nowrap" data-node-id="454:4231" style={{ fontVariationSettings: '"wdth" 100' }}>
+                Start
+              </p>
+            </button>
+            <button type="button" onClick={handleReset} className="-translate-x-1/2 absolute content-stretch flex h-[52px] items-center justify-center left-[calc(50%+91.5px)] pl-[62px] pr-[61px] py-[14px] rounded-[97px] top-[691px] w-[177px] border-0 cursor-pointer" data-node-id="454:4232" data-name="Curar" style={{ background: '#bad3ff' }}>
+              <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="454:4233" style={{ fontVariationSettings: '"wdth" 100' }}>
+                Reset
+              </p>
+            </button>
+            <button type="button" onClick={handleFinish} className="xek-focus-finish -translate-x-1/2 absolute content-stretch flex h-[80px] items-center justify-center left-[calc(50%+0.5px)] rounded-[48px] top-[759px] w-[361px] border-0 cursor-pointer" data-node-id="454:4234" data-name="atacar" aria-label="Finish" style={{ background: '#ff9924' }} />
+          </div>
+          <nav className="-translate-x-1/2 absolute h-[62px] left-[calc(50%-0.5px)] top-[768px] w-[341px]" data-node-id="450:4197" data-name="Barra de navegación" aria-label="Navegación principal">
+            <div className="absolute bg-[#060071] inset-0 rounded-[61px]" data-node-id="450:4198" />
+            <div className="absolute bg-white inset-[16.22%_76.83%_16.22%_4.63%] rounded-bl-[74px] rounded-br-[44px] rounded-tl-[74px] rounded-tr-[44px]" data-node-id="450:4199" />
+            <div className="absolute inset-[25.31%_8.78%_28.31%_10.37%]" data-node-id="450:4200">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgNavIcons} />
+            </div>
+            <div className="xek-focus-nav-hits">
+              <NavLink to="/focus" aria-label="Focus" />
+              <NavLink to="/battle" aria-label="Combate" />
+              <NavLink to="/home" aria-label="Home" />
+              <NavLink to="/chat" aria-label="Chat" />
+              <NavLink to="/character" aria-label="Perfil" />
+            </div>
+          </nav>
+        </div>
       </div>
-      <div className="-translate-x-1/2 absolute contents left-[calc(50%+0.5px)] top-[691px]" data-node-id="454:4229" data-name="botones de acción">
-        <button type="button" onClick={onStart} className="-translate-x-1/2 absolute content-stretch flex h-[52px] items-center justify-center left-[calc(50%-91px)] pl-[45px] pr-[44px] py-[14px] rounded-[97px] top-[691px] w-[178px] border-0 cursor-pointer" data-node-id="454:4230" data-name="defender" style={{ background: '#fff38c' }}>
-          <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[#ff9924] text-[20px] whitespace-nowrap" data-node-id="454:4231" style={{ fontVariationSettings: '"wdth" 100' }}>
-            Start
-          </p>
-        </button>
-        <button type="button" onClick={onReset} className="-translate-x-1/2 absolute content-stretch flex h-[52px] items-center justify-center left-[calc(50%+91.5px)] pl-[62px] pr-[61px] py-[14px] rounded-[97px] top-[691px] w-[177px] border-0 cursor-pointer" data-node-id="454:4232" data-name="Curar" style={{ background: '#bad3ff' }}>
-          <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="454:4233" style={{ fontVariationSettings: '"wdth" 100' }}>
-            Reset
-          </p>
-        </button>
-        <button type="button" onClick={onFinish} className="-translate-x-1/2 absolute content-stretch flex h-[80px] items-center justify-center left-[calc(50%+0.5px)] pb-[26px] pl-[137px] pr-[149px] pt-[25px] rounded-[48px] top-[759px] w-[361px] border-0 cursor-pointer" data-node-id="454:4234" data-name="atacar" style={{ background: '#ff9924' }}>
-          <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[#ffe177] text-[24px] whitespace-nowrap" data-node-id="454:4235" style={{ fontVariationSettings: '"wdth" 100' }}>
-            Finish
-          </p>
-        </button>
-      </div>
-    </>
+    </div>
   )
 }

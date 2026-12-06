@@ -1,17 +1,4 @@
-/* Round 1 phone canvas. Inner size matches iPhone 14/15 Safari. */
-:root {
-  --xek-navy: #060071;
-  --xek-blue: #4b6dfe;
-  --xek-sky: #bad3ff;
-  --xek-orange: #ff9924;
-  --xek-gold: #fff38c;
-  --xek-gold-soft: #ffe177;
-  --xek-yellow: #ffe566;
-  --xek-ink: #152970;
-  --phone-width: 390px;
-  --phone-height: 844px;
-  --phone-tab-h: 72px;
-}
+/* Phone canvas 402×887. Palette/type live in tokens.css. */
 
 [data-name='heather'] .w-\[14px\],
 [data-name='heather'] .w-\[24px\] {
@@ -51,8 +38,11 @@
   height: var(--phone-height);
   overflow: hidden;
   position: relative;
-  background: #1c1633;
+  background: #fff;
   border-radius: 28px;
+  font-family: var(--xek-font);
+  font-variation-settings: 'wdth' 100;
+  color: var(--xek-ink);
   box-shadow:
     0 0 0 10px #1c1633,
     0 24px 60px rgba(6, 0, 113, 0.28);
@@ -87,7 +77,7 @@
 .phone-app-body > * {
   box-sizing: border-box;
   min-height: 100%;
-  padding-bottom: var(--phone-tab-h);
+  padding-bottom: var(--phone-tab-reserve);
 }
 
 .phone-app-body > .xek-ranking,
@@ -100,7 +90,9 @@
 .phone-app-body > .xek-perfil,
 .phone-app-body > .xek-inventario,
 .phone-app-body > .xek-tienda,
-.phone-app-body > .xek-dashboard {
+.phone-app-body > .xek-dashboard,
+.phone-app-body > .xek-chat,
+.phone-app-body > .guide-page.xek-chat {
   height: 100%;
   padding-bottom: 0;
 }
@@ -127,12 +119,11 @@
 
 .phone-tab-bar {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  top: var(--phone-tab-top);
+  left: var(--phone-tab-left);
   z-index: 6;
-  height: var(--phone-tab-h);
-  padding: 8px 24px 12px;
+  width: var(--phone-tab-w);
+  height: var(--phone-tab-bar-h);
   background: transparent;
   pointer-events: none;
 }
@@ -143,36 +134,56 @@
 }
 
 .phone-tab-bar-inner {
-  height: 62px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 18px;
-  background: var(--xek-navy);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--xek-tab);
   border-radius: 61px;
 }
 
+.phone-tab-icons {
+  position: absolute;
+  inset: 25.31% 8.78% 28.31% 10.37%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .phone-tab {
-  width: 44px;
-  height: 44px;
+  width: 28px;
+  height: 29px;
   display: grid;
   place-items: center;
   border: 0;
   background: transparent;
-  color: #fff;
-  border-radius: 22px 18px;
+  color: var(--xek-tab-icon);
   text-decoration: none;
+  z-index: 1;
+  position: relative;
 }
 
 .phone-tab.is-active {
-  background: #fff;
   color: var(--xek-navy);
+}
+
+.phone-tab.is-active::before {
+  content: '';
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #fff;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  z-index: -1;
 }
 
 .phone-tab svg {
   width: 24px;
   height: 24px;
   fill: currentColor;
+  display: block;
 }
 
 .phone-tab-label {

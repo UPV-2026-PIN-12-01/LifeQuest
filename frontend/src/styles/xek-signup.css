@@ -1,6 +1,5 @@
-/* Registrarte — same landscape, field rhythm and CTA as Iniciar sesión. */
-.xek-signup-label,
-.xek-signup-class-label {
+/* Registrarte account fields — same landscape rhythm as Iniciar sesión. */
+.xek-signup-label {
   position: absolute;
   left: calc(50% - 100% * 144 / 402);
   z-index: 2;
@@ -11,8 +10,7 @@
   color: #060071;
 }
 
-.xek-signup-label-1,
-.xek-signup-class-label {
+.xek-signup-label-1 {
   top: calc(100% * 578 / 949);
 }
 
@@ -22,10 +20,6 @@
 
 .xek-signup-label-3 {
   top: calc(100% * 730 / 949);
-}
-
-.xek-signup-label-name {
-  top: calc(100% * 708 / 949);
 }
 
 .xek-signup-input {
@@ -58,11 +52,6 @@
   top: calc(100% * 750 / 949);
 }
 
-.xek-signup-input-name {
-  top: calc(100% * 728 / 949);
-  height: calc(100% * 40 / 949);
-}
-
 .xek-signup-input::placeholder {
   color: #060071;
   opacity: 1;
@@ -74,68 +63,6 @@
 
 .xek-signup-input-3[type='password'] {
   letter-spacing: 0.2em;
-}
-
-.xek-signup-classes {
-  position: absolute;
-  top: calc(100% * 598 / 949);
-  left: 50%;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 8px;
-  width: calc(100% * 294 / 402);
-  transform: translateX(-50%);
-}
-
-.xek-login-art .xek-signup-classes button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #060071;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.xek-signup-classes img {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  object-fit: cover;
-  pointer-events: none;
-  box-sizing: border-box;
-  border: 2px solid transparent;
-}
-
-.xek-signup-classes button.is-active img {
-  border-color: #060071;
-}
-
-.xek-login-art .xek-signup-classes button:hover:not(:disabled) img {
-  border-color: #060071;
-}
-
-.xek-login-art .xek-signup-back {
-  position: absolute;
-  top: calc(100% * 776 / 949);
-  left: calc(50% - 100% * 3 / 402);
-  z-index: 2;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #060071;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: normal;
-  white-space: nowrap;
-  cursor: pointer;
 }
 
 .xek-signup-error {
@@ -150,4 +77,280 @@
   font-weight: 600;
   color: #b42318;
   text-align: center;
+}
+
+/* Character step — no Figma frame. 402×887 using login landscape + perfil/ranking language. */
+.xek-character {
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
+  color: #060071;
+}
+
+.xek-character-scale {
+  width: var(--phone-width);
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+}
+
+.xek-character-art {
+  position: relative;
+  width: 402px;
+  height: 887px;
+  overflow: hidden;
+  background: #fff;
+  transform: scale(calc(var(--phone-width) / 402px));
+  transform-origin: top left;
+}
+
+.xek-character-art input,
+.xek-character-art button {
+  font-family: inherit;
+  font-variation-settings: 'wdth' 100;
+}
+
+.xek-character-montanas {
+  position: absolute;
+  left: -1px;
+  top: 168px;
+  width: 405px;
+  height: 332px;
+}
+
+.xek-character-pradera {
+  position: absolute;
+  left: 0;
+  top: 372px;
+  width: 407px;
+  height: 596px;
+}
+
+.xek-character-montanas img,
+.xek-character-pradera img,
+.xek-character-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  display: block;
+}
+
+.xek-character-logo {
+  position: absolute;
+  left: 124px;
+  top: 18px;
+  width: 154px;
+  height: 54px;
+  z-index: 2;
+}
+
+.xek-character-hero {
+  position: absolute;
+  left: 50%;
+  top: 148px;
+  z-index: 3;
+  width: 156px;
+  height: 156px;
+  transform: translateX(-50%);
+}
+
+.xek-character-hero img {
+  width: 156px;
+  height: 156px;
+  max-width: none;
+  display: block;
+  object-fit: cover;
+}
+
+.xek-character-back {
+  position: absolute;
+  left: 28px;
+  top: 52px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.xek-character-back img {
+  display: block;
+  width: 11px;
+  height: 21px;
+  transform: rotate(180deg);
+}
+
+.xek-character-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 390px;
+  z-index: 2;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: normal;
+  text-align: center;
+  color: #060071;
+}
+
+.xek-character-kicker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 418px;
+  z-index: 2;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  color: #060071;
+}
+
+.xek-character-classes {
+  position: absolute;
+  top: 444px;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  width: 294px;
+  transform: translateX(-50%);
+}
+
+.xek-character-classes button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #060071;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.xek-character-classes img {
+  width: 79px;
+  height: 79px;
+  border-radius: 50%;
+  object-fit: cover;
+  pointer-events: none;
+  box-sizing: border-box;
+  border: 3px solid transparent;
+}
+
+.xek-character-classes button.is-active img {
+  border-color: #060071;
+}
+
+.xek-character-stats {
+  position: absolute;
+  left: 54px;
+  right: 54px;
+  top: 556px;
+  z-index: 2;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  color: #4b6dfe;
+}
+
+.xek-character-name-label {
+  position: absolute;
+  left: 54px;
+  top: 586px;
+  z-index: 2;
+  font-size: 13px;
+  font-weight: 600;
+  color: #060071;
+}
+
+.xek-character-name-input {
+  position: absolute;
+  top: 610px;
+  left: 50%;
+  z-index: 2;
+  width: 294px;
+  height: 48px;
+  transform: translateX(-50%);
+  padding: 0 20px;
+  border: 1px solid #060071;
+  border-radius: 29px;
+  background: transparent;
+  color: #060071;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.xek-character-name-input::placeholder {
+  color: #060071;
+  opacity: 1;
+}
+
+.xek-character-name-input[aria-invalid='true'] {
+  border-color: #b42318;
+}
+
+.xek-character-error {
+  position: absolute;
+  left: 50%;
+  top: 664px;
+  z-index: 2;
+  width: 294px;
+  margin: 0;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 600;
+  color: #b42318;
+  text-align: center;
+}
+
+.xek-character-submit {
+  position: absolute;
+  top: 728px;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 196px;
+  padding: 10px;
+  transform: translateX(-50%);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.xek-character-submit span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 37px;
+  border-radius: 36px;
+  background: #060071;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.xek-character-submit:disabled {
+  opacity: 0.6;
 }
