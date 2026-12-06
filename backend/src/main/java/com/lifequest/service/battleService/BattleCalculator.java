@@ -52,11 +52,9 @@ public class BattleCalculator {
 
         if(critcalc>1.0){
             trace.add("¡Un golpe crítico!");
-            System.out.println("CRIT: "+critChance);
             result = (int)(basicDamageCalc(attack, stamina, dmgBuff, dmgReduction*0.65) * critcalc); //Se ignora un 50% de la defensa rival
         }else{
             result = basicDamageCalc(attack, stamina, dmgBuff, dmgReduction);
-                    System.out.println("NON-CRIT "+critChance);
         }
 
         result = hitChanceCalc(speedAtt, speedDef) >= 1-Math.random() ? Math.max(result, DAMAGE_MIN) : 0;
