@@ -693,7 +693,11 @@ public class BattleManagerService {
 
                         staminaLost = consumeStamina(cost, attackerMember);
 
+                        Long hpPreDamage = 0L;
+
                         if (staminaLost != -1) {
+                            hpPreDamage = victimMember.getActualHp();
+
                             int damage = BattleCalculator.finalDamageCalc(
                                     attacker.getStrength(),
                                     victimMember.getActualStamina(),
@@ -714,7 +718,7 @@ public class BattleManagerService {
                                 int returnDamage = BattleCalculator.basicDamageCalc(damage, attackerMember.getActualStamina(), attackerMember.getDmgBuff(), attackerMember.getDmgReduction());
                                 int decreasedHp = (int)(returnDamage*(0.5*(attacker.getStamina()-attackerMember.getActualStamina())*1.0/(attacker.getStamina()*1.0)
                                                                         + 0.5*(victimMember.getActualStamina()*1.0)/(victim.getStamina()*1.0)));
-                                decreaseHp(decreasedHp, attackerMember);
+                                decreaseHp((int)Math.min(decreasedHp, hpPreDamage), attackerMember);
                                 commandTrace.add("¡"+attacker.getName()+" sufre "+decreasedHp+" de daño de contraataque!");
                             }
                         }
@@ -1159,4 +1163,4 @@ public class BattleManagerService {
         return buildStatusDto(battle, List.of(), status);
         }
     }
-}
+}

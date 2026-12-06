@@ -82,7 +82,7 @@ public class BattleCalculator {
     public static void quickShotAbilityLogic(PartyMember attackerMember, PartyMember victimMember) {
         double quickShotBuff = 0.0;
         if (attackerMember.getFighter().getSpeed()>0 && victimMember.getFighter().getSpeed()>0)
-            quickShotBuff =0.25+0.85*Math.min(2.0,
+            quickShotBuff =0.20+0.80*Math.min(2.0,
                                         Math.max((attackerMember.getFighter().getSpeed()*1.0/
                                         victimMember.getFighter().getSpeed())-1,
                                 0));
