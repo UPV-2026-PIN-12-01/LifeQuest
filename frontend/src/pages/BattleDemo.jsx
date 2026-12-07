@@ -105,25 +105,25 @@ function CombateLobby({ onFight, h, stats }) {
     <div className={`xek-battle${shopOpen ? ' is-shop' : ''}`}>
       <div className="xek-battle-scale">
         <div className="xek-battle-art" data-node-id="415:1784" data-name="Combate">
-      <div className="absolute content-stretch flex items-center justify-between left-[18px] top-[235px] w-[368px] z-[9]" data-node-id="428:3284" data-name="Amigos y tienda">
-        <Link to="/friends" className="bg-[#bad3ff] content-stretch flex h-[46px] items-start pl-[10px] pr-[9px] py-[7px] relative rounded-[13px] shrink-0 w-[51px]" data-node-id="415:1787" aria-label="Amigos">
-          <div className="relative shrink-0 size-[32px]" data-node-id="415:1788" data-name="Users">
-            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgUsers} />
-          </div>
-        </Link>
-        <button type="button" className={`xek-storefront content-stretch flex h-[46px] items-center justify-center pl-[10px] pr-[9px] py-[7px] relative rounded-[13px] shrink-0 w-[51px]${shopOpen ? ' bg-[#4b6dfe]' : ' bg-[#bad3ff]'}`} data-node-id="613:4447" aria-label="Tienda" aria-pressed={shopOpen} onClick={toggleShop}>
+      <div className="absolute contents left-[16px] top-[235px]" data-node-id="428:3284" data-name="Amigos y tienda">
+        <button type="button" className={`xek-storefront absolute z-[9] content-stretch flex h-[46px] items-center justify-center left-[333px] pl-[10px] pr-[9px] py-[7px] rounded-[13px] top-[235px] w-[51px]${shopOpen ? ' bg-[#4b6dfe]' : ' bg-[#bad3ff]'}`} data-node-id="613:4447" aria-label="Tienda" aria-pressed={shopOpen} onClick={toggleShop}>
           <div className="relative shrink-0 size-[32px]" data-node-id="613:4448" data-name="Storefront">
             <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgStorefront} />
           </div>
         </button>
+        <Link to="/friends" className="xek-friends-hit absolute z-[9] bg-[#bad3ff] content-stretch flex h-[46px] items-start left-[16px] pl-[10px] pr-[9px] py-[7px] rounded-[13px] top-[235px] w-[51px]" data-node-id="415:1787" aria-label="Amigos">
+          <div className="relative shrink-0 size-[32px]" data-node-id="415:1788" data-name="Users">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgUsers} />
+          </div>
+        </Link>
       </div>
-      <div className="absolute content-stretch flex flex-col gap-[56px] items-center left-0 top-[249px] w-[401.953px]" data-node-id="428:3291" data-name="Pantalla">
+      <div className="absolute left-[89px] top-[275px] z-[1] h-[306px] w-[283px]" data-node-id="415:1982" data-name="Arquera dibujo">
+        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgArqueraDibujo} />
+      </div>
+      <div className="absolute content-stretch flex flex-col gap-[56px] items-center left-0 top-[275px] w-[401.953px]" data-node-id="428:3291" data-name="Pantalla">
         <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid leading-[0] place-items-start relative shrink-0" data-node-id="428:3285" data-name="Estadísticas personaje">
           <div className="col-1 ml-0 mt-[344px] relative row-1" data-node-id="415:1950" data-name="Stadísticas">
             <BattleStatBars stats={stats} />
-          </div>
-          <div className="col-1 h-[306px] ml-[68px] mt-0 relative row-1 w-[283px]" data-node-id="415:1982" data-name="Arquera dibujo">
-            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgArqueraDibujo} />
           </div>
         </div>
         <div className="content-stretch flex flex-col gap-[56px] items-end relative shrink-0 w-[372px]" data-node-id="428:3290">
@@ -379,15 +379,13 @@ function CombateLobby({ onFight, h, stats }) {
           </div>
         </div>
       </div>
-      <div className="absolute h-[133px] left-[17px] top-[64px] w-[370px]" data-node-id="415:1785" data-name="heather">
+      <div className="absolute h-[133px] left-[16px] top-[67px] w-[370px]" data-node-id="415:1785" data-name="heather">
         <Link to="/character" className="xek-heather-profile" aria-label="Perfil" />
         <div className="[word-break:break-word] absolute content-stretch flex flex-col inset-[11.28%_58.11%_55.64%_25.95%] items-start leading-[normal]" data-node-id="I415:1785;217:779">
           <p className="font-['Instrument_Sans:SemiBold'] font-semibold relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="I415:1785;217:780" style={{ fontVariationSettings: '"wdth" 100' }}>
             {h.name}
           </p>
-          <p className="font-['Instrument_Sans:Regular'] font-normal min-w-full relative shrink-0 text-[#8c8383] text-[16px] w-[min-content] whitespace-pre-wrap" data-node-id="I415:1785;217:781" style={{ fontVariationSettings: '"wdth" 100' }}>
-            Nivel {h.level}
-          </p>
+          <p className="font-['Instrument_Sans:Regular'] font-normal min-w-full relative shrink-0 text-[#8c8383] text-[16px] w-[min-content] whitespace-pre-wrap" data-node-id="I415:1785;217:781" style={{ fontVariationSettings: '"wdth" 100' }}>{h.levelLabel}</p>
         </div>
         <div className="absolute contents inset-[6.02%_74.51%_21.8%_1.62%]" data-node-id="I415:1785;426:1888">
           <div className="absolute inset-[6.02%_74.51%_21.8%_1.62%]" data-node-id="I415:1785;426:1889" data-name="image 39 [Vectorized]">

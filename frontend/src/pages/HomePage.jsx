@@ -700,10 +700,10 @@ export default function HomePage() {
           Mes
         </button>
       </div>
-      <div className="absolute h-[136px] left-[16px] top-[246px] w-[369.75px]" data-node-id="415:1354" data-name="Banner">
-        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgBanner} />
-      </div>
-      <div className="absolute h-[133px] left-[16px] top-[65px] w-[370px]" data-node-id="415:1372" data-name="heather">
+      <Link to="/battle" className="absolute z-[3] h-[136px] left-[16px] top-[246px] w-[369.75px]" data-node-id="415:1354" data-name="Banner" aria-label="Combate">
+        <img alt="" className="absolute block inset-0 max-w-none size-full pointer-events-none" src={imgBanner} />
+      </Link>
+      <div className="absolute h-[133px] left-[16px] top-[67px] w-[370px]" data-node-id="415:1372" data-name="heather">
         <Link to="/character" className="xek-heather-profile" aria-label="Perfil" />
         <div className="[word-break:break-word] absolute content-stretch flex flex-col inset-[11.28%_58.11%_55.64%_25.95%] items-start leading-[normal]" data-node-id="I415:1372;217:779">
           <p className="font-['Instrument_Sans:SemiBold'] font-semibold relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="I415:1372;217:780" style={{ fontVariationSettings: '"wdth" 100' }}>

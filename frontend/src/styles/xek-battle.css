@@ -298,6 +298,12 @@
   pointer-events: auto;
 }
 
+.xek-battle-art .xek-friends-hit,
+.xek-battle-art button.xek-storefront {
+  z-index: 11;
+  pointer-events: auto;
+}
+
 .xek-battle-art button.xek-storefront {
   z-index: 11;
   background: #bad3ff;
