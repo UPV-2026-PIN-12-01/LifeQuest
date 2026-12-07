@@ -8,8 +8,6 @@ import historialArt from '../assets/xek/chat/historial.svg'
 import iconoArt from '../assets/xek/chat/icono.svg'
 import sendArt from '../assets/xek/chat/arrow-up-right.svg'
 import micArt from '../assets/xek/chat/vector.svg'
-import squireArt from '../assets/xek/chat/image39.svg'
-import ringArt from '../assets/xek/chat/foto.svg'
 import '../styles/guide.css'
 import '../styles/xek-chat.css'
 
@@ -348,10 +346,6 @@ export default function GuidePage() {
     <main className="guide-page xek-chat">
       <div className="xek-chat-scale">
         <div className="xek-chat-art">
-        <Link to="/character" className="xek-chat-avatar" aria-label="Perfil">
-          <img className="xek-chat-avatar-art" alt="" src={squireArt} />
-          <img className="xek-chat-avatar-ring" alt="" src={ringArt} />
-        </Link>
         <button
           type="button"
           className="xek-chat-historial"

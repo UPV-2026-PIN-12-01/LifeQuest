@@ -79,11 +79,11 @@
 
 .xek-chat-historial {
   position: absolute;
-  left: 201px;
+  right: 0;
   top: 0;
   z-index: 2;
-  width: 200.5px;
-  height: 169.115px;
+  width: 201px;
+  height: 201px;
   padding: 0;
   overflow: hidden;
   border: 0;
@@ -93,45 +93,8 @@
 
 .xek-chat-historial img {
   display: block;
-  width: 200.5px;
-  height: 169.115px;
-}
-
-.xek-chat-avatar {
-  position: absolute;
-  left: 26px;
-  top: 28px;
-  z-index: 3;
-  width: 94.32px;
-  height: 104px;
-  overflow: visible;
-}
-
-.xek-chat-avatar-art {
-  position: absolute;
-  left: 6px;
-  top: 8px;
-  width: 88.32px;
-  height: 96px;
-}
-
-.xek-chat-avatar-face {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 79px;
-  height: 79px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.xek-chat-avatar-ring {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 79px;
-  height: 79px;
-  pointer-events: none;
+  width: 201px;
+  height: 201px;
 }
 
 .xek-chat-empty-icon {
@@ -166,7 +129,7 @@
   left: 16px;
   right: 16px;
   top: 130px;
-  bottom: 88px;
+  bottom: 108px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -196,7 +159,7 @@
 .xek-chat-composer {
   position: absolute;
   left: 11px;
-  top: 678px;
+  top: 658px;
   z-index: 4;
   width: 379px;
   height: 64px;
@@ -331,7 +294,7 @@
 
 .xek-chat .guide-history.open {
   position: absolute;
-  inset: 12px 12px 88px;
+  inset: 12px 12px 108px;
   z-index: 5;
   display: flex;
   width: auto;
