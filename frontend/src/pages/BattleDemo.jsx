@@ -6,7 +6,6 @@ import { getJson } from '../services/http.js'
 import { heather } from '../utils/heather.js'
 import imgUsers from '../assets/xek/battle/users.svg'
 import imgStorefront from '../assets/xek/perfil/storefront.svg'
-import imgBannerCombate from '../assets/xek/battle/banner-combate.svg'
 import imgArqueraDibujo from '../assets/xek/battle/arquera-dibujo.svg'
 import imgHeart from '../assets/xek/battle/heart.svg'
 import imgGroup122 from '../assets/xek/battle/group122.svg'
@@ -106,7 +105,7 @@ function CombateLobby({ onFight, h, stats }) {
     <div className={`xek-battle${shopOpen ? ' is-shop' : ''}`}>
       <div className="xek-battle-scale">
         <div className="xek-battle-art" data-node-id="415:1784" data-name="Combate">
-      <div className="absolute content-stretch flex items-center justify-between left-[18px] top-[448px] w-[368px] z-[9]" data-node-id="428:3284" data-name="Amigos y tienda">
+      <div className="absolute content-stretch flex items-center justify-between left-[18px] top-[235px] w-[368px] z-[9]" data-node-id="428:3284" data-name="Amigos y tienda">
         <Link to="/friends" className="bg-[#bad3ff] content-stretch flex h-[46px] items-start pl-[10px] pr-[9px] py-[7px] relative rounded-[13px] shrink-0 w-[51px]" data-node-id="415:1787" aria-label="Amigos">
           <div className="relative shrink-0 size-[32px]" data-node-id="415:1788" data-name="Users">
             <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgUsers} />
@@ -119,9 +118,6 @@ function CombateLobby({ onFight, h, stats }) {
         </button>
       </div>
       <div className="absolute content-stretch flex flex-col gap-[56px] items-center left-0 top-[249px] w-[401.953px]" data-node-id="428:3291" data-name="Pantalla">
-        <div className="h-[147px] relative shrink-0 w-[401.953px]" data-node-id="415:2010" data-name="Banner combate">
-          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgBannerCombate} />
-        </div>
         <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid leading-[0] place-items-start relative shrink-0" data-node-id="428:3285" data-name="Estadísticas personaje">
           <div className="col-1 ml-0 mt-[344px] relative row-1" data-node-id="415:1950" data-name="Stadísticas">
             <BattleStatBars stats={stats} />
