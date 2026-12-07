@@ -4,6 +4,9 @@ import mago from '../assets/classes/mago.svg'
 import fotoArquera from '../assets/xek/ranking/foto-arquera.png'
 import fotoGuerrero from '../assets/xek/ranking/foto-guerrero.png'
 import fotoMago from '../assets/xek/ranking/foto-mago.png'
+import bodyArquero from '../assets/xek/char/archer.png'
+import bodyGuerrero from '../assets/xek/char/warrior.png'
+import bodyMago from '../assets/xek/char/mage.png'
 
 export const PLAYER_CLASSES = [
   {
@@ -14,6 +17,8 @@ export const PLAYER_CLASSES = [
     stats: 'Fuerza · Vida · Estamina',
     image: guerrero,
     portrait: fotoGuerrero,
+    body: bodyGuerrero,
+    headX: 0.62,
   },
   {
     id: 'Arquero',
@@ -23,6 +28,8 @@ export const PLAYER_CLASSES = [
     stats: 'Velocidad · Precisión · Destreza',
     image: arquero,
     portrait: fotoArquera,
+    body: bodyArquero,
+    headX: 0.38,
   },
   {
     id: 'Mago',
@@ -32,6 +39,8 @@ export const PLAYER_CLASSES = [
     stats: 'Conocimiento · Magia · Evasión',
     image: mago,
     portrait: fotoMago,
+    body: bodyMago,
+    headX: 0.62,
   },
 ]
 
@@ -68,4 +77,9 @@ export function classPortrait(playerClass) {
 
 export function playerAvatar(player) {
   return player?.profileUrl || classPortrait(player?.playerClass)
+}
+
+export function classBody(playerClass) {
+  const item = classById(playerClass)
+  return { src: item.body, headX: item.headX, name: item.name }
 }

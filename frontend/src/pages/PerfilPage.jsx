@@ -5,13 +5,13 @@ import ShopSheet from '../components/character/ShopSheet.jsx'
 import LogrosSheet from '../components/xek/LogrosSheet.jsx'
 import DashboardPage from './DashboardPage.jsx'
 import { useShopOverlay } from '../hooks/useShopOverlay.js'
+import ClassBodyArt from '../components/character/ClassBodyArt.jsx'
 import { heather } from '../utils/heather.js'
 import '../styles/xek-live.css'
 import imgUnion from '../assets/xek/perfil/union.svg'
 import imgFlecha from '../assets/xek/perfil/flecha.svg'
 import imgUnion1 from '../assets/xek/perfil/union1.svg'
 import imgPraderaLogros from '../assets/xek/perfil/pradera-logros.svg'
-import imgArqueraIlustracion from '../assets/xek/perfil/arquera-ilustracion.svg'
 import imgStorefront from '../assets/xek/perfil/storefront.svg'
 import imgUsers from '../assets/xek/perfil/users.svg'
 import imgImage39Vectorized from '../assets/xek/perfil/image39.svg'
@@ -90,9 +90,7 @@ export default function PerfilPage() {
           </p>
         </div>
       </div>
-      <div className="absolute inset-[23.98%_7.46%_49.35%_22.14%]" data-node-id="415:1757" data-name="Arquera ilustración">
-        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgArqueraIlustracion} />
-      </div>
+      <ClassBodyArt playerClass={player.playerClass} />
       <div className="absolute contents left-[16px] top-[235px]" data-node-id="428:3837" data-name="Tienda y amigos">
         <button type="button" className={`xek-storefront absolute z-[9] content-stretch flex h-[46px] items-center justify-center left-[333px] pl-[10px] pr-[9px] py-[7px] rounded-[13px] top-[235px] w-[51px]${shopOpen ? ' bg-[#4b6dfe]' : ' bg-[#bad3ff]'}`} data-node-id="613:4451" aria-label="Tienda" aria-pressed={shopOpen} onClick={toggleShop}>
           <div className="relative shrink-0 size-[32px]" data-node-id="613:4452" data-name="Storefront">

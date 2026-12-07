@@ -3,10 +3,10 @@ import { Link, useOutletContext } from 'react-router-dom'
 import ShopSheet from '../components/character/ShopSheet.jsx'
 import { useShopOverlay } from '../hooks/useShopOverlay.js'
 import { getJson } from '../services/http.js'
+import ClassBodyArt from '../components/character/ClassBodyArt.jsx'
 import { heather } from '../utils/heather.js'
 import imgUsers from '../assets/xek/battle/users.svg'
 import imgStorefront from '../assets/xek/perfil/storefront.svg'
-import imgArqueraDibujo from '../assets/xek/battle/arquera-dibujo.svg'
 import imgHeart from '../assets/xek/battle/heart.svg'
 import imgGroup122 from '../assets/xek/battle/group122.svg'
 import imgHeart1 from '../assets/xek/battle/heart1.svg'
@@ -43,7 +43,7 @@ export default function BattleDemo() {
   return fight ? (
     <CombateFight onBack={() => setFight(false)} name={h.name} level={h.level} stamina={stats.stamina} />
   ) : (
-    <CombateLobby onFight={() => setFight(true)} h={h} stats={stats} />
+    <CombateLobby onFight={() => setFight(true)} h={h} stats={stats} playerClass={player.playerClass} />
   )
 }
 
@@ -96,7 +96,7 @@ function BattleStatBars({ stats }) {
   )
 }
 
-function CombateLobby({ onFight, h, stats }) {
+function CombateLobby({ onFight, h, stats, playerClass }) {
   const { shopOpen, toggleShop, closeShop } = useShopOverlay('/battle')
   useEffect(() => {
     if (shopOpen) document.querySelector('.xek-battle')?.scrollTo({ top: 0 })
@@ -117,9 +117,7 @@ function CombateLobby({ onFight, h, stats }) {
           </div>
         </Link>
       </div>
-      <div className="absolute left-[89px] top-[275px] z-[1] h-[306px] w-[283px]" data-node-id="415:1982" data-name="Arquera dibujo">
-        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgArqueraDibujo} />
-      </div>
+      <ClassBodyArt playerClass={playerClass} />
       <div className="absolute content-stretch flex flex-col gap-[56px] items-center left-0 top-[275px] w-[401.953px]" data-node-id="428:3291" data-name="Pantalla">
         <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid leading-[0] place-items-start relative shrink-0" data-node-id="428:3285" data-name="Estadísticas personaje">
           <div className="col-1 ml-0 mt-[344px] relative row-1" data-node-id="415:1950" data-name="Stadísticas">

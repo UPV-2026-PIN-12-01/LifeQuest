@@ -1,0 +1,21 @@
+/* Full-body class art. --head-x is the head center as a fraction of image width. */
+.xek-class-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 275px;
+  z-index: 1;
+  height: 306px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.xek-class-body img {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  transform: translateX(calc(-1 * var(--head-x, 0.5) * 100%));
+}
