@@ -442,9 +442,9 @@
 }
 
 .settings-footer {
-  margin-top: -36px;
+  margin-top: 0;
   padding: 40px 20px calc(var(--phone-tab-bar-h) + 16px);
-  border-radius: 90px 90px 0 0;
+  border-radius: 0;
   background: #4b6dfe;
   color: #fff;
 }
