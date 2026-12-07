@@ -253,7 +253,11 @@ export default function FocusPage() {
                 Reset
               </p>
             </button>
-            <button type="button" onClick={handleFinish} className="xek-focus-finish -translate-x-1/2 absolute content-stretch flex h-[80px] items-center justify-center left-[calc(50%+0.5px)] rounded-[48px] top-[759px] w-[361px] border-0 cursor-pointer" data-node-id="454:4234" data-name="atacar" aria-label="Finish" style={{ background: '#ff9924' }} />
+            <button type="button" onClick={handleFinish} className="xek-focus-finish -translate-x-1/2 absolute content-stretch flex h-[80px] items-center justify-center left-[calc(50%+0.5px)] rounded-[48px] top-[759px] w-[361px] border-0 cursor-pointer" data-node-id="454:4234" data-name="atacar" style={{ background: '#ff9924' }}>
+              <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] relative shrink-0 text-[#ffe177] text-[24px] whitespace-nowrap" data-node-id="454:4235" style={{ fontVariationSettings: '"wdth" 100' }}>
+                Finish
+              </p>
+            </button>
           </div>
           <nav className="-translate-x-1/2 absolute h-[62px] left-[calc(50%-0.5px)] top-[768px] w-[341px]" data-node-id="450:4197" data-name="Barra de navegación" aria-label="Navegación principal">
             <div className="absolute bg-[#060071] inset-0 rounded-[61px]" data-node-id="450:4198" />

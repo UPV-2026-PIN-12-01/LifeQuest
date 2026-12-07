@@ -99,19 +99,20 @@
 .xek-perfil-art .xek-logros ul {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .xek-perfil-art .xek-logros li button {
+  box-sizing: border-box;
   display: flex;
   gap: 8px;
   align-items: center;
   width: 100%;
   min-height: 72px;
-  padding: 10px;
+  padding: 10px 12px;
   border-radius: 18px;
   background: #fff;
   color: #060071;
@@ -119,14 +120,28 @@
   cursor: pointer;
 }
 
-.xek-perfil-art .xek-logros li button span {
+.xek-perfil-art .xek-logros li button span,
+.xek-perfil-art .xek-logros-ico {
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   width: 36px;
   height: 36px;
   border-radius: 12px;
   background: #bad3ff;
   font-size: 18px;
+}
+
+.xek-perfil-art .xek-logros-ico img {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.xek-perfil-art .xek-logros li button strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .xek-perfil-art .xek-logros-modal {
@@ -144,4 +159,235 @@
   background: #ff9924;
   color: #fff;
   cursor: pointer;
+}
+
+.xek-perfil.is-shop .xek-perfil-art {
+  height: 1902px;
+}
+.xek-perfil.is-shop .xek-perfil-scale {
+  height: calc(1902 / 402 * var(--phone-width));
+}
+
+.xek-perfil.is-shop [data-name='Deslizables'] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.xek-perfil.is-inventory .xek-perfil-art {
+  height: 1472px;
+}
+.xek-perfil.is-inventory .xek-perfil-scale {
+  height: calc(1472 / 402 * var(--phone-width));
+}
+.xek-perfil.is-dashboard .xek-perfil-art {
+  height: 2062px;
+}
+.xek-perfil.is-dashboard .xek-perfil-scale {
+  height: calc(2062 / 402 * var(--phone-width));
+}
+
+.xek-perfil.is-inventory [data-name='Deslizables'],
+.xek-perfil.is-dashboard [data-name='Deslizables'],
+.xek-perfil.is-logros [data-name='Deslizables'],
+.xek-perfil.is-inventory [data-name='Arquera ilustración'],
+.xek-perfil.is-dashboard [data-name='Arquera ilustración'],
+.xek-perfil.is-logros [data-name='Arquera ilustración'],
+.xek-perfil.is-inventory [data-name='Tienda y amigos'],
+.xek-perfil.is-dashboard [data-name='Tienda y amigos'],
+.xek-perfil.is-logros [data-name='Tienda y amigos'] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.xek-perfil.is-logros {
+  overflow: hidden;
+}
+.xek-perfil.is-logros .xek-perfil-art,
+.xek-perfil.is-logros .xek-perfil-scale {
+  height: 100%;
+  overflow: hidden;
+}
+
+.xek-perfil.is-logros [data-node-id='I415:1746;217:783'],
+.xek-perfil.is-logros [data-node-id='I415:1746;217:793'] {
+  visibility: hidden;
+}
+
+.xek-perfil-settings {
+  z-index: 9;
+}
+
+.xek-perfil-art .xek-friends-hit,
+.xek-perfil-art button.xek-storefront {
+  z-index: 11;
+  pointer-events: auto;
+}
+
+.xek-perfil-art button.xek-storefront {
+  background: #bad3ff;
+  cursor: pointer;
+}
+
+.xek-perfil-art button.xek-storefront[aria-pressed='true'] {
+  background: #4b6dfe;
+}
+
+.xek-perfil-dismiss {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 8;
+  width: 402px;
+  height: 123px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.xek-perfil-inventory {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 6;
+  width: 402px;
+  height: 1472px;
+}
+
+.xek-perfil-inventory-collapse {
+  position: absolute;
+  left: 320px;
+  top: 188px;
+  z-index: 7;
+  width: 56px;
+  height: 44px;
+}
+
+.xek-perfil-art .character-figma-inventory {
+  position: absolute;
+  left: 0;
+  top: 307px;
+  z-index: 6;
+  width: 402px;
+  color: #fff;
+}
+
+.xek-perfil-dashboard {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 6;
+  width: 402px;
+  height: 2062px;
+}
+
+.xek-perfil-art .xek-dashboard,
+.xek-perfil-art .xek-dashboard-scale,
+.xek-perfil-art .xek-dashboard-art {
+  width: 402px;
+  height: 2062px;
+  overflow: visible;
+  background: transparent;
+  transform: none;
+}
+
+.xek-perfil-art .xek-dashboard [data-name='heather'] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.xek-perfil-logros-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.xek-perfil-logros-hill {
+  position: absolute;
+  left: -268px;
+  top: 123px;
+  z-index: 0;
+  width: 1182px;
+  height: 1182px;
+  border-radius: 50%;
+  background: #fff38c;
+  pointer-events: none;
+}
+
+.xek-perfil-logros-title {
+  position: absolute;
+  right: 32px;
+  top: 168px;
+  z-index: 6;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.xek-perfil.is-logros .xek-logros-count span:first-child {
+  display: none;
+}
+
+.xek-perfil.is-logros .xek-logros,
+.xek-perfil.is-logros .xek-logros.is-expanded {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 212px;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
+  padding: 0 4px calc(var(--phone-tab-reserve) + 24px);
+  border-radius: 0;
+  background: #fff38c;
+  pointer-events: auto;
+}
+
+.xek-perfil.is-logros .xek-logros-hit {
+  display: none;
+}
+
+.xek-perfil.is-logros .xek-logros-count,
+.xek-perfil.is-logros .xek-logros.is-expanded .xek-logros-count {
+  position: static;
+  z-index: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-start;
+  flex-shrink: 0;
+  gap: 6px;
+  margin: 0 8px 20px;
+  padding: 0 0 8px;
+  font-size: 24px;
+  font-weight: 600;
+  text-align: right;
+  background: transparent;
+}
+
+.xek-perfil.is-logros .xek-logros-count span:last-child {
+  font-size: 16px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.xek-perfil.is-logros .xek-logros ul {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #fff38c;
+  -webkit-overflow-scrolling: touch;
+}
+
+.xek-perfil.is-logros .xek-logros li {
+  background: transparent;
 }

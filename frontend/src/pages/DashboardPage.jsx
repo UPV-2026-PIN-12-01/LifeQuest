@@ -38,7 +38,7 @@ function chartBars(xpByDay) {
   })
 }
 
-export default function DashboardPage() {
+export default function DashboardPage({ embedded = false, onLogros }) {
   const { player } = useOutletContext()
   const [adding, setAdding] = useState(false)
   const [logrosOpen, setLogrosOpen] = useState(false)
@@ -50,9 +50,10 @@ export default function DashboardPage() {
     getChallenges(false).then((items) => setChallengeCount(items.length)).catch(() => {})
   }, [])
   return (
-    <div className="xek-dashboard">
+    <div className={`xek-dashboard${embedded ? ' is-sheet' : ''}`}>
       <div className="xek-dashboard-scale">
         <div className="xek-dashboard-art" data-node-id="415:2564" data-name="Perfil - dashboard">
+      {embedded ? null : (
 <div className="absolute h-[133px] left-[16px] top-[67px] w-[370px]" data-node-id="415:2598" data-name="heather">
         <Link to="/character" className="xek-heather-profile" aria-label="Perfil" />
         <div className="[word-break:break-word] absolute content-stretch flex flex-col inset-[11.28%_58.11%_55.64%_25.95%] items-start leading-[normal]" data-node-id="I415:2598;217:779">
@@ -110,7 +111,8 @@ export default function DashboardPage() {
           <img alt="" className="absolute left-[10px] top-[11px] h-[20px] w-[22px] max-w-none" src={imgVector} />
         </Link>
       </div>
-      <div className="absolute h-[1791.5px] left-[-65px] top-[123px] w-[514px]" data-node-id="415:2602" data-name="Pradera dashboard">
+      )}
+      <div className={`absolute h-[1791.5px] left-[-65px] w-[514px] ${embedded ? 'top-0' : 'top-[123px]'}`} data-node-id="415:2602" data-name="Pradera dashboard">
         <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgPraderaDashboard} />
       </div>
       <div className="[word-break:break-word] absolute contents font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] left-[151px] text-white top-[185px] whitespace-nowrap" data-node-id="458:3877" data-name="Títulos">
@@ -121,6 +123,7 @@ export default function DashboardPage() {
           Dashboard
         </p>
       </div>
+      {embedded ? null : (
       <div className="absolute contents left-0 top-[1776px]" data-node-id="458:3879" data-name="Logros">
         <div className="absolute h-[286px] left-0 top-[1776px] w-[403px]" data-node-id="415:2608" data-name="Union">
           <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgUnion} />
@@ -132,9 +135,10 @@ export default function DashboardPage() {
           type="button"
           className="xek-dashboard-logros-open"
           aria-label="Logros"
-          onClick={() => setLogrosOpen(true)}
+          onClick={() => (onLogros ? onLogros() : setLogrosOpen(true))}
         />
       </div>
+      )}
       <div className="-translate-x-1/2 absolute contents left-[calc(50%+5.12px)] top-[240px]" data-node-id="415:2611" data-name="Dashboard">
         <div className="-translate-x-1/2 absolute contents left-[calc(50%+89px)] top-[1622.29px]" data-node-id="415:2663" data-name="No superados">
           <div className="-translate-x-1/2 absolute bg-[#ff9924] h-[113px] left-[calc(50%+89px)] rounded-[21px] top-[1622.29px] w-[188px]" data-node-id="415:2664" />
@@ -294,14 +298,14 @@ export default function DashboardPage() {
           </p>
         </div>
       </div>
-      {logrosOpen ? (
+      {embedded || !logrosOpen ? null : (
         <div className="xek-dashboard-logros-layer">
           <button type="button" className="xek-dashboard-logros-dismiss" onClick={() => setLogrosOpen(false)}>
             Cerrar
           </button>
           <LogrosSheet />
         </div>
-      ) : null}
+      )}
       {adding ? (
         <TaskFormModal
           player={player}

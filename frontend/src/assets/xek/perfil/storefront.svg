@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g id="MarketStall" fill="#060071">
+    <path d="M9.54 0.35 L11.96 0.35 L6.62 8.33 L6.62 9.33 A2.705 2.09 0 0 1 1.21 9.33 L1.21 8.33 Z"/>
+    <path d="M14.62 0.35 L17.29 0.35 L19.71 8.33 L19.71 9.33 A3.795 2.09 0 0 1 12.12 9.33 L12.12 8.33 Z"/>
+    <path d="M19.96 0.35 L22.29 0.35 L30.71 8.33 L30.71 9.33 A2.71 2.09 0 0 1 25.29 9.33 L25.29 8.33 Z"/>
+    <rect x="3.38" y="12.17" width="1.83" height="7.08"/>
+    <rect x="26.62" y="12.17" width="1.83" height="7.08"/>
+    <rect x="1.54" y="19.33" width="28.75" height="1.84" rx="0.92"/>
+    <rect x="2.88" y="22.08" width="8.33" height="7.17"/>
+    <rect x="12.04" y="22.08" width="7.75" height="7.17"/>
+    <rect x="20.62" y="22.08" width="8.34" height="7.17"/>
+    <rect x="1.54" y="30.08" width="28.75" height="1.84" rx="0.92"/>
+  </g>
+</svg>

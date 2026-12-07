@@ -91,6 +91,7 @@
 .phone-app-body > .xek-inventario,
 .phone-app-body > .xek-tienda,
 .phone-app-body > .xek-dashboard,
+.phone-app-body > .xek-dashboard-sheet,
 .phone-app-body > .xek-chat,
 .phone-app-body > .guide-page.xek-chat {
   height: 100%;
@@ -143,15 +144,15 @@
 
 .phone-tab-icons {
   position: absolute;
-  inset: 25.31% 8.78% 28.31% 10.37%;
+  inset: 16% 8% 16% 8%;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
 .phone-tab {
-  width: 28px;
-  height: 29px;
+  width: 32px;
+  height: 32px;
   display: grid;
   place-items: center;
   border: 0;
@@ -169,8 +170,8 @@
 .phone-tab.is-active::before {
   content: '';
   position: absolute;
-  width: 42px;
-  height: 42px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   background: #fff;
   left: 50%;
@@ -180,10 +181,17 @@
 }
 
 .phone-tab svg {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   fill: currentColor;
+  fill-rule: evenodd;
+  stroke: none;
   display: block;
+}
+
+.phone-tab.is-chat svg {
+  width: 30px;
+  height: 26px;
 }
 
 .phone-tab-label {

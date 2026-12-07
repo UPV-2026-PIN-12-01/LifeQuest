@@ -11,15 +11,15 @@
 }
 
 .xek-signup-label-1 {
-  top: calc(100% * 578 / 949);
+  top: calc(100% * 586 / 949);
 }
 
 .xek-signup-label-2 {
-  top: calc(100% * 654 / 949);
+  top: calc(100% * 667 / 949);
 }
 
 .xek-signup-label-3 {
-  top: calc(100% * 730 / 949);
+  top: calc(100% * 748 / 949);
 }
 
 .xek-signup-input {
@@ -41,15 +41,15 @@
 }
 
 .xek-signup-input-1 {
-  top: calc(100% * 598 / 949);
+  top: calc(100% * 606 / 949);
 }
 
 .xek-signup-input-2 {
-  top: calc(100% * 674 / 949);
+  top: calc(100% * 687 / 949);
 }
 
 .xek-signup-input-3 {
-  top: calc(100% * 750 / 949);
+  top: calc(100% * 768 / 949);
 }
 
 .xek-signup-input::placeholder {
@@ -68,7 +68,7 @@
 .xek-signup-error {
   position: absolute;
   left: 50%;
-  top: calc(100% * 796 / 949);
+  top: calc(100% * 814 / 949);
   z-index: 2;
   width: calc(100% * 294 / 402);
   margin: 0;
@@ -79,102 +79,16 @@
   text-align: center;
 }
 
-/* Character step — no Figma frame. 402×887 using login landscape + perfil/ranking language. */
-.xek-character {
-  height: 100%;
-  overflow: hidden;
-  background: #fff;
-  font-family: 'Instrument Sans', system-ui, sans-serif;
-  font-variation-settings: 'wdth' 100;
-  color: #060071;
-}
-
-.xek-character-scale {
-  width: var(--phone-width);
-  height: 100%;
-  overflow: hidden;
-  background: #fff;
-}
-
-.xek-character-art {
-  position: relative;
-  width: 402px;
-  height: 887px;
-  overflow: hidden;
-  background: #fff;
-  transform: scale(calc(var(--phone-width) / 402px));
-  transform-origin: top left;
-}
-
-.xek-character-art input,
-.xek-character-art button {
-  font-family: inherit;
-  font-variation-settings: 'wdth' 100;
-}
-
-.xek-character-montanas {
-  position: absolute;
-  left: -1px;
-  top: 168px;
-  width: 405px;
-  height: 332px;
-}
-
-.xek-character-pradera {
-  position: absolute;
-  left: 0;
-  top: 372px;
-  width: 407px;
-  height: 596px;
-}
-
-.xek-character-montanas img,
-.xek-character-pradera img,
-.xek-character-logo img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  display: block;
-}
-
-.xek-character-logo {
-  position: absolute;
-  left: 124px;
-  top: 18px;
-  width: 154px;
-  height: 54px;
-  z-index: 2;
-}
-
-.xek-character-hero {
-  position: absolute;
-  left: 50%;
-  top: 148px;
-  z-index: 3;
-  width: 156px;
-  height: 156px;
-  transform: translateX(-50%);
-}
-
-.xek-character-hero img {
-  width: 156px;
-  height: 156px;
-  max-width: none;
-  display: block;
-  object-fit: cover;
-}
-
+/* Character step — same xek-login shell; only the yellow band changes. */
 .xek-character-back {
   position: absolute;
-  left: 28px;
-  top: 52px;
+  left: calc(100% * 16 / 402);
+  top: 8.43%;
   z-index: 4;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: calc(100% * 44 / 402);
+  height: 8.96%;
   padding: 0;
   border: 0;
   background: transparent;
@@ -185,6 +99,31 @@
   display: block;
   width: 11px;
   height: 21px;
+  max-width: none;
+  transform: rotate(180deg);
+}
+
+/* Same row as Registrarte; do not change .xek-login-submit. */
+.xek-character-back-cta {
+  position: absolute;
+  top: calc(100% * 828 / 949);
+  left: calc(50% - 100% * 130 / 402);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: calc(100% * 36 / 402);
+  height: calc(100% * 37 / 949);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.xek-character-back-cta img {
+  display: block;
+  width: 9px;
+  height: 17px;
+  max-width: none;
   transform: rotate(180deg);
 }
 
@@ -192,7 +131,8 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 390px;
+  /* Same Y as .xek-login-filtro on Registrarte. */
+  top: 55.32%;
   z-index: 2;
   margin: 0;
   font-size: 20px;
@@ -206,24 +146,25 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 418px;
+  top: calc(100% * 557 / 949);
   z-index: 2;
   margin: 0;
   font-size: 13px;
   font-weight: 600;
+  line-height: normal;
   text-align: center;
   color: #060071;
 }
 
 .xek-character-classes {
   position: absolute;
-  top: 444px;
+  top: calc(100% * 591 / 949);
   left: 50%;
   z-index: 2;
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: 10px;
-  width: 294px;
+  width: calc(100% * 294 / 402);
   transform: translateX(-50%);
 }
 
@@ -244,8 +185,8 @@
 }
 
 .xek-character-classes img {
-  width: 79px;
-  height: 79px;
+  width: calc(79 / 402 * var(--phone-width));
+  height: calc(79 / 402 * var(--phone-width));
   border-radius: 50%;
   object-fit: cover;
   pointer-events: none;
@@ -259,34 +200,36 @@
 
 .xek-character-stats {
   position: absolute;
-  left: 54px;
-  right: 54px;
-  top: 556px;
+  left: calc(50% - 100% * 147 / 402);
+  right: calc(50% - 100% * 147 / 402);
+  top: calc(100% * 706 / 949);
   z-index: 2;
   margin: 0;
   font-size: 13px;
   font-weight: 600;
+  line-height: normal;
   text-align: center;
   color: #4b6dfe;
 }
 
 .xek-character-name-label {
   position: absolute;
-  left: 54px;
-  top: 586px;
+  left: calc(50% - 100% * 144 / 402);
+  top: calc(100% * 742 / 949);
   z-index: 2;
   font-size: 13px;
   font-weight: 600;
+  line-height: normal;
   color: #060071;
 }
 
 .xek-character-name-input {
   position: absolute;
-  top: 610px;
-  left: 50%;
+  top: calc(100% * 762 / 949);
+  left: calc(50% + 100% * 3 / 402);
   z-index: 2;
-  width: 294px;
-  height: 48px;
+  width: calc(100% * 294 / 402);
+  height: calc(100% * 48 / 949);
   transform: translateX(-50%);
   padding: 0 20px;
   border: 1px solid #060071;
@@ -311,46 +254,13 @@
 .xek-character-error {
   position: absolute;
   left: 50%;
-  top: 664px;
+  top: calc(100% * 810 / 949);
   z-index: 2;
-  width: 294px;
+  width: calc(100% * 294 / 402);
   margin: 0;
   transform: translateX(-50%);
   font-size: 12px;
   font-weight: 600;
   color: #b42318;
   text-align: center;
-}
-
-.xek-character-submit {
-  position: absolute;
-  top: 728px;
-  left: 50%;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  width: 196px;
-  padding: 10px;
-  transform: translateX(-50%);
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.xek-character-submit span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 37px;
-  border-radius: 36px;
-  background: #060071;
-  color: #fff;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.xek-character-submit:disabled {
-  opacity: 0.6;
 }

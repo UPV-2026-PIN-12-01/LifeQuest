@@ -28,6 +28,42 @@
 .xek-dashboard-art * {
   font-family: 'Instrument Sans', system-ui, sans-serif !important;
 }
+.xek-dashboard.is-sheet,
+.xek-dashboard.is-sheet .xek-dashboard-scale,
+.xek-dashboard.is-sheet .xek-dashboard-art {
+  background: #4b6dfe;
+}
+
+.xek-dashboard.is-sheet {
+  height: auto;
+  overflow: visible;
+}
+
+.xek-dashboard.is-sheet .xek-dashboard-scale {
+  height: calc(1760 / 402 * var(--phone-width));
+}
+
+.xek-dashboard.is-sheet .xek-dashboard-art {
+  height: 1760px;
+}
+
+.xek-dashboard.is-sheet .xek-dashboard-art [data-name='Pradera dashboard'] {
+  top: 0;
+}
+
+.xek-dashboard-sheet {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #4b6dfe;
+}
+
+.xek-dashboard-logros-follow {
+  padding: calc(140 / 402 * var(--phone-width) + 12px) 16px calc(var(--phone-tab-reserve) + 20px);
+  border-radius: 48px 48px 0 0;
+  background: #f3e56a;
+}
+
 .xek-dashboard-art img {
   max-width: none;
 }

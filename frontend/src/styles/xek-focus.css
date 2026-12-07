@@ -19,10 +19,6 @@
   box-shadow: none;
 }
 
-:root:has(.xek-focus) .phone-tab-bar {
-  display: block;
-}
-
 .xek-focus {
   height: 100%;
   overflow-x: hidden;
@@ -134,7 +130,12 @@
 .xek-focus-art [data-name='atacar'],
 .xek-focus-finish {
   border-radius: 48px;
-  z-index: 1;
+  z-index: 7;
+  color: #ffe177;
+}
+
+.xek-focus-finish p {
+  color: #ffe177;
 }
 
 .xek-focus-art [data-name='Barra de navegación'],

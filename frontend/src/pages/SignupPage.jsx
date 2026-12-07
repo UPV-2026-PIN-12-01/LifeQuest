@@ -180,36 +180,55 @@ export default function SignupPage() {
     )
   }
 
-  if (signupStep === 'character') {
-    return (
-      <PhoneShell>
-        <XekCharacterStep
-          playerName={playerName}
-          playerClass={playerClass}
-          errors={errors}
-          submitting={submitting}
-          onPlayerNameChange={handlePlayerNameChange}
-          onClassChange={setPlayerClass}
-          onBackToAccount={() => setSignupStep('account')}
-          onSubmit={handleSignupSubmit}
-        />
-      </PhoneShell>
-    )
-  }
-
   return (
     <PhoneShell>
-      <XekSignup
-        username={username}
-        email={email}
-        password={password}
-        errors={errors}
-        submitting={submitting}
-        onFieldChange={handleFieldChange}
-        onAccountNext={handleAccountNext}
-        onLogin={showLogin}
-      />
+      <div className="xek-login">
+        <form
+          className="xek-login-art"
+          onSubmit={signupStep === 'character' ? handleSignupSubmit : handleAccountNext}
+          noValidate
+        >
+          <XekLoginLandscape />
+          {signupStep === 'character' ? (
+            <XekCharacterStep
+              playerName={playerName}
+              playerClass={playerClass}
+              errors={errors}
+              submitting={submitting}
+              onPlayerNameChange={handlePlayerNameChange}
+              onClassChange={setPlayerClass}
+              onBackToAccount={() => setSignupStep('account')}
+            />
+          ) : (
+            <XekSignup
+              username={username}
+              email={email}
+              password={password}
+              errors={errors}
+              submitting={submitting}
+              onFieldChange={handleFieldChange}
+              onLogin={showLogin}
+            />
+          )}
+        </form>
+      </div>
     </PhoneShell>
+  )
+}
+
+function XekLoginLandscape() {
+  return (
+    <>
+      <div className="xek-login-montanas" aria-hidden="true">
+        <img alt="" src={montanas} />
+      </div>
+      <div className="xek-login-pradera" aria-hidden="true">
+        <img alt="" src={pradera} />
+      </div>
+      <div className="xek-login-logo">
+        <img alt="xek." src={logo} />
+      </div>
+    </>
   )
 }
 
@@ -229,15 +248,7 @@ function XekLogin({
   return (
     <div className="xek-login">
       <form className="xek-login-art" onSubmit={onSubmit} noValidate>
-        <div className="xek-login-montanas" aria-hidden="true">
-          <img alt="" src={montanas} />
-        </div>
-        <div className="xek-login-pradera" aria-hidden="true">
-          <img alt="" src={pradera} />
-        </div>
-        <div className="xek-login-logo">
-          <img alt="xek." src={logo} />
-        </div>
+        <XekLoginLandscape />
         <div className="xek-login-filtro" role="tablist" aria-label="Acceso">
           <button
             type="button"
@@ -285,7 +296,6 @@ function XekLogin({
           disabled={submitting}
           className="xek-login-input-password"
         />
-        <p className="xek-login-forgot">¿Has olvidado tu contraseña?</p>
         {error && (
           <p className="xek-login-error" role="alert">
             {error}
@@ -306,7 +316,6 @@ function XekSignup({
   errors,
   submitting,
   onFieldChange,
-  onAccountNext,
   onLogin,
 }) {
   const usernameId = useId()
@@ -315,91 +324,79 @@ function XekSignup({
   const accountAlert = errors.form || errors.username || errors.email || errors.password
 
   return (
-    <div className="xek-login">
-      <form className="xek-login-art" onSubmit={onAccountNext} noValidate>
-
-        <div className="xek-login-montanas" aria-hidden="true">
-          <img alt="" src={montanas} />
-        </div>
-        <div className="xek-login-pradera" aria-hidden="true">
-          <img alt="" src={pradera} />
-        </div>
-        <div className="xek-login-logo">
-          <img alt="xek." src={logo} />
-        </div>
-        <div className="xek-login-filtro" role="tablist" aria-label="Acceso">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={false}
-            className="xek-login-filtro-tab"
-            onClick={onLogin}
-          >
-            Iniciar sesión
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected
-            className="xek-login-filtro-tab is-active"
-          >
-            Registrarte
-          </button>
-        </div>
-        <label htmlFor={usernameId} className="xek-signup-label xek-signup-label-1">
-          Usuario
-        </label>
-        <input
-          id={usernameId}
-          name="username"
-          type="text"
-          autoComplete="username"
-          placeholder="tu nombre de cuenta"
-          value={username}
-          onChange={(event) => onFieldChange('username', event.target.value)}
-          disabled={submitting}
-          aria-invalid={Boolean(errors.username)}
-          className="xek-signup-input xek-signup-input-1"
-        />
-        <label htmlFor={emailId} className="xek-signup-label xek-signup-label-2">
-          Email
-        </label>
-        <input
-          id={emailId}
-          name="email"
-          type="email"
-          autoComplete="email"
-          placeholder="tu@email.com"
-          value={email}
-          onChange={(event) => onFieldChange('email', event.target.value)}
-          disabled={submitting}
-          aria-invalid={Boolean(errors.email)}
-          className="xek-signup-input xek-signup-input-2"
-        />
-        <label htmlFor={passwordId} className="xek-signup-label xek-signup-label-3">
-          Contraseña
-        </label>
-        <input
-          id={passwordId}
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          placeholder="·······"
-          value={password}
-          onChange={(event) => onFieldChange('password', event.target.value)}
-          disabled={submitting}
-          aria-invalid={Boolean(errors.password)}
-          className="xek-signup-input xek-signup-input-3"
-        />
-        {accountAlert ? (
-          <p className="xek-signup-error" role="alert">
-            {accountAlert}
-          </p>
-        ) : null}
-        <button type="submit" disabled={submitting} className="xek-login-submit">
-          <span>Siguiente</span>
+    <>
+      <div className="xek-login-filtro" role="tablist" aria-label="Acceso">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={false}
+          className="xek-login-filtro-tab"
+          onClick={onLogin}
+        >
+          Iniciar sesión
         </button>
-      </form>
-    </div>
+        <button
+          type="button"
+          role="tab"
+          aria-selected
+          className="xek-login-filtro-tab is-active"
+        >
+          Registrarte
+        </button>
+      </div>
+      <label htmlFor={usernameId} className="xek-signup-label xek-signup-label-1">
+        Usuario
+      </label>
+      <input
+        id={usernameId}
+        name="username"
+        type="text"
+        autoComplete="username"
+        placeholder="tu nombre de cuenta"
+        value={username}
+        onChange={(event) => onFieldChange('username', event.target.value)}
+        disabled={submitting}
+        aria-invalid={Boolean(errors.username)}
+        className="xek-signup-input xek-signup-input-1"
+      />
+      <label htmlFor={emailId} className="xek-signup-label xek-signup-label-2">
+        Email
+      </label>
+      <input
+        id={emailId}
+        name="email"
+        type="email"
+        autoComplete="email"
+        placeholder="tu@email.com"
+        value={email}
+        onChange={(event) => onFieldChange('email', event.target.value)}
+        disabled={submitting}
+        aria-invalid={Boolean(errors.email)}
+        className="xek-signup-input xek-signup-input-2"
+      />
+      <label htmlFor={passwordId} className="xek-signup-label xek-signup-label-3">
+        Contraseña
+      </label>
+      <input
+        id={passwordId}
+        name="password"
+        type="password"
+        autoComplete="new-password"
+        placeholder="·······"
+        value={password}
+        onChange={(event) => onFieldChange('password', event.target.value)}
+        disabled={submitting}
+        aria-invalid={Boolean(errors.password)}
+        className="xek-signup-input xek-signup-input-3"
+      />
+      {accountAlert ? (
+        <p className="xek-signup-error" role="alert">
+          {accountAlert}
+        </p>
+      ) : null}
+      <button type="submit" disabled={submitting} className="xek-login-submit">
+        <span>Siguiente</span>
+      </button>
+    </>
   )
 }

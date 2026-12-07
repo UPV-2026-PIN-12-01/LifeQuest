@@ -121,12 +121,12 @@
 }
 
 .xek-login-label-email {
-  top: calc(100% * 605 / 949);
+  top: calc(100% * 610 / 949);
   left: calc(50% - 100% * 144 / 402);
 }
 
 .xek-login-label-password {
-  top: calc(100% * 692 / 949);
+  top: calc(100% * 719 / 949);
   left: calc(50% - 100% * 145 / 402);
 }
 
@@ -149,12 +149,12 @@
 }
 
 .xek-login-input-email {
-  top: calc(100% * 629 / 949);
+  top: calc(100% * 634 / 949);
   left: calc(50% + 100% * 3 / 402);
 }
 
 .xek-login-input-password {
-  top: calc(100% * 718 / 949);
+  top: calc(100% * 743 / 949);
   left: calc(50% + 100% * 2 / 402);
   padding: 0 22px 6px;
   font-size: 36px;
@@ -177,27 +177,10 @@
   letter-spacing: 0;
 }
 
-.xek-login-forgot {
-  position: absolute;
-  top: calc(100% * 776 / 949);
-  left: calc(50% - 100% * 3 / 402);
-  z-index: 2;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #060071;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: normal;
-  white-space: nowrap;
-  cursor: default;
-}
-
 .xek-login-error {
   position: absolute;
   left: 50%;
-  top: calc(100% * 796 / 949);
+  top: calc(100% * 800 / 949);
   z-index: 2;
   width: calc(100% * 294 / 402);
   margin: 0;

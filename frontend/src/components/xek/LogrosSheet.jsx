@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { claimAchievement, getAchievements } from '../../services/achievements.js'
+import imgTrophy from '../../assets/xek/perfil/trophy.svg'
 
 export default function LogrosSheet({ startOpen = false }) {
   const [achievements, setAchievements] = useState([])
@@ -55,7 +56,9 @@ export default function LogrosSheet({ startOpen = false }) {
         {achievements.map((item) => (
           <li key={item.id}>
             <button type="button" onClick={() => setSelected(item)}>
-              <span>{item.unlocked ? item.icon : '🔒'}</span>
+              <span className="xek-logros-ico">
+                <img alt="" src={imgTrophy} />
+              </span>
               <strong>{item.name}</strong>
             </button>
           </li>

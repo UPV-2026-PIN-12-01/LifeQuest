@@ -155,32 +155,13 @@ export default function GuidePage() {
   useEffect(() => {
     let cancelled = false
     listChatThreads()
-      .then(async (list) => {
+      .then((list) => {
         if (cancelled) return
         const saved = (Array.isArray(list) ? list : []).map(threadFromSummary)
-        if (saved.length === 0) {
-          const created = newThread(`local-${localSeq.current + 1}`)
-          localSeq.current += 1
-          setThreads([created])
-          setActiveId(created.id)
-          return
-        }
-        setThreads(saved)
-        setActiveId(saved[0].id)
-        try {
-          const detail = await loadChatThread(saved[0].id)
-          if (cancelled) return
-          setThreads((current) => current.map((item) => (
-            item.id === saved[0].id ? threadFromDetail(detail) : item
-          )))
-        } catch (error) {
-          if (cancelled) return
-          if (error?.status === 401) {
-            navigate('/login', { replace: true })
-            return
-          }
-          markLoadFailed(saved[0].id, error)
-        }
+        const created = newThread(`local-${localSeq.current + 1}`)
+        localSeq.current += 1
+        setThreads([created, ...saved])
+        setActiveId(created.id)
       })
       .catch((error) => {
         if (cancelled) return

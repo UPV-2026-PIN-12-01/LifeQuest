@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
+import ShopSheet from '../components/character/ShopSheet.jsx'
+import { useShopOverlay } from '../hooks/useShopOverlay.js'
 import { getJson } from '../services/http.js'
 import { heather } from '../utils/heather.js'
 import imgUsers from '../assets/xek/battle/users.svg'
-import imgCastleTurret from '../assets/xek/battle/castle-turret.svg'
+import imgStorefront from '../assets/xek/perfil/storefront.svg'
 import imgBannerCombate from '../assets/xek/battle/banner-combate.svg'
 import imgArqueraDibujo from '../assets/xek/battle/arquera-dibujo.svg'
 import imgHeart from '../assets/xek/battle/heart.svg'
@@ -96,21 +98,25 @@ function BattleStatBars({ stats }) {
 }
 
 function CombateLobby({ onFight, h, stats }) {
+  const { shopOpen, toggleShop, closeShop } = useShopOverlay('/battle')
+  useEffect(() => {
+    if (shopOpen) document.querySelector('.xek-battle')?.scrollTo({ top: 0 })
+  }, [shopOpen])
   return (
-    <div className="xek-battle">
+    <div className={`xek-battle${shopOpen ? ' is-shop' : ''}`}>
       <div className="xek-battle-scale">
         <div className="xek-battle-art" data-node-id="415:1784" data-name="Combate">
-      <div className="absolute content-stretch flex items-center justify-between left-[18px] top-[448px] w-[368px] z-[8]" data-node-id="428:3284" data-name="Amigos y tienda">
+      <div className="absolute content-stretch flex items-center justify-between left-[18px] top-[448px] w-[368px] z-[9]" data-node-id="428:3284" data-name="Amigos y tienda">
         <Link to="/friends" className="bg-[#bad3ff] content-stretch flex h-[46px] items-start pl-[10px] pr-[9px] py-[7px] relative rounded-[13px] shrink-0 w-[51px]" data-node-id="415:1787" aria-label="Amigos">
           <div className="relative shrink-0 size-[32px]" data-node-id="415:1788" data-name="Users">
             <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgUsers} />
           </div>
         </Link>
-        <Link to="/character/inventory" className="bg-[#bad3ff] content-stretch flex h-[46px] items-center justify-center pl-[10px] pr-[9px] py-[7px] relative rounded-[13px] shrink-0 w-[51px]" data-node-id="613:4447" aria-label="Inventario">
-          <div className="relative shrink-0 size-[32px]" data-node-id="613:4448" data-name="CastleTurret">
-            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCastleTurret} />
+        <button type="button" className={`xek-storefront content-stretch flex h-[46px] items-center justify-center pl-[10px] pr-[9px] py-[7px] relative rounded-[13px] shrink-0 w-[51px]${shopOpen ? ' bg-[#4b6dfe]' : ' bg-[#bad3ff]'}`} data-node-id="613:4447" aria-label="Tienda" aria-pressed={shopOpen} onClick={toggleShop}>
+          <div className="relative shrink-0 size-[32px]" data-node-id="613:4448" data-name="Storefront">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgStorefront} />
           </div>
-        </Link>
+        </button>
       </div>
       <div className="absolute content-stretch flex flex-col gap-[56px] items-center left-0 top-[249px] w-[401.953px]" data-node-id="428:3291" data-name="Pantalla">
         <div className="h-[147px] relative shrink-0 w-[401.953px]" data-node-id="415:2010" data-name="Banner combate">
@@ -436,6 +442,10 @@ function CombateLobby({ onFight, h, stats }) {
           <img alt="" className="absolute left-[10px] top-[11px] h-[20px] w-[22px] max-w-none" src={imgVector} />
         </Link>
       </div>
+      {shopOpen ? (
+        <button type="button" className="xek-shop-dismiss" aria-label="Cerrar" onClick={closeShop} />
+      ) : null}
+      {shopOpen ? <ShopSheet variant="battle" /> : null}
         </div>
       </div>
     </div>

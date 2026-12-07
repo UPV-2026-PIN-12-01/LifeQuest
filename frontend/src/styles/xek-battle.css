@@ -87,6 +87,7 @@
 
 .xek-battle-stats-player {
   gap: 16px;
+  line-height: 1.2;
 }
 
 .xek-battle-stats-grid {
@@ -110,7 +111,7 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 4px;
+  margin-bottom: 8px;
   color: #060071;
   font-size: 13px;
   font-weight: 400;
@@ -278,4 +279,31 @@
 .xek-battle-fight-art button[data-name='atacar'] {
   background: #ff9924;
   border-radius: 48px;
+}
+
+.xek-battle.is-shop .xek-battle-art {
+  height: 2109px;
+}
+
+.xek-battle.is-shop .xek-battle-scale {
+  height: calc(2109 / 402 * var(--phone-width));
+}
+
+.xek-battle.is-shop .xek-shop-dismiss {
+  height: 504px;
+}
+
+.xek-battle.is-shop [data-name='Amigos y tienda'] {
+  z-index: 11;
+  pointer-events: auto;
+}
+
+.xek-battle-art button.xek-storefront {
+  z-index: 11;
+  background: #bad3ff;
+  cursor: pointer;
+}
+
+.xek-battle-art button.xek-storefront[aria-pressed='true'] {
+  background: #4b6dfe;
 }

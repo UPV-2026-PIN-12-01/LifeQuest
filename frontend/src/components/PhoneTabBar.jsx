@@ -4,7 +4,7 @@ const TABS = [
   { to: '/focus', label: 'Focus', icon: HourglassIcon, isActive: isFocusTab },
   { to: '/battle', label: 'Combate', icon: ShieldIcon, isActive: isBattleTab },
   { to: '/home', label: 'Home', icon: HomeIcon, isActive: isHomeTab },
-  { to: '/chat', label: 'Chat', icon: DiamondIcon, isActive: isChatTab },
+  { to: '/chat', label: 'Chat', icon: ChatBubbleIcon, isActive: isChatTab, extraClass: 'is-chat' },
   { to: '/character', label: 'Perfil', icon: PersonIcon, isActive: isProfileTab },
 ]
 
@@ -42,13 +42,18 @@ export default function PhoneTabBar() {
     <nav className="phone-tab-bar" aria-label="Navegación principal">
       <div className="phone-tab-bar-inner">
         <div className="phone-tab-icons">
-          {TABS.map(({ to, label, icon: Icon, isActive }) => {
+          {TABS.map(({ to, label, icon: Icon, isActive, extraClass }) => {
             const active = isActive(pathname)
+            const className = [
+              'phone-tab',
+              extraClass,
+              active ? 'is-active' : '',
+            ].filter(Boolean).join(' ')
             return (
               <Link
                 key={to}
                 to={to}
-                className={active ? 'phone-tab is-active' : 'phone-tab'}
+                className={className}
                 aria-current={active ? 'page' : undefined}
               >
                 <Icon />
@@ -64,40 +69,41 @@ export default function PhoneTabBar() {
 
 function HourglassIcon() {
   return (
-    <svg viewBox="0 0 24 27" aria-hidden="true">
-      <path d="M22.67 23.1c.3.3.5.69.58 1.11.08.42.04.85-.12 1.25-.16.4-.43.73-.78.97-.35.24-.76.36-1.18.36H2.12c-.42 0-.83-.13-1.18-.36-.35-.24-.62-.58-.78-.97-.16-.4-.2-.83-.12-1.25.08-.42.28-.81.58-1.11L10.11 13.81.64 4.53C.33 4.21.12 3.83.04 3.41c-.08-.42-.04-.85.12-1.25.16-.4.43-.73.78-.97C1.29.95 1.7.82 2.12.82H21.17c.42 0 .83.13 1.18.36.35.24.62.58.78.97.16.4.2.83.12 1.25-.08.42-.28.81-.58 1.11L13.17 13.81 22.65 23.08z" />
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6.2 2.3h11.6A1.7 1.7 0 0 1 19.5 4v1.4c0 3.05-3.35 5.15-5.35 6.1v1c2 0.95 5.35 3.05 5.35 6.1V20a1.7 1.7 0 0 1-1.7 1.7H6.2A1.7 1.7 0 0 1 4.5 20v-1.4c0-3.05 3.35-5.15 5.35-6.1v-1C7.85 10.55 4.5 8.45 4.5 5.4V4A1.7 1.7 0 0 1 6.2 2.3z" />
     </svg>
   )
 }
 
 function ShieldIcon() {
   return (
-    <svg viewBox="0 0 25 26" aria-hidden="true">
-      <path d="M24.95 2.08v7.27c0 6.85-3.32 11-6.1 13.27-3 2.45-5.98 3.28-6.11 3.32-.18.05-.37.05-.54 0-.13-.03-3.11-.86-6.11-3.32-2.77-2.27-6.09-6.42-6.09-13.27V2.08c0-.55.22-1.08.61-1.47.39-.39.92-.61 1.47-.61H23.87c.55 0 1.08.22 1.47.61.39.39.61.92.61 1.47z" />
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M11.95 0.9 17 2.72l3.83.82.63.77-.32 8.87-1.04 3.19-1.82 2.59-3.6 2.96-1.91 1.09h-1.22L9.41 21.92 6.5 19.69 4.58 17.5 3.22 14.77 2.54 10.64 2.58 3.95l.59-.41 5.01-1.18L11.91.95z" />
     </svg>
   )
 }
 
 function HomeIcon() {
   return (
-    <svg viewBox="0 0 25 26" aria-hidden="true">
-      <path d="M24.12 12.19v12.19c0 .27-.11.53-.3.72-.19.19-.44.3-.71.3H2.05c-.27 0-.52-.11-.71-.3-.19-.19-.3-.45-.3-.72V12.19c0-.27.05-.53.15-.78.1-.25.25-.47.44-.66L11.68.9c.38-.38.89-.59 1.42-.59s1.04.21 1.42.59l10.05 10.16c.19.19.34.41.44.66.1.25.16.51.15.78z" />
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 1.14 13.14 1.47 21.96 9.44 23.1 10.91 22.72 12.14 21.68 12.43 21.25 12.9v8.68l-.43.71-.8.57h-4.7l-.62-.38-.19-.38V16.7l-.38-.81-.9-.57h-2.57l-.99.62-.38 1.47v4.65l-.57.71H3.94L2.8 22.01 2.61 13.14 2.28 12.38 1.33 12.28 0.9 11.86v-1.28L10.86 1.52 11.95 1.18z" />
     </svg>
   )
 }
 
-function DiamondIcon() {
+function ChatBubbleIcon() {
   return (
-    <svg viewBox="0 0 27 27" aria-hidden="true">
-      <path d="M26.62 13.31c0 .25-.05.5-.14.73-.1.23-.24.44-.41.61L14.65 26.06c-.36.35-.84.55-1.34.55s-.98-.2-1.34-.55L.55 14.65C.2 14.29 0 13.81 0 13.31s.2-.98.55-1.34L12 .55C12.32.2 12.8 0 13.31 0s.98.2 1.34.55l11.42 11.41c.17.18.32.39.41.61.09.23.14.48.14.73z" />
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M7.45 2.2h9.1A6.65 6.5 0 0 1 23.2 8.7v2.05A6.65 6.5 0 0 1 16.55 17.3h-6.05c-1.35 0-2.45.75-3.85 2.95.15-1.85-.05-2.75-.8-3.4A6.65 6.5 0 0 1 .8 10.75V8.7A6.65 6.5 0 0 1 7.45 2.2z" />
     </svg>
   )
 }
 
 function PersonIcon() {
   return (
-    <svg viewBox="0 0 28 28" aria-hidden="true">
-      <circle cx="14" cy="14" r="13.72" />
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="7.15" r="5.15" />
+      <path d="M3.55 21.85c.5-3.55 3.55-6.2 8.45-6.2s7.95 2.65 8.45 6.2z" />
     </svg>
   )
 }

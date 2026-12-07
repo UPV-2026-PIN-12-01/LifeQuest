@@ -265,7 +265,7 @@ export default function HomeLiveAgenda({
         </p>
 
         {groups.length === 0 ? (
-          <p className="xek-home-live-empty">No hay misiones abiertas.</p>
+          <p className="xek-home-pending">No hay misiones abiertas.</p>
         ) : (
           groups.map((group) => (
             <section key={group.key} className="xek-home-group">
@@ -317,7 +317,7 @@ export default function HomeLiveAgenda({
           </header>
           <div className="xek-home-challenge-row">
             {challenges.length === 0 && quests.length === 0 ? (
-              <p className="xek-home-live-empty">Ningún desafío activo.</p>
+              <p className="xek-home-pending">Ningún desafío activo.</p>
             ) : (
               <>
                 {challenges.map((challenge) => (
@@ -350,7 +350,7 @@ export default function HomeLiveAgenda({
             </span>
           </header>
           {goals.length === 0 ? (
-            <p className="xek-home-live-empty">Ningún objetivo activo.</p>
+            <p className="xek-home-pending">Ningún objetivo activo.</p>
           ) : (
             <div className="xek-home-goal-stage">
               <div className="xek-home-goal-row" ref={goalRowRef} onScroll={handleGoalScroll}>

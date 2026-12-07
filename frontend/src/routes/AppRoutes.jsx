@@ -11,9 +11,9 @@ import SignupPage from '../pages/SignupPage.jsx';
 import GoalsPage from '../pages/GoalsPage.jsx';
 import FriendsPage from '../pages/FriendsPage.jsx';
 import FriendProfilePage from '../pages/FriendProfilePage.jsx';
-import DashboardPage from '../pages/DashboardPage.jsx';
 import AchievementsPage from '../pages/AchievementsPage.jsx';
 import BattleDemo from '../pages/BattleDemo.jsx';
+import BattleShopPage from '../pages/BattleShopPage.jsx';
 import FocusPage from '../pages/FocusPage.jsx';
 import RankingPage from '../pages/RankingPage.jsx';
 
@@ -40,9 +40,10 @@ export default function AppRoutes() {
           <Route path="/friends/:friendUserId" element={<FriendProfilePage />} />
           <Route path="/focus" element={<FocusPage />} />
           <Route path="/home" element={<HomePage />} />
-          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/dashboard" element={<Navigate to="/character?sheet=dashboard" replace />} />
           <Route path="/settings" element={<ProfilePage />} />
           <Route path="/battle" element={<BattleDemo />} />
+          <Route path="/battle/shop" element={<BattleShopPage />} />
         </Route>
         <Route path="/profile" element={<Navigate to="/settings" replace />} />
       </Routes>
