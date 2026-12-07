@@ -88,7 +88,12 @@
 .phone-app-body > .xek-inventario,
 .phone-app-body > .xek-tienda,
 .phone-app-body > .xek-dashboard,
-.phone-app-body > .xek-dashboard-sheet,
+.phone-app-body > .xek-dashboard-sheet {
+  height: calc(100% + 32px);
+  padding-bottom: 0;
+  margin-top: -32px;
+}
+
 .phone-app-body > .xek-chat,
 .phone-app-body > .guide-page.xek-chat {
   height: 100%;
