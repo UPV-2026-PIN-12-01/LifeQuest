@@ -46,6 +46,7 @@ public enum PlayerPassives {
             case PlayerClass.knight -> PlayerPassives.STEADY;
             case PlayerClass.archer -> PlayerPassives.QUICK_SHOT;
             case PlayerClass.magician -> PlayerPassives.MAGIC_WISDOM;
+            case PlayerClass.none -> PlayerPassives.NULL;
         };
     }
 }

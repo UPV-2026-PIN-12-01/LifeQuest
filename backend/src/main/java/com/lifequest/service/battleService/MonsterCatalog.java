@@ -29,6 +29,8 @@ public class MonsterCatalog {
 
     public static final double MONSTER_LEVEL_CONVERSOR= 0.4;
 
+    public static final double REWARD_CONVERSOR= 0.35;
+
     public static final int MONSTER_ROAR= 100;
 
     private final Map<Long, MonsterStatsDto> monsterStats = new ConcurrentHashMap<>();
@@ -78,12 +80,12 @@ public class MonsterCatalog {
 
     public Long getXpReward(Long id){
         ensureCatalog();
-        return monsterStats.get(id).getXpReward();
+        return monsterStats.get(id).getXpReward() + (int)(monsterStats.get(id).getLevel()*REWARD_CONVERSOR);
     }
 
     public Long getGoldReward(Long id){
         ensureCatalog();
-        return monsterStats.get(id).getGoldReward();
+        return monsterStats.get(id).getGoldReward() + (int)(monsterStats.get(id).getLevel()*REWARD_CONVERSOR);
     }
 
     private void ensureCatalog() {

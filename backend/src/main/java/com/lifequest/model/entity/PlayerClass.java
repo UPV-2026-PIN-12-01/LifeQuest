@@ -3,7 +3,8 @@ package com.lifequest.model.entity;
 public enum PlayerClass {
 	knight,
 	archer,
-	magician;
+	magician,
+	none;
 
 	public static PlayerClass fromInput(String raw) {
 		if (raw == null || raw.isBlank()) {
@@ -23,6 +24,7 @@ public enum PlayerClass {
 			case knight -> "Guerrero";
 			case archer -> "Arquero";
 			case magician -> "Mago";
+			case none ->"Sin clase";
 		};
 	}
 }

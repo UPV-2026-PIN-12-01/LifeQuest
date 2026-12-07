@@ -58,7 +58,7 @@ public class BattleInventoryService {
 		inventoryRepository.save(potion);
 		return new PotionEffect(
 				catalogItem.getHeal() == null ? 0 : (int)(catalogItem.getHeal()*(1+(character.getLevel()*1.0/10))),
-				catalogItem.getStaminaRestore() == null ? 0 : catalogItem.getStaminaRestore(),
+				catalogItem.getStaminaRestore() == null ? 0 : (int)(catalogItem.getStaminaRestore()*(1+(character.getLevel()*1.0/10))),
 				catalogItem.getName());
 	}
 

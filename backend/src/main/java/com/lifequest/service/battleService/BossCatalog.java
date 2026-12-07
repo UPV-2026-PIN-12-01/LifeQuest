@@ -69,12 +69,12 @@ public class BossCatalog {
 
     public Long getXpReward(Long id){
         ensureCatalog();
-        return bossStats.get(id).getXpReward();
+        return bossStats.get(id).getXpReward() + bossStats.get(id).getLevel();
     }
 
     public Long getGoldReward(Long id){
         ensureCatalog();
-        return bossStats.get(id).getGoldReward();
+        return bossStats.get(id).getGoldReward() + bossStats.get(id).getLevel();
     }
 
     private void ensureCatalog() {

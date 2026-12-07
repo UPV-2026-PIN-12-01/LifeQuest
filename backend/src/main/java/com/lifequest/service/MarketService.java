@@ -240,6 +240,9 @@ public class MarketService {
 				item.getStaminaRestore(),
 				item.getPurchasePrice(),
 				false,
+				item.getPassive(),
+				item.getPassiveDescription(),
+				item.getItemClass().displayName(),
 				1);
 	}
 
@@ -262,6 +265,9 @@ public class MarketService {
 				catalogItem.getStaminaRestore(),
 				catalogItem.getPurchasePrice(),
 				Boolean.TRUE.equals(item.getEquipped()),
+				catalogItem.getPassive(),
+				catalogItem.getPassiveDescription(),
+				catalogItem.getItemClass().displayName(),
 				item.getQuantity());
 	}
 

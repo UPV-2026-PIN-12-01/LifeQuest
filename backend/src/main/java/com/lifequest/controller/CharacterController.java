@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.Valid;
 import com.lifequest.model.entity.CharacterStats;
 import com.lifequest.model.dto.CharacterStatsDto;
+import com.lifequest.model.dto.CharacterStatsResponse;
 import com.lifequest.model.dto.PomodoroXpRequest;
 import com.lifequest.service.CharacterStatsService;
 import com.lifequest.service.UserService;
@@ -30,9 +31,12 @@ public class CharacterController {
 	}
 
 	@GetMapping("/stats")
-	public ResponseEntity<CharacterStats> getCharacterStats(@AuthenticationPrincipal Jwt jwt) {
+	public ResponseEntity<CharacterStatsResponse> getCharacterStats(@AuthenticationPrincipal Jwt jwt) {
 		Long userId = userService.getIdByAuthSubject(jwt.getSubject());
-		return ResponseEntity.ok(characterStatsService.getByUserId(userId));
+		CharacterStatsResponse response = CharacterStatsResponse.from(
+				characterStatsService.getByUserId(userId)
+		);
+		return ResponseEntity.ok(response);
 	}
 
 	@PostMapping("/stats")

@@ -57,6 +57,8 @@ export default function CharacterView({
             xp: characterStats.xpCurrent,
             xpToNext: 2 * characterStats.level + 11,
             knowledge: characterStats.wisdom,
+            passive: characterStats.passive,
+            passiveDescription: characterStats.passiveDescription
           }))
         }
       })
@@ -100,6 +102,10 @@ export default function CharacterView({
   const playerClass =
     PLAYER_CLASS_META[loadedStats?.playerClass] ?? PLAYER_CLASS_META.default
   const objectStats = market?.objectStats ?? {}
+  const playerPassive = loadedStats?.passive
+  const playerPassiveDescription = loadedStats?.passiveDescription
+
+  {console.log(loadedStats)}
 
   function showFeedback(message) {
     setFeedback(message)
@@ -226,6 +232,8 @@ export default function CharacterView({
           avatar={avatar}
           displayName={displayName}
           playerClass={playerClass}
+          passive={playerPassive}
+          passiveDescription={playerPassiveDescription}
         />
       ) : (
         <CharacterInventoryView
