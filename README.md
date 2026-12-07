@@ -8,8 +8,8 @@ Java (Spring Boot) backend + JavaScript (React) frontend.
 
 - **Develop:** https://life-quest-project.vercel.app
   - Temporarily promoted to the production URL
-- **Develop backend UI:** https://lifequest.up.railway.app
-  - [Swagger UI](https://lifequest.up.railway.app/swagger-ui/index.html)
+- **Develop backend UI:** https://lifequest-production-37c3b1cf.up.railway.app
+  - [Swagger UI](https://lifequest-production-37c3b1cf.up.railway.app/swagger-ui/index.html)
 - **Production (`main`):** none yet
   - For showruns we’ll demote develop and put `main` on production
 

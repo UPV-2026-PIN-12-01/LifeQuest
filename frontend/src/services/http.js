@@ -3,7 +3,7 @@ import { getCachedData, invalidateCachedData } from './dataCache.js'
 
 const API_ORIGIN = (
   import.meta.env.VITE_API_URL
-  ?? (import.meta.env.PROD ? 'https://lifequest.up.railway.app' : '')
+  ?? (import.meta.env.PROD ? 'https://lifequest-production-37c3b1cf.up.railway.app' : '')
 ).replace(/\/$/, '')
 
 export function apiUrl(path) {
