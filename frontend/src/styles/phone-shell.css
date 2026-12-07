@@ -26,26 +26,23 @@
 }
 
 .phone-stage {
+  width: 100%;
+  height: 100svh;
   min-height: 100svh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #d8d4e8;
+  overflow: hidden;
+  background: #fff;
 }
 
 .phone-shell {
-  width: var(--phone-width);
-  height: var(--phone-height);
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   position: relative;
+  container-type: size;
   background: #fff;
-  border-radius: 28px;
   font-family: var(--xek-font);
   font-variation-settings: 'wdth' 100;
   color: var(--xek-ink);
-  box-shadow:
-    0 0 0 10px #1c1633,
-    0 24px 60px rgba(6, 0, 113, 0.28);
 }
 
 .phone-shell-inner {
@@ -120,11 +117,13 @@
 
 .phone-tab-bar {
   position: absolute;
-  top: var(--phone-tab-top);
-  left: var(--phone-tab-left);
+  left: 50%;
+  bottom: var(--phone-tab-bottom);
+  top: auto;
   z-index: 6;
   width: var(--phone-tab-w);
   height: var(--phone-tab-bar-h);
+  transform: translateX(-50%);
   background: transparent;
   pointer-events: none;
 }

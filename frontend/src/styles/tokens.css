@@ -13,13 +13,12 @@
   --xek-tab-icon: #fff;
   --xek-font: 'Instrument Sans', system-ui, sans-serif;
 
-  --phone-width: 402px;
-  --phone-height: 887px;
-  --phone-tab-top: 766px;
-  --phone-tab-w: 341px;
+  --phone-width: 100cqw;
+  --phone-height: 100cqh;
+  --phone-tab-w: calc(100% - 52px);
   --phone-tab-bar-h: 62px;
-  --phone-tab-left: 26px;
-  --phone-tab-reserve: calc(var(--phone-height) - var(--phone-tab-top));
+  --phone-tab-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  --phone-tab-reserve: calc(var(--phone-tab-bar-h) + var(--phone-tab-bottom) + 8px);
   --phone-tab-h: var(--phone-tab-reserve);
 
   --lq-violet-900: #2a1868;

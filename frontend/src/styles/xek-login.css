@@ -1,19 +1,6 @@
 /* Figma 415:2029 inicio sesion — 402×949 mapped onto 402×887. */
 .phone-stage:has(.xek-login) {
   background: #fff;
-  min-height: 100svh;
-  align-items: flex-start;
-  justify-content: center;
-}
-
-.phone-shell:has(.xek-login) {
-  width: 402px;
-  height: 887px;
-  max-width: 100%;
-  max-height: 100svh;
-  border-radius: 0;
-  box-shadow: none;
-  background: #fff;
 }
 
 .xek-login {

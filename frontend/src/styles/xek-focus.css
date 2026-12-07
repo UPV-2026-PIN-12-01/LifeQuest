@@ -2,21 +2,7 @@
 
 /* Figma 450:4130 Concentración 402×1747. Dump nav stays in the frame (PNG has it at y=768). */
 :root:has(.xek-focus) {
-  --phone-width: 402px;
-  --phone-height: 887px;
   background: #fff;
-}
-
-:root:has(.xek-focus) .phone-stage {
-  background: #fff;
-  min-height: 100svh;
-  align-items: flex-start;
-  justify-content: flex-start;
-}
-
-:root:has(.xek-focus) .phone-shell {
-  border-radius: 0;
-  box-shadow: none;
 }
 
 .xek-focus {

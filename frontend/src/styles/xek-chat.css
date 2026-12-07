@@ -2,22 +2,8 @@
 
 /* Figma 415:2341 Chat IA — 402×766 above the shared tab bar. */
 :root:has(.xek-chat) {
-  --phone-width: 402px;
-  --phone-height: 887px;
   --xek-tab: #060071;
   background: #fff;
-}
-
-:root:has(.xek-chat) .phone-stage {
-  background: #fff;
-  min-height: 100svh;
-  align-items: flex-start;
-  justify-content: flex-start;
-}
-
-:root:has(.xek-chat) .phone-shell {
-  border-radius: 0;
-  box-shadow: none;
 }
 
 .phone-app-body > .guide-page.xek-chat {
