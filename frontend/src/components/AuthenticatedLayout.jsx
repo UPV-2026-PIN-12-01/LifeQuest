@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import BottomNav from './BottomNav.jsx'
-import Sidebar from './Sidebar.jsx'
+import PhoneShell from './PhoneShell.jsx'
+import PhoneTabBar from './PhoneTabBar.jsx'
 import { clearSession } from '../services/session.js'
 import { getPlayerProfile } from '../services/player.js'
 import { DEFAULT_PLAYER_CLASS } from '../utils/playerClasses.js'
@@ -105,35 +105,17 @@ export default function AuthenticatedLayout() {
   }
 
   return (
-    <>
-      <Sidebar player={player} onLogout={handleLogout} hasActiveBattles={hasActiveBattles} />
-      <BottomNav hasActiveBattles={hasActiveBattles} />
-      <div className="min-h-screen pb-20 lg:ml-64 lg:pb-0">
-        {profileError && profileError.status !== 401 && (
-          <div
-            role="alert"
-            className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pt-4 text-sm text-rose-700 lg:px-6"
-          >
-            <span>
-              {profileError.status === 404
-                ? 'No se pudo encontrar el perfil del personaje.'
-                : 'No se pudo cargar el perfil del personaje.'}
-            </span>
-            <button
-              type="button"
-              onClick={refreshPlayer}
-              className="rounded-lg border border-rose-200 px-3 py-1.5 font-semibold"
-            >
-              Reintentar
-            </button>
-          </div>
-        )}
-        <Outlet context={{ player, refreshPlayer, notifyReward }} />
+    <PhoneShell>
+      <div className="phone-app">
+        <div className="phone-app-body">
+          <Outlet context={{ player, refreshPlayer, onLogout: handleLogout, notifyReward, hasActiveBattles }} />
+        </div>
+        <PhoneTabBar />
       </div>
       {rewardToast && (
         <div
           role="status"
-          className="fixed bottom-4 right-4 z-[100] rounded-2xl bg-slate-900 px-4 py-3 text-white shadow-lg"
+          className="absolute bottom-24 right-4 z-[100] rounded-2xl bg-slate-900 px-4 py-3 text-white shadow-lg"
         >
           <strong>¡Recompensa reclamada!</strong>
           <p className="text-xs text-slate-300">
@@ -144,6 +126,6 @@ export default function AuthenticatedLayout() {
           </button>
         </div>
       )}
-    </>
+    </PhoneShell>
   )
 }

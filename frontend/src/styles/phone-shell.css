@@ -1,0 +1,207 @@
+/* Phone canvas 402×887. Palette/type live in tokens.css. */
+
+[data-name='heather'] .w-\[14px\],
+[data-name='heather'] .w-\[24px\] {
+  width: auto !important;
+  min-width: 14px;
+}
+
+.xek-heather-profile {
+  position: absolute;
+  inset: 0 45% 28% 0;
+  z-index: 4;
+}
+
+[data-name='heather'] a[aria-label='Ajustes'] {
+  z-index: 5;
+}
+
+[data-name='heather'] [data-name='image 39 [Vectorized]'] {
+  display: none;
+}
+
+[data-name='heather'] img[width='79'] {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.phone-stage {
+  width: 100%;
+  height: 100svh;
+  min-height: 100svh;
+  overflow: hidden;
+  background: #fff;
+}
+
+.phone-shell {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+  container-type: size;
+  background: #fff;
+  font-family: var(--xek-font);
+  font-variation-settings: 'wdth' 100;
+  color: var(--xek-ink);
+}
+
+.phone-shell-inner {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+.phone-app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: transparent;
+}
+
+.phone-app-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.phone-app-body > * {
+  box-sizing: border-box;
+  min-height: 100%;
+  padding-bottom: var(--phone-tab-reserve);
+}
+
+.phone-app-body > .xek-ranking,
+.phone-app-body > .xek-friends,
+.phone-app-body > .xek-home,
+.phone-app-body > .xek-battle,
+.phone-app-body > .xek-battle-fight,
+.phone-app-body > .xek-focus,
+.phone-app-body > .xek-focus-run,
+.phone-app-body > .xek-perfil,
+.phone-app-body > .xek-inventario,
+.phone-app-body > .xek-tienda,
+.phone-app-body > .xek-dashboard,
+.phone-app-body > .xek-dashboard-sheet {
+  height: calc(100% + 32px);
+  padding-bottom: 0;
+  margin-top: -32px;
+}
+
+.phone-app-body > .xek-chat,
+.phone-app-body > .guide-page.xek-chat {
+  height: 100%;
+  padding-bottom: 0;
+}
+
+/* Safari-on-iPhone: overlay indicator, no Windows gutter. Hide the native bar
+   inside the phone; content still scrolls. */
+.phone-shell,
+.phone-shell * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.phone-shell *::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+.phone-app-body .home-page,
+.phone-app-body .character-page,
+.phone-app-body .dashboard-page {
+  min-height: 0;
+}
+
+.phone-tab-bar {
+  position: absolute;
+  left: 50%;
+  bottom: var(--phone-tab-bottom);
+  top: auto;
+  z-index: 6;
+  width: var(--phone-tab-w);
+  height: var(--phone-tab-bar-h);
+  transform: translateX(-50%);
+  background: transparent;
+  pointer-events: none;
+}
+
+.phone-tab-bar-inner,
+.phone-tab {
+  pointer-events: auto;
+}
+
+.phone-tab-bar-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--xek-tab);
+  border-radius: 61px;
+}
+
+.phone-tab-icons {
+  position: absolute;
+  inset: 16% 8% 16% 8%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.phone-tab {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--xek-tab-icon);
+  text-decoration: none;
+  z-index: 1;
+  position: relative;
+}
+
+.phone-tab.is-active {
+  color: var(--xek-navy);
+}
+
+.phone-tab.is-active::before {
+  content: '';
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fff;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  z-index: -1;
+}
+
+.phone-tab svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+  fill-rule: evenodd;
+  stroke: none;
+  display: block;
+}
+
+.phone-tab.is-chat svg {
+  width: 30px;
+  height: 26px;
+}
+
+.phone-tab-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

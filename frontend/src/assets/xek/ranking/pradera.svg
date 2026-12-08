@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="409" height="1566.07" viewBox="0 0 409 1566.07" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Pradera aventureros">
+<path d="M408.5 3.19273C188.544 -14.5344 44.8516 59.5973 0.5 98.8791V1537C0.5 1537 61 1587.22 182.5 1554.5C304 1521.78 408.5 1377 408.5 1377V3.19273Z" fill="#4B6DFE"/>
+<use xlink:href="#stroke0_0_18" stroke="#BAB9B9"/>
+<use xlink:href="#stroke0_0_18" stroke="black" stroke-opacity="0.2"/>
+</g>
+<defs>
+<path id="stroke0_0_18" d="M0.5 98.8791C44.8516 59.5973 188.544 -14.5344 408.5 3.19273V1377C408.5 1377 304 1521.78 182.5 1554.5C61 1587.22 0.5 1537 0.5 1537V98.8791Z"/>
+</defs>
+</svg>

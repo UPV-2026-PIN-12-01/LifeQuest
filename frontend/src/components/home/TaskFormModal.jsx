@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
+import SheetOverlay, { sheetDate, sheetTime } from '../xek/SheetOverlay.jsx'
 import { createTask, deleteTask, updateTask } from '../../services/tasks.js'
 import {
   TASK_ACTIVITY_TYPES,
@@ -13,11 +14,9 @@ import {
 import { addDays, toIsoDate } from '../../utils/week.js'
 
 const TITLE_MAX = 80
-// Same limits as TaskService in the backend, checked here so the user sees why before sending.
 const PAST_START_GRACE_MS = 15 * 60_000
 const MIN_DURATION_MS = 15 * 60_000
 
-// Backend error messages for the task form, in the user's language.
 const SERVER_ERRORS = {
   'Task cannot start in the past': 'La misión no puede empezar en el pasado.',
   'Task must last at least 15 minutes': 'La misión tiene que durar al menos 15 minutos.',
@@ -26,9 +25,7 @@ const SERVER_ERRORS = {
   'endTime must be after startTime': 'La hora de fin tiene que ser posterior a la de inicio.',
 }
 
-// Create a task when `task` is null, otherwise edit or delete it. Calls onSaved after any change.
 export default function TaskFormModal({ task, defaultDate, onClose, onSaved, player }) {
-  const dialogRef = useRef(null)
   const [form, setForm] = useState(() => initialForm(task, defaultDate))
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -42,11 +39,6 @@ export default function TaskFormModal({ task, defaultDate, onClose, onSaved, pla
     XP_BY_PRIORITY[form.priority] * durationMultiplier * accountXpBoost * (1 + taskStreak * 0.05),
   )
   const activity = activityById(form.activityType)
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (dialog && !dialog.open) dialog.showModal()
-  }, [])
 
   function update(field, value) {
     setForm((current) => ({ ...current, [field]: value }))
@@ -91,178 +83,192 @@ export default function TaskFormModal({ task, defaultDate, onClose, onSaved, pla
   }
 
   return (
-    
-    // The native dialog closes on Escape; onClose keeps React state in sync.
-    <dialog
-      ref={dialogRef}
-      className="task-modal"
-      aria-labelledby="task-modal-title"
-      onClose={onClose}
-      onClick={(event) => {
-        if (event.target === dialogRef.current) dialogRef.current.close()
-      }}
-    >
-      <form className="task-form" onSubmit={handleSubmit} noValidate>
-        <header className="task-form-header">
-          <h2 id="task-modal-title">{isEdit ? 'Editar misión' : 'Nueva misión'}</h2>
-          <button
-            type="button"
-            className="task-form-close"
-            onClick={() => dialogRef.current.close()}
-            aria-label="Cerrar"
-          >
+    <SheetOverlay titleId="task-modal-title" onClose={onClose}>
+      <form className="xek-sheet-form" onSubmit={handleSubmit} noValidate>
+        <header className="xek-sheet-head">
+          <div>
+            <h2 id="task-modal-title">{isEdit ? 'Editar misión' : 'Añadir tarea'}</h2>
+            <p className="xek-sheet-sub">
+              {isEdit ? 'Editar misión' : 'Nueva misión'} · mínimo 15 min
+            </p>
+          </div>
+          <button type="button" className="xek-sheet-close" onClick={onClose} aria-label="Cerrar">
             ×
           </button>
         </header>
 
-        <label className="task-field">
-          <span>Título</span>
-          <input
-            type="text"
-            value={form.title}
-            maxLength={TITLE_MAX}
-            onChange={(event) => update('title', event.target.value)}
-            placeholder="Repasar el tema 3"
-            required
-            autoFocus
-          />
-        </label>
-
-        <label className="task-field">
-          <span>Descripción (opcional)</span>
-          <textarea
-            rows={2}
-            value={form.description}
-            onChange={(event) => update('description', event.target.value)}
-          />
-        </label>
-
-        <div className="task-field-row">
-          <label className="task-field">
-            <span>Día</span>
-            <input type="date" value={form.date} onChange={(event) => update('date', event.target.value)} required />
-          </label>
-          <label className="task-field">
-            <span>Inicio</span>
+        <div className="xek-sheet-fields">
+          <label className="xek-sheet-field">
+            <span className="xek-sheet-label">Título</span>
             <input
-              type="time"
-              value={form.startTime}
-              onChange={(event) => update('startTime', event.target.value)}
+              type="text"
+              value={form.title}
+              maxLength={TITLE_MAX}
+              onChange={(event) => update('title', event.target.value)}
+              placeholder="Repasar el tema 3"
               required
+              autoFocus
             />
           </label>
-          <label className="task-field">
-            <span>Fin</span>
-            <input
-              type="time"
-              value={form.endTime}
-              onChange={(event) => update('endTime', event.target.value)}
-              required
+
+          <label className="xek-sheet-field">
+            <span className="xek-sheet-label">Descripción (opcional)</span>
+            <textarea
+              rows={1}
+              value={form.description}
+              onChange={(event) => update('description', event.target.value)}
+              placeholder="Notas de la misión..."
             />
           </label>
-        </div>
 
-        <fieldset className="task-field">
-          <label htmlFor="task-activity-type">Tipo de actividad</label>
-          <select
-            id="task-activity-type"
-            value={form.activityType}
-            onChange={(event) => update('activityType', event.target.value)}
-          >
-            {TASK_ACTIVITY_TYPES.map((activityType) => (
-              <option key={activityType.id} value={activityType.id}>
-                {activityType.label}
-              </option>
-            ))}
-          </select>
-          <p className="task-activity-preview" aria-live="polite">
-            <strong>{activity.label}:</strong> {activityStatsLabel(form.activityType)}
-          </p>
-        </fieldset>
-
-        <fieldset className="task-field">
-          <legend>Prioridad</legend>
-          <div className="task-choice-row">
-            {TASK_PRIORITIES.map((priority) => (
-              <label key={priority.id} className="task-choice">
+          <div className="xek-sheet-time-row">
+            <label className="xek-sheet-field">
+              <span className="xek-sheet-label">Día</span>
+              <span className="xek-sheet-time-pill">
+                <span>{sheetDate(form.date)}</span>
+                <input type="date" value={form.date} onChange={(event) => update('date', event.target.value)} required />
+              </span>
+            </label>
+            <label className="xek-sheet-field">
+              <span className="xek-sheet-label">Inicio</span>
+              <span className="xek-sheet-time-pill">
+                <span>{sheetTime(form.startTime)}</span>
                 <input
-                  type="radio"
-                  name="priority"
-                  value={priority.id}
-                  checked={form.priority === priority.id}
-                  onChange={() => update('priority', priority.id)}
+                  type="time"
+                  value={form.startTime}
+                  onChange={(event) => update('startTime', event.target.value)}
+                  required
                 />
-                <span>
-                  {priority.label} <small className="tabular">+{XP_BY_PRIORITY[priority.id]} XP</small>
-                </span>
-              </label>
-            ))}
-          </div>
-          <p className="task-reward-note">
-            Bonus por duración: ×{durationMultiplier.toLocaleString('es-ES', { maximumFractionDigits: 2 })} ·
-            {' '}{estimatedXp} XP estimada antes del bonus de verificación.
-            {' '}Desde 30 min aumenta progresivamente hasta ×2 a las 3 h.
-          </p>
-        </fieldset>
-
-        <fieldset className="task-field">
-          <legend>Icono</legend>
-          <div className="task-choice-row">
-            {TASK_ICONS.map((icon) => (
-              <label key={icon} className="task-choice task-choice-icon">
+              </span>
+            </label>
+            <label className="xek-sheet-field">
+              <span className="xek-sheet-label">Fin</span>
+              <span className="xek-sheet-time-pill">
+                <span>{sheetTime(form.endTime)}</span>
                 <input
-                  type="radio"
-                  name="icon"
-                  value={icon}
-                  checked={form.icon === icon}
-                  onChange={() => update('icon', icon)}
+                  type="time"
+                  value={form.endTime}
+                  onChange={(event) => update('endTime', event.target.value)}
+                  required
                 />
-                <span>{icon}</span>
-              </label>
-            ))}
+              </span>
+            </label>
           </div>
-        </fieldset>
 
-        <fieldset className="task-field">
-          <legend>Color</legend>
-          <div className="task-choice-row">
-            {TASK_COLORS.map((color) => (
-              <label key={color.id} className={`task-choice task-choice-color task-color-${color.id}`}>
-                <input
-                  type="radio"
-                  name="color"
-                  value={color.id}
-                  checked={form.color === color.id}
-                  onChange={() => update('color', color.id)}
-                  aria-label={color.label}
-                />
-                <span aria-hidden="true" />
-              </label>
-            ))}
+          <div className="xek-sheet-field" role="radiogroup" aria-label="Tipo de actividad">
+            <span className="xek-sheet-label">Tipo de actividad</span>
+            <div className="xek-sheet-chips">
+              {TASK_ACTIVITY_TYPES.map((activityType) => (
+                <label
+                  key={activityType.id}
+                  className={`xek-sheet-chip${form.activityType === activityType.id ? ' is-on' : ''}`}
+                >
+                  <input
+                    type="radio"
+                    name="activityType"
+                    value={activityType.id}
+                    checked={form.activityType === activityType.id}
+                    onChange={() => update('activityType', activityType.id)}
+                  />
+                  <span>{activityType.label}</span>
+                </label>
+              ))}
+            </div>
+            <p className="xek-sheet-hint">
+              {activity.label}: {activityStatsLabel(form.activityType)}
+            </p>
           </div>
-        </fieldset>
 
-        {error && (
-          <p className="task-form-error" role="alert">
-            {error}
-          </p>
-        )}
+          <div className="xek-sheet-field" role="radiogroup" aria-label="Prioridad">
+            <span className="xek-sheet-label">Prioridad</span>
+            <div className="xek-sheet-priority">
+              {TASK_PRIORITIES.map((priority) => (
+                <label
+                  key={priority.id}
+                  className={`xek-sheet-priority-item${form.priority === priority.id ? ' is-on' : ''}`}
+                >
+                  <input
+                    type="radio"
+                    name="priority"
+                    value={priority.id}
+                    checked={form.priority === priority.id}
+                    onChange={() => update('priority', priority.id)}
+                  />
+                  <span>
+                    {priority.label}
+                    <small>+{XP_BY_PRIORITY[priority.id]} XP</small>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </div>
 
-        <footer className="task-form-actions">
+          <div className="xek-sheet-meta">
+            <div className="xek-sheet-field" role="radiogroup" aria-label="Icono">
+              <span className="xek-sheet-label">Icono</span>
+              <div className="xek-sheet-icons">
+                {TASK_ICONS.map((icon) => (
+                  <label key={icon} className={`xek-sheet-icon${form.icon === icon ? ' is-on' : ''}`}>
+                    <input
+                      type="radio"
+                      name="icon"
+                      value={icon}
+                      checked={form.icon === icon}
+                      onChange={() => update('icon', icon)}
+                    />
+                    <span>{icon}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            <div className="xek-sheet-field" role="radiogroup" aria-label="Color">
+              <span className="xek-sheet-label">Color</span>
+              <div className="xek-sheet-colors">
+                {TASK_COLORS.map((color) => (
+                  <label
+                    key={color.id}
+                    className={`xek-sheet-swatch task-color-${color.id}${form.color === color.id ? ' is-on' : ''}`}
+                  >
+                    <input
+                      type="radio"
+                      name="color"
+                      value={color.id}
+                      checked={form.color === color.id}
+                      onChange={() => update('color', color.id)}
+                      aria-label={color.label}
+                    />
+                    <span aria-hidden="true" />
+                  </label>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="xek-sheet-preview">
+            <strong>
+              ×{durationMultiplier.toLocaleString('es-ES', { maximumFractionDigits: 2 })} · {estimatedXp} XP estimada
+            </strong>
+            <span>Bonus por {durationHint(durationMinutes)} · antes del bonus de verificación</span>
+          </div>
+
+          {error && (
+            <p className="xek-sheet-error" role="alert">
+              {error}
+            </p>
+          )}
           {isEdit && (
-            <button type="button" className="task-form-delete" onClick={handleDelete} disabled={busy}>
+            <button type="button" className="xek-sheet-delete" onClick={handleDelete} disabled={busy}>
               {confirmDelete ? '¿Seguro? Eliminar' : 'Eliminar'}
             </button>
           )}
-          <button type="button" className="task-form-cancel" onClick={() => dialogRef.current.close()} disabled={busy}>
-            Cancelar
-          </button>
-          <button type="submit" className="task-form-save" disabled={busy}>
-            {isEdit ? 'Guardar cambios' : 'Crear misión'}
-          </button>
-        </footer>
+        </div>
+
+        <div className="xek-sheet-fade" aria-hidden="true" />
+        <button type="submit" className="xek-sheet-submit" disabled={busy}>
+          {isEdit ? 'Guardar cambios' : 'Crear misión'}
+        </button>
       </form>
-    </dialog>
+    </SheetOverlay>
   )
 }
 
@@ -291,16 +297,17 @@ function initialForm(task, defaultDate) {
   }
 }
 
-// The next full hour of defaultDate when it is today and still fits the day, else 09:00 of the next free day.
 function defaultSlot(defaultDate) {
   const now = new Date()
+  const today = toIsoDate(now)
+  const date = defaultDate || today
   const nextHour = now.getHours() + 1
-  if (defaultDate !== toIsoDate(now)) {
-    return { date: defaultDate, startTime: '09:00', endTime: '10:00' }
+  if (date !== today) {
+    return { date, startTime: '09:00', endTime: '10:00' }
   }
   if (nextHour <= 22) {
     const pad = (hour) => `${String(hour).padStart(2, '0')}:00`
-    return { date: defaultDate, startTime: pad(nextHour), endTime: pad(nextHour + 1) }
+    return { date, startTime: pad(nextHour), endTime: pad(nextHour + 1) }
   }
   return { date: toIsoDate(addDays(now, 1)), startTime: '09:00', endTime: '10:00' }
 }
@@ -309,7 +316,6 @@ function validate(form) {
   if (!form.title.trim()) return 'Ponle un título a la misión.'
   if (!form.date || !form.startTime || !form.endTime) return 'Elige el día y las horas.'
   if (form.endTime <= form.startTime) return 'La hora de fin tiene que ser posterior a la de inicio.'
-  // The database checks that start and end fall on the same day in UTC.
   const start = new Date(`${form.date}T${form.startTime}`)
   const end = new Date(`${form.date}T${form.endTime}`)
   if (start.getUTCDate() !== end.getUTCDate()) {
@@ -327,6 +333,17 @@ function getDurationMinutes(startTime, endTime) {
     return hours * 60 + minutes
   }
   return Math.max(0, toMinutes(endTime) - toMinutes(startTime))
+}
+
+function durationHint(minutes) {
+  if (minutes >= 60) {
+    const hours = minutes / 60
+    const label = Number.isInteger(hours)
+      ? `${hours} h`
+      : `${hours.toLocaleString('es-ES', { maximumFractionDigits: 1 })} h`
+    return label
+  }
+  return `${minutes || 0} min`
 }
 
 function requestErrorMessage(error) {

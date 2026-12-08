@@ -1,0 +1,537 @@
+/* Figma 415:2358 Perfil - inventario 402x1472. Skip dump nav. */
+.xek-inventario {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #fff;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
+  color: #060071;
+}
+.xek-inventario-scale {
+  width: var(--phone-width);
+  height: calc(1472 / 402 * var(--phone-width));
+  overflow: hidden;
+  background: #fff;
+}
+.xek-inventario-art {
+  position: relative;
+  width: 402px;
+  height: 1472px;
+  overflow: hidden;
+  background: #fff;
+  transform: scale(calc(var(--phone-width) / 402px));
+  transform-origin: top left;
+}
+.xek-inventario-art img,
+.xek-perfil-art img {
+  max-width: none;
+}
+.xek-inventario-art button,
+.xek-perfil-art button {
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.xek-inventario-art .xek-dump-equipped,
+.xek-perfil-art .xek-dump-equipped,
+.xek-inventario-art .xek-dump-items ,
+.xek-perfil-art .xek-dump-items {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.xek-inventario-art .character-figma-inventory ,
+.xek-perfil-art .character-figma-inventory {
+  position: absolute;
+  left: 0;
+  top: 307px;
+  z-index: 6;
+  width: 402px;
+  color: #fff;
+}
+
+.xek-inventario-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+
+.xek-inventario-navy {
+  position: absolute;
+  left: 0;
+  top: 123px;
+  z-index: 6;
+  width: 402px;
+  height: 893px;
+}
+
+.xek-character-peeks.is-art {
+  position: absolute;
+  left: 0;
+  top: 1016px;
+  z-index: 7;
+  width: 403px;
+  height: 456px;
+}
+
+.xek-character-peeks.is-stack {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 5;
+  width: var(--phone-width);
+  height: calc(542 / 402 * var(--phone-width));
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.xek-character-peeks.is-stack .xek-character-peeks-art {
+  width: 403px;
+  height: 542px;
+  transform: scale(calc(var(--phone-width) / 402px));
+  transform-origin: top left;
+}
+
+.xek-character-peeks.is-stack .xek-character-peeks-inventario,
+.xek-character-peeks.is-stack .xek-character-peeks-dashboard,
+.xek-character-peeks.is-stack .xek-character-peeks-logros {
+  pointer-events: auto;
+}
+
+.xek-character-peeks-art {
+  position: relative;
+  width: 403px;
+  height: 456px;
+}
+
+.xek-character-peeks-inventario,
+.xek-character-peeks-dashboard,
+.xek-character-peeks-logros {
+  position: absolute;
+  left: 0;
+  width: 403px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  overflow: visible;
+}
+
+.xek-character-peeks-dashboard {
+  top: 0;
+  height: 311px;
+}
+
+.xek-character-peeks-logros {
+  top: 180px;
+  height: 312px;
+}
+
+.xek-character-peeks.is-stack .xek-character-peeks-inventario,
+.xek-character-peeks.is-dashboard .xek-character-peeks-inventario {
+  top: 0;
+  z-index: 1;
+  height: 140px;
+}
+
+.xek-character-peeks.is-dashboard .xek-character-peeks-inventario {
+  overflow: hidden;
+}
+
+.xek-character-peeks.is-stack .xek-character-peeks-dashboard {
+  top: 126px;
+  z-index: 2;
+  height: 180px;
+}
+
+.xek-character-peeks.is-stack .xek-character-peeks-logros {
+  top: 292px;
+  z-index: 3;
+  height: 250px;
+}
+
+.xek-character-peeks.is-dashboard {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  width: var(--phone-width);
+  height: calc(140 / 402 * var(--phone-width));
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.xek-character-peeks.is-dashboard .xek-character-peeks-art {
+  width: 403px;
+  height: 140px;
+  transform: scale(calc(var(--phone-width) / 402px));
+  transform-origin: top left;
+}
+
+.xek-character-peeks.is-dashboard .xek-character-peeks-inventario {
+  pointer-events: auto;
+}
+
+.xek-character-peeks-inventario img,
+.xek-character-peeks-dashboard img,
+.xek-character-peeks-logros img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  pointer-events: none;
+}
+
+.xek-character-peeks.is-stack .xek-character-peeks-inventario img:first-child,
+.xek-character-peeks.is-dashboard .xek-character-peeks-inventario img:first-child {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 403px;
+  height: 483px;
+}
+
+.xek-character-peeks.is-stack .xek-character-peeks-dashboard img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 403px;
+  height: 439px;
+}
+
+.xek-character-peeks.is-stack .xek-character-peeks-logros img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 402px;
+  height: 484px;
+}
+
+.xek-character-peeks-inventario img.xek-character-peeks-inventario-arrow {
+  position: absolute;
+  left: 343px;
+  top: 8px;
+  width: 35px;
+  height: 38px;
+}
+
+.xek-character-peeks-inventario span,
+.xek-character-peeks-dashboard span,
+.xek-character-peeks-logros span {
+  position: absolute;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 24px;
+  font-variation-settings: 'wdth' 100;
+  line-height: normal;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.xek-character-peeks-inventario span,
+.xek-character-peeks-inventario-arrow {
+  z-index: 1;
+}
+
+.xek-character-peeks-inventario span {
+  left: 247px;
+  top: 72px;
+  color: #fff;
+}
+
+.xek-character-peeks-dashboard span {
+  left: 234.5px;
+  top: 91px;
+  color: #fff;
+}
+
+.xek-character-peeks.is-stack .xek-character-peeks-dashboard span {
+  left: 246px;
+  top: 90px;
+}
+
+.xek-character-peeks-logros span {
+  left: 281.5px;
+  top: 55px;
+  color: #060071;
+}
+
+.xek-character-peeks.is-stack .xek-character-peeks-logros span {
+  left: 283px;
+  top: 40px;
+}
+
+.phone-app-body > .xek-character-logros-panel {
+  min-height: 100%;
+  padding: 20px 16px calc(80px + 542 / 402 * var(--phone-width));
+  background: #f3e56a;
+}
+
+.xek-character-logros-panel .xek-logros {
+  position: relative;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  background: transparent;
+}
+
+.xek-character-logros-panel .xek-logros-hit {
+  display: none;
+}
+
+.xek-character-logros-panel .xek-logros-count {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 8px 16px;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.character-figma-equipped-head,
+.character-figma-bag-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: 341px;
+  margin-left: 31px;
+}
+
+.character-figma-bag-head {
+  margin-top: 64px;
+}
+
+.character-figma-equipped-head p,
+.character-figma-bag-head p {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.character-figma-equipped-head button {
+  font-size: 16px;
+  font-weight: 400;
+  color: #fff;
+  cursor: pointer;
+}
+
+.character-figma-upgrade {
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+}
+
+.character-figma-upgrade img {
+  display: block;
+  width: 36px;
+  height: 36px;
+}
+
+.character-figma-equipped {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0 0 29px;
+}
+
+.xek-inventario-art button.character-figma-slot,
+.xek-perfil-art button.character-figma-slot,
+.xek-inventario-art button.character-figma-slot:disabled,
+.xek-perfil-art button.character-figma-slot:disabled,
+.xek-inventario-art .character-figma-slot ,
+.xek-perfil-art .character-figma-slot {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 0;
+  background: #fff;
+  border: 8px solid #bad3ff;
+  border-radius: 21px;
+  opacity: 1;
+  color: inherit;
+  filter: none;
+}
+
+.character-figma-slot.is-equipped {
+  width: 109px;
+  height: 101px;
+}
+
+.character-figma-slot.is-bag {
+  width: 158px;
+  height: 147px;
+}
+
+.character-figma-slot-hit {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.character-figma-bag {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  width: 343px;
+  margin: 32px 0 0 29px;
+}
+
+.character-figma-filters {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 22px 0 0 37px;
+}
+
+.xek-inventario-art .character-figma-chip ,
+.xek-perfil-art .character-figma-chip {
+  box-sizing: border-box;
+  height: 25px;
+  padding: 0 8px;
+  border: 1px solid #fff;
+  border-radius: 30px;
+  color: #fff;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.character-figma-chip.is-active {
+  border-color: #fff;
+  background: #fff;
+  color: #060071;
+}
+
+.character-figma-stats {
+  position: absolute;
+  left: 12px;
+  right: 8px;
+  bottom: 8px;
+  color: #898181;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.character-figma-stats p {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin: 0;
+}
+
+.character-figma-stats img {
+  width: 8px;
+  height: 8px;
+}
+
+.xek-inventario-art .character-figma-art ,
+.xek-perfil-art .character-figma-art {
+  position: absolute;
+  inset: 10px 12px 36px;
+  display: grid;
+  place-items: center;
+}
+
+.xek-inventario-art .character-figma-art,
+.xek-perfil-art .character-figma-art,
+.xek-inventario-art .character-figma-art img,
+.xek-perfil-art .character-figma-art img {
+  max-width: 78%;
+  max-height: 78%;
+  object-fit: contain;
+}
+
+.xek-inventario-art .character-figma-art-body,
+.xek-perfil-art .character-figma-art-body,
+.xek-inventario-art .character-figma-art-liquid ,
+.xek-perfil-art .character-figma-art-liquid {
+  position: absolute;
+  inset: 8%;
+  width: auto;
+  height: auto;
+}
+
+.xek-inventario-art .character-figma-art-liquid ,
+.xek-perfil-art .character-figma-art-liquid {
+  inset: 42% 18% 8%;
+}
+
+.xek-inventario-art .character-figma-slot.is-equipped .character-figma-art ,
+.xek-perfil-art .character-figma-slot.is-equipped .character-figma-art {
+  inset: 8px;
+}
+
+.xek-inventario-art .character-figma-art.is-potion ,
+.xek-perfil-art .character-figma-art.is-potion {
+  transform: rotate(18deg);
+}
+
+.xek-inventario-art .character-figma-art.is-fallback ,
+.xek-perfil-art .character-figma-art.is-fallback {
+  color: #060071;
+  font-size: 32px;
+}
+
+.character-figma-slot-actions {
+  position: absolute;
+  inset: auto 6px 6px;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+}
+
+.character-figma-slot-actions button {
+  flex: 1;
+  padding: 4px 0;
+  border-radius: 10px;
+  background: #060071;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.character-figma-empty {
+  margin: 16px 31px;
+  font-size: 14px;
+}
+
+.character-figma-modal {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 80px;
+  z-index: 8;
+  padding: 18px;
+  border-radius: 20px;
+  background: #fff38c;
+  color: #060071;
+}
+
+.character-figma-modal button {
+  margin-right: 8px;
+  margin-top: 10px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: #060071;
+  color: #fff;
+  cursor: pointer;
+}

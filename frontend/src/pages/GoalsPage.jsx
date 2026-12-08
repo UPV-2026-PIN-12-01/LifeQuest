@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { GOAL_REWARD_TIERS } from '../data.jsx'
+import HomeGoalFormModal, { goalFormDefaults } from '../components/home/HomeGoalFormModal.jsx'
 import {
   claimGoal,
-  createGoal,
   deleteGoal,
   evaluateGoal,
   getGoalQuota,
@@ -127,13 +127,7 @@ export default function GoalsPage() {
           className="challenges-primary-button"
           onClick={() => {
             setLoadError(null)
-            const start = new Date(new Date().getTime() + 60_000)
-            const end = new Date(start.getTime() + 13 * 60 * 60_000)
-            setFormDefaults({
-              minStart: localDateTimeInput(start),
-              startDate: localDateTimeInput(start),
-              endDate: localDateTimeInput(end),
-            })
+            setFormDefaults(goalFormDefaults())
             setShowForm(true)
           }}
           disabled={quotaReached}
@@ -217,8 +211,10 @@ export default function GoalsPage() {
       ) : null}
 
       {showForm && (
-        <GoalFormModal
+        <HomeGoalFormModal
           quotaReached={quotaReached}
+          createdThisWeek={quota.createdThisWeek}
+          weeklyLimit={weeklyLimit}
           defaults={formDefaults}
           onClose={() => setShowForm(false)}
           onCreated={() => {
@@ -320,166 +316,6 @@ function GoalCard({ goal, history, now, busy, deleting, onEvaluate, onClaim, onD
   )
 }
 
-function GoalFormModal({ quotaReached, defaults, onClose, onCreated }) {
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [startDate, setStartDate] = useState(defaults.startDate)
-  const [endDate, setEndDate] = useState(defaults.endDate)
-  const [rewardTier, setRewardTier] = useState(1)
-  const [error, setError] = useState(null)
-  const [busy, setBusy] = useState(false)
-  const selectedTier = GOAL_REWARD_TIERS.find((tier) => tier.level === rewardTier)
-  const minStart = defaults.minStart
-  const minEnd = startDate
-    ? localDateTimeInput(new Date(new Date(startDate).getTime() + 12 * 60 * 60_000))
-    : minStart
-
-  async function submit(event) {
-    event.preventDefault()
-    if (!title.trim() || !startDate || !endDate) {
-      setError('Completa el título y las fechas del objetivo.')
-      return
-    }
-    if (new Date(startDate) < new Date(minStart) || new Date(endDate) < new Date(minEnd)) {
-      setError('El objetivo debe empezar ahora o más tarde y durar al menos 12 horas.')
-      return
-    }
-    setBusy(true)
-    setError(null)
-    try {
-      await createGoal({
-        title: title.trim(),
-        description: description.trim(),
-        startDate,
-        endDate,
-        rewardTier,
-      })
-      onCreated()
-    } catch (requestError) {
-      setError(requestError.message || 'No se pudo crear el objetivo.')
-      setBusy(false)
-    }
-  }
-
-  const dialogRef = useRef(null)
-  useEffect(() => {
-    if (!dialogRef.current?.open) dialogRef.current?.showModal()
-  }, [])
-
-  return (
-    <dialog
-      ref={dialogRef}
-      className="challenge-modal"
-      onClose={onClose}
-      onClick={(event) => {
-        if (event.target === dialogRef.current) dialogRef.current.close()
-      }}
-    >
-      <form className="challenge-form" onSubmit={submit} noValidate>
-        <header className="challenge-form-header">
-          <div>
-            <h2>Crear objetivo</h2>
-            <p>Máximo de tres objetivos por semana · duración mínima: 12 horas</p>
-          </div>
-          <button type="button" className="challenge-form-close" onClick={() => dialogRef.current.close()} aria-label="Cerrar">
-            ×
-          </button>
-        </header>
-
-        <label className="challenge-field">
-          <span>Título</span>
-          <input
-            type="text"
-            value={title}
-            maxLength={120}
-            onChange={(event) => setTitle(event.target.value)}
-            placeholder="Ej. Completar el curso de React"
-            required
-          />
-        </label>
-        <label className="challenge-field">
-          <span>Descripción</span>
-          <textarea
-            rows={3}
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-            placeholder="Describe qué quieres conseguir..."
-          />
-        </label>
-        <div className="challenge-custom-fields goal-date-fields">
-          <label className="challenge-field">
-            <span>Inicio</span>
-            <input
-              type="datetime-local"
-              value={startDate}
-              min={minStart}
-              onChange={(event) => {
-                const nextStart = event.target.value
-                setStartDate(nextStart)
-                if (nextStart && (!endDate || new Date(endDate) < new Date(new Date(nextStart).getTime() + 12 * 60 * 60_000))) {
-                  setEndDate(localDateTimeInput(new Date(new Date(nextStart).getTime() + 12 * 60 * 60_000)))
-                }
-              }}
-              required
-            />
-          </label>
-          <label className="challenge-field">
-            <span>Fin</span>
-            <input
-              type="datetime-local"
-              value={endDate}
-              min={minEnd}
-              onChange={(event) => setEndDate(event.target.value)}
-              required
-            />
-          </label>
-        </div>
-        <fieldset className="challenge-field">
-          <legend>Nivel de recompensa</legend>
-          <div className="challenge-difficulty-grid">
-            {GOAL_REWARD_TIERS.map((tier) => (
-              <label
-                key={tier.level}
-                className={`challenge-difficulty-choice${rewardTier === tier.level ? ' is-selected' : ''}`}
-              >
-                <input
-                  type="radio"
-                  name="goal-reward-tier"
-                  value={tier.level}
-                  checked={rewardTier === tier.level}
-                  onChange={() => setRewardTier(tier.level)}
-                />
-                <span>
-                  <strong>Nivel {tier.level}</strong>
-                  <small>✨ {tier.xp} XP · 🪙 {tier.gold} oro</small>
-                    <small>Reclama tras {tier.claimWaitHours} h desde el fin</small>
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        {selectedTier && (
-          <div className="challenge-reward-preview">
-            <span>Recompensa seleccionada</span>
-            <span>✨ {selectedTier.xp} XP · 🪙 {selectedTier.gold} oro</span>
-          </div>
-        )}
-        {quotaReached && <p className="challenge-form-error" role="alert">Ya has creado tres objetivos esta semana.</p>}
-        {error && <p className="challenge-form-error" role="alert">{error}</p>}
-
-        <footer className="challenge-form-actions">
-          <button type="button" className="challenge-form-cancel" onClick={() => dialogRef.current.close()} disabled={busy}>
-            Cancelar
-          </button>
-          <button type="submit" className="challenge-form-submit" disabled={busy || quotaReached}>
-            {busy ? 'Creando…' : 'Crear objetivo'}
-          </button>
-        </footer>
-      </form>
-    </dialog>
-  )
-}
-
 function GoalEvaluationModal({ goal, busy, onClose, onSubmit }) {
   const [rating, setRating] = useState(5)
   const [error, setError] = useState(null)
@@ -561,11 +397,6 @@ function goalErrorMessage(error) {
   if (error.status === 409) return error.message
   if (error.status >= 500) return `El backend no pudo completar la operación (${error.status}). ${error.message || ''}`
   return `No se pudieron cargar o actualizar los objetivos${error.status ? ` (${error.status})` : ''}.`
-}
-
-function localDateTimeInput(date) {
-  const offset = date.getTimezoneOffset() * 60_000
-  return new Date(date.getTime() - offset).toISOString().slice(0, 16)
 }
 
 function formatDateTime(value) {

@@ -105,8 +105,6 @@ export default function CharacterView({
   const playerPassive = loadedStats?.passive
   const playerPassiveDescription = loadedStats?.passiveDescription
 
-  {console.log(loadedStats)}
-
   function showFeedback(message) {
     setFeedback(message)
     window.setTimeout(() => setFeedback(null), 2200)

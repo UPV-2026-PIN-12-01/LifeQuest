@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 import AvatarDisplay from './AvatarDisplay.jsx'
 import { searchPlayers } from '../services/friends.js'
+import { playerAvatar } from '../utils/playerClasses.js'
 import '../styles/player-search.css'
 
 const MIN_LENGTH = 2
@@ -138,7 +139,7 @@ export default function PlayerSearchInput({ id, value, onChange, placeholder, ma
                 }}
                 onMouseEnter={() => pickable && setActiveIndex(index)}
               >
-                <AvatarDisplay avatar={player.profileUrl || player.userIcon || '⚔️'} size={32} />
+                <AvatarDisplay avatar={playerAvatar(player)} size={32} />
                 <span className="player-search-name">
                   <Highlight text={player.playerName} query={query} />
                   <small>{player.playerClass} · Nivel {player.level}</small>

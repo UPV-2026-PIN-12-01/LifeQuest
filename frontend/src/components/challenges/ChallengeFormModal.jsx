@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
+import SheetOverlay, { sheetDate, sheetTime } from '../xek/SheetOverlay.jsx'
 import { createChallenge } from '../../services/challenges.js'
+import { toIsoDate } from '../../utils/week.js'
 
 const CONDITIONS = [
   {
@@ -33,7 +35,7 @@ const CONDITIONS = [
     reward: [75, 25],
   },
   {
-    name: 'Utilizar método nuevo',
+    name: 'Método nuevo',
     description: 'Resolver utilizando un método que no hayas utilizado anteriormente.',
     difficulty: 'VERY HARD',
     reward: [120, 40],
@@ -48,8 +50,7 @@ const DIFFICULTIES = [
   { value: 'VERY HARD', label: 'Muy difícil', reward: [120, 40] },
 ]
 
-export default function ChallengeFormModal({ tasks, loading, onClose, onCreated }) {
-  const dialogRef = useRef(null)
+export default function ChallengeFormModal({ tasks, loading, todayCount = 0, onClose, onCreated }) {
   const [taskId, setTaskId] = useState(tasks[0]?.id ? String(tasks[0].id) : '')
   const [conditionIndex, setConditionIndex] = useState(0)
   const [customName, setCustomName] = useState('')
@@ -69,10 +70,6 @@ export default function ChallengeFormModal({ tasks, loading, onClose, onCreated 
     }
     : CONDITIONS[conditionIndex]
   const selectedTask = tasks.find((task) => String(task.id) === selectedTaskId)
-
-  useEffect(() => {
-    if (!dialogRef.current?.open) dialogRef.current?.showModal()
-  }, [])
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -105,137 +102,142 @@ export default function ChallengeFormModal({ tasks, loading, onClose, onCreated 
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="challenge-modal"
-      aria-labelledby="challenge-modal-title"
-      onClose={onClose}
-      onClick={(event) => {
-        if (event.target === dialogRef.current) dialogRef.current.close()
-      }}
-    >
-      <form className="challenge-form" onSubmit={handleSubmit} noValidate>
-        <header className="challenge-form-header">
+    <SheetOverlay titleId="challenge-modal-title" sheetClassName="is-challenge" onClose={onClose}>
+      <form className="xek-sheet-form" onSubmit={handleSubmit} noValidate>
+        <header className="xek-sheet-head">
           <div>
             <h2 id="challenge-modal-title">Crear desafío</h2>
-            <p>Desafíos de hoy: 1 / 3</p>
+            <p className="xek-sheet-sub">Desafíos de hoy: {todayCount} / 3</p>
           </div>
-          <button type="button" className="challenge-form-close" onClick={() => dialogRef.current.close()} aria-label="Cerrar">
+          <button type="button" className="xek-sheet-close" onClick={onClose} aria-label="Cerrar">
             ×
           </button>
         </header>
 
-        {loading ? (
-          <p className="challenge-form-empty">Cargando tus tareas programadas…</p>
-        ) : tasks.length === 0 ? (
-          <p className="challenge-form-empty">
-            No tienes tareas programadas disponibles esta semana. Crea una tarea nueva o elige una que no esté vinculada a otro desafío.
-          </p>
-        ) : (
-          <>
-            <label className="challenge-field">
-              <span>Tarea</span>
-              <select value={selectedTaskId} onChange={(event) => setTaskId(event.target.value)} required>
-                {tasks.map((task) => (
-                  <option key={task.id} value={task.id}>
-                    {task.icon} {task.title} [{task.status === 'completed' ? 'Completada' : 'Programada'}]
-                  </option>
-                ))}
-              </select>
-              {selectedTask && (
-                <small>{selectedTask.startTime}–{selectedTask.endTime} · {selectedTask.date}</small>
-              )}
-            </label>
+        <div className="xek-sheet-fields">
+          {loading ? (
+            <p className="xek-sheet-empty">Cargando tus tareas programadas…</p>
+          ) : tasks.length === 0 ? (
+            <p className="xek-sheet-empty">
+              No tienes tareas programadas disponibles esta semana. Crea una tarea nueva o elige una que no esté vinculada a otro desafío.
+            </p>
+          ) : (
+            <>
+              <span className="xek-sheet-label">Tarea</span>
+              <label className="xek-sheet-task-pick">
+                <span className="xek-sheet-task-copy">
+                  <strong>{selectedTask?.title ?? 'Selecciona una tarea'}</strong>
+                  <small>{selectedTask ? taskWhen(selectedTask) : ''}</small>
+                </span>
+                <span className="xek-sheet-chevron" aria-hidden="true">›</span>
+                <select value={selectedTaskId} onChange={(event) => setTaskId(event.target.value)} required>
+                  {tasks.map((task) => (
+                    <option key={task.id} value={task.id}>
+                      {task.title} [{task.status === 'completed' ? 'Completada' : 'Programada'}]
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-            <fieldset className="challenge-field">
-              <legend>Condición del desafío</legend>
-              <div className="challenge-condition-list">
-                {CONDITIONS.map((option, index) => (
-                  <label key={option.name} className={`challenge-condition${conditionIndex === index ? ' is-selected' : ''}`}>
+              <div className="xek-sheet-field" role="radiogroup" aria-label="Condición del desafío">
+                <span className="xek-sheet-label">Condición del desafío</span>
+                <div className="xek-sheet-chips">
+                  {CONDITIONS.map((option, index) => (
+                    <label
+                      key={option.name}
+                      className={`xek-sheet-chip${conditionIndex === index ? ' is-on' : ''}`}
+                    >
+                      <input
+                        type="radio"
+                        name="challenge-condition"
+                        checked={conditionIndex === index}
+                        onChange={() => setConditionIndex(index)}
+                      />
+                      <span>{option.name}</span>
+                    </label>
+                  ))}
+                  <label
+                    className={`xek-sheet-chip is-dashed${conditionIndex === CUSTOM_INDEX ? ' is-on' : ''}`}
+                  >
                     <input
                       type="radio"
                       name="challenge-condition"
-                      checked={conditionIndex === index}
-                      onChange={() => setConditionIndex(index)}
+                      checked={conditionIndex === CUSTOM_INDEX}
+                      onChange={() => setConditionIndex(CUSTOM_INDEX)}
                     />
-                    <span>
-                      <strong>{option.name}</strong>
-                      <small>{option.description}</small>
-                    </span>
-                    <em>{difficultyLabel(option.difficulty)}</em>
+                    <span>Personalizada</span>
                   </label>
-                ))}
-                <label className={`challenge-condition challenge-custom-condition${conditionIndex === CUSTOM_INDEX ? ' is-selected' : ''}`}>
-                  <input
-                    type="radio"
-                    name="challenge-condition"
-                    checked={conditionIndex === CUSTOM_INDEX}
-                    onChange={() => setConditionIndex(CUSTOM_INDEX)}
-                  />
-                  <span><strong>Condición personalizada</strong></span>
-                </label>
+                </div>
               </div>
-            </fieldset>
 
-            {conditionIndex === CUSTOM_INDEX && (
-              <div className="challenge-custom-fields">
-                <label className="challenge-field">
-                  <span>Nombre de la condición</span>
-                  <input
-                    type="text"
-                    value={customName}
-                    maxLength={120}
-                    onChange={(event) => setCustomName(event.target.value)}
-                    placeholder="Ej. Trabajar sin interrupciones"
-                  />
-                </label>
-                <label className="challenge-field">
-                  <span>Describe la condición</span>
-                  <textarea
-                    rows={3}
-                    value={customDescription}
-                    onChange={(event) => setCustomDescription(event.target.value)}
-                    placeholder="Describe qué debes cumplir..."
-                  />
-                </label>
-                <fieldset className="challenge-field">
-                  <legend>Dificultad de tu condición</legend>
-                  <div className="challenge-difficulty-grid">
-                    {DIFFICULTIES.map((difficulty) => (
-                      <label key={difficulty.value} className={`challenge-difficulty-choice${customDifficulty === difficulty.value ? ' is-selected' : ''}`}>
-                        <input
-                          type="radio"
-                          name="custom-difficulty"
-                          checked={customDifficulty === difficulty.value}
-                          onChange={() => setCustomDifficulty(difficulty.value)}
-                        />
-                        <span>{difficultyIcon(difficulty.value)} <strong>{difficulty.label}</strong><small>+{difficulty.reward[0]} XP</small></span>
-                      </label>
-                    ))}
+              {conditionIndex === CUSTOM_INDEX ? (
+                <div className="xek-sheet-custom">
+                  <label className="xek-sheet-field">
+                    <span className="xek-sheet-label">Nombre de la condición</span>
+                    <input
+                      type="text"
+                      value={customName}
+                      maxLength={120}
+                      onChange={(event) => setCustomName(event.target.value)}
+                      placeholder="Ej. Trabajar sin interrupciones"
+                    />
+                  </label>
+                  <label className="xek-sheet-field">
+                    <span className="xek-sheet-label">Describe la condición</span>
+                    <textarea
+                      rows={1}
+                      value={customDescription}
+                      onChange={(event) => setCustomDescription(event.target.value)}
+                      placeholder="Describe qué debes cumplir..."
+                    />
+                  </label>
+                  <div className="xek-sheet-field" role="radiogroup" aria-label="Dificultad de tu condición">
+                    <span className="xek-sheet-label">Dificultad de tu condición</span>
+                    <div className="xek-sheet-chips">
+                      {DIFFICULTIES.map((difficulty) => (
+                        <label
+                          key={difficulty.value}
+                          className={`xek-sheet-chip${customDifficulty === difficulty.value ? ' is-on' : ''}`}
+                        >
+                          <input
+                            type="radio"
+                            name="custom-difficulty"
+                            checked={customDifficulty === difficulty.value}
+                            onChange={() => setCustomDifficulty(difficulty.value)}
+                          />
+                          <span>{difficulty.label}</span>
+                        </label>
+                      ))}
+                    </div>
                   </div>
-                </fieldset>
+                </div>
+              ) : null}
+
+              <div className="xek-sheet-detail">
+                <h3>{condition.name || 'Condición personalizada'}</h3>
+                <p>{condition.description || 'Describe qué debes cumplir.'}</p>
+                <span className="xek-sheet-difficulty">{difficultyLabel(condition.difficulty)}</span>
               </div>
-            )}
 
-            <div className="challenge-reward-preview">
-              <span>{difficultyIcon(condition.difficulty)} <strong>{difficultyLabel(condition.difficulty)}</strong></span>
-              <span>+{condition.reward[0]} XP · +{condition.reward[1]} 🪙</span>
-            </div>
-          </>
-        )}
+              <div className="xek-sheet-preview">
+                <strong>+{condition.reward[0]} XP · +{condition.reward[1]} oro</strong>
+              </div>
+            </>
+          )}
 
-        {error && <p className="challenge-form-error" role="alert">{error}</p>}
+          {error && (
+            <p className="xek-sheet-error" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
 
-        <footer className="challenge-form-actions">
-          <button type="button" className="challenge-form-cancel" onClick={() => dialogRef.current.close()} disabled={busy}>
-            Cancelar
-          </button>
-          <button type="submit" className="challenge-form-submit" disabled={busy || tasks.length === 0}>
-            {busy ? 'Creando…' : 'Crear desafío'}
-          </button>
-        </footer>
+        <div className="xek-sheet-fade" aria-hidden="true" />
+        <button type="submit" className="xek-sheet-submit" disabled={busy || tasks.length === 0}>
+          {busy ? 'Creando…' : 'Crear desafío'}
+        </button>
       </form>
-    </dialog>
+    </SheetOverlay>
   )
 }
 
@@ -248,6 +250,8 @@ function difficultyLabel(difficulty) {
   }[difficulty] || difficulty
 }
 
-function difficultyIcon(difficulty) {
-  return { EASY: '🟢', NORMAL: '🟡', HARD: '🟠', 'VERY HARD': '🔴' }[difficulty] || '🟣'
+function taskWhen(task) {
+  const today = toIsoDate(new Date())
+  const when = task.date === today ? 'Hoy' : sheetDate(task.date)
+  return `${sheetTime(task.startTime)}–${sheetTime(task.endTime)} · ${when}`
 }
