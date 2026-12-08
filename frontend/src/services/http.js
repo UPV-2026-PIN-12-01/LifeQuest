@@ -168,6 +168,10 @@ function invalidateAfterMutation(url) {
   }
   if (path === '/api/character/stats') {
     invalidateCachedData('/api/character/stats', '/api/players/me')
+    return
+  }
+  if (path === '/api/character/pomodoro-xp') {
+    invalidateCachedData('/api/character/stats', '/api/players/me')
   }
 }
 

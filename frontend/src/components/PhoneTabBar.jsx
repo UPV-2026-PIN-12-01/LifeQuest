@@ -13,7 +13,7 @@ function isFocusTab(pathname) {
 }
 
 function isBattleTab(pathname) {
-  return pathname.startsWith('/battle')
+  return pathname.startsWith('/battle') || pathname.startsWith('/duels')
 }
 
 function isHomeTab(pathname) {
@@ -29,6 +29,7 @@ function isProfileTab(pathname) {
     pathname.startsWith('/character')
     || pathname.startsWith('/friends')
     || pathname.startsWith('/ranking')
+    || pathname.startsWith('/social')
     || pathname.startsWith('/dashboard')
     || pathname.startsWith('/achievements')
     || pathname.startsWith('/settings')

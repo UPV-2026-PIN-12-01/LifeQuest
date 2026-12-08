@@ -19,5 +19,9 @@ public record MarketItemDto(
 		Integer staminaRestore,
 		int buyPrice,
 		boolean equipped,
-		int quantity) {
+		String passive,
+		String passive_description,
+		String itemClass,
+		int quantity
+	) {
 }

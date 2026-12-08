@@ -68,4 +68,32 @@ class CharacterControllerTest {
 
 		verify(characterStatsService, never()).increaseCharacterStats(7L, -1, 0, 0, 0, 0);
 	}
+
+	@Test
+	void awardsFiveBaseXpPerCompletedPomodoroRound() throws Exception {
+		when(userService.getIdByAuthSubject(AUTH_SUBJECT)).thenReturn(7L);
+		when(characterStatsService.addPomodoroXp(7L, 2)).thenReturn(10L);
+
+		mockMvc.perform(post("/api/character/pomodoro-xp").with(jwt().jwt(token -> token.subject(AUTH_SUBJECT)))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"completedRounds":2}
+						"""))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$").value(10));
+
+		verify(characterStatsService).addPomodoroXp(7L, 2);
+	}
+
+	@Test
+	void rejectsInvalidPomodoroRoundCount() throws Exception {
+		mockMvc.perform(post("/api/character/pomodoro-xp").with(jwt().jwt(token -> token.subject(AUTH_SUBJECT)))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"completedRounds":0}
+						"""))
+				.andExpect(status().isBadRequest());
+
+		verify(characterStatsService, never()).addPomodoroXp(7L, 0);
+	}
 }

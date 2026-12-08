@@ -42,6 +42,12 @@ export default function CharacterView({
   useEffect(() => {
     let cancelled = false
 
+    Object.values(PLAYER_CLASS_META).forEach(({ image }) => {
+      if (!image) return;
+        const img = new Image();
+        img.src = image;
+    });
+
     getJson("/api/character/stats")
       .then((characterStats) => {
         if (!cancelled) {
@@ -51,6 +57,8 @@ export default function CharacterView({
             xp: characterStats.xpCurrent,
             xpToNext: 2 * characterStats.level + 11,
             knowledge: characterStats.wisdom,
+            passive: characterStats.passive,
+            passiveDescription: characterStats.passiveDescription
           }))
         }
       })
@@ -94,6 +102,8 @@ export default function CharacterView({
   const playerClass =
     PLAYER_CLASS_META[loadedStats?.playerClass] ?? PLAYER_CLASS_META.default
   const objectStats = market?.objectStats ?? {}
+  const playerPassive = loadedStats?.passive
+  const playerPassiveDescription = loadedStats?.passiveDescription
 
   function showFeedback(message) {
     setFeedback(message)
@@ -220,6 +230,8 @@ export default function CharacterView({
           avatar={avatar}
           displayName={displayName}
           playerClass={playerClass}
+          passive={playerPassive}
+          passiveDescription={playerPassiveDescription}
         />
       ) : (
         <CharacterInventoryView

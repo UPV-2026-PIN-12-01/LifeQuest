@@ -60,6 +60,16 @@ public class ToolIndexItem {
 
 	@Column(name = "stamina_restore")
 	private Integer staminaRestore;
+	
+	@Column(name="Passive")
+	private String passive;
+
+	@Column(name="Passive_description")
+	private String passiveDescription;
+
+	@JdbcTypeCode(SqlTypes.NAMED_ENUM) //Using hibernate 6
+	@Column(name="special_class")
+	private PlayerClass itemClass = PlayerClass.none;
 
 	public Long getId() {
 		return id;
@@ -119,5 +129,29 @@ public class ToolIndexItem {
 
 	public Integer getStaminaRestore() {
 		return staminaRestore;
+	}
+
+	public PlayerClass getItemClass() {
+    	return itemClass != null ? itemClass : PlayerClass.none;
+	}
+
+	public void setItemClass(PlayerClass itemClass){
+		this.itemClass=itemClass;
+	}
+
+	public String getPassive(){
+		return this.passive;
+	}
+
+	public void setPassive(String passive){
+		this.passive=passive;
+	}
+
+	public String getPassiveDescription(){
+		return this.passiveDescription;
+	}
+
+	public void setPassiveDescription(String passiveDescription){
+		this.passiveDescription=passiveDescription;
 	}
 }

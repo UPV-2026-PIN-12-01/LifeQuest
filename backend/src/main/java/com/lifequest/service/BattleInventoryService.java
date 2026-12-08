@@ -1,0 +1,71 @@
+package com.lifequest.service;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.lifequest.exception.InvalidRequestException;
+import com.lifequest.model.entity.CharacterStats;
+import com.lifequest.model.entity.PlayerInventoryItem;
+import com.lifequest.model.entity.ToolIndexItem;
+import com.lifequest.repository.PlayerInventoryRepository;
+
+@Service
+public class BattleInventoryService {
+
+	private final CharacterStatsService characterStatsService;
+	private final PlayerInventoryRepository inventoryRepository;
+	private final MarketService marketService;
+
+	public BattleInventoryService(
+			CharacterStatsService characterStatsService,
+			PlayerInventoryRepository inventoryRepository,
+			MarketService marketService) {
+		this.characterStatsService = characterStatsService;
+		this.inventoryRepository = inventoryRepository;
+		this.marketService = marketService;
+	}
+
+	@Transactional(readOnly = true)
+	public Map<String, Integer> getEquippedBonuses(Long userId) {
+		CharacterStats character = characterStatsService.getByUserId(userId);
+		Map<String, Integer> bonuses = new HashMap<>();
+		inventoryRepository.findByCharacterIdOrderById(character.getId()).stream()
+				.filter(item -> Boolean.TRUE.equals(item.getEquipped()))
+				.filter(item -> item.getStats() != null)
+				.flatMap(item -> item.getStats().entrySet().stream())
+				.forEach(entry -> bonuses.merge(normalizeStat(entry.getKey()), entry.getValue(), Integer::sum));
+		return bonuses;
+	}
+
+	@Transactional
+	public PotionEffect consumePotion(Long userId, Long potionId) {
+		if (potionId == null) {
+			throw new InvalidRequestException("Selecciona una poción para curarte.");
+		}
+		CharacterStats character = characterStatsService.getByUserId(userId);
+		PlayerInventoryItem potion = inventoryRepository.findByIdAndCharacterId(potionId, character.getId())
+				.orElseThrow(() -> new InvalidRequestException("La poción no pertenece a tu inventario."));
+		if (!"Poción".equalsIgnoreCase(potion.getSlot()) || potion.getQuantity() == null
+				|| potion.getQuantity() < 1) {
+			throw new InvalidRequestException("El objeto seleccionado no es una poción disponible.");
+		}
+		ToolIndexItem catalogItem = marketService.getBattlePotionDefinition(potion.getCatalogId());
+
+		potion.setQuantity(potion.getQuantity() - 1);
+		inventoryRepository.save(potion);
+		return new PotionEffect(
+				catalogItem.getHeal() == null ? 0 : (int)(catalogItem.getHeal()*(1+(character.getLevel()*1.0/10))),
+				catalogItem.getStaminaRestore() == null ? 0 : (int)(catalogItem.getStaminaRestore()*(1+(character.getLevel()*1.0/10))),
+				catalogItem.getName());
+	}
+
+	private String normalizeStat(String stat) {
+		return "knowledge".equalsIgnoreCase(stat) ? "wisdom" : stat.toLowerCase();
+	}
+
+	public record PotionEffect(int heal, int staminaRestore, String name) {
+	}
+}

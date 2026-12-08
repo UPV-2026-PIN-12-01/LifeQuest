@@ -1,0 +1,157 @@
+.ranking-podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranking-podium-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 20px 12px;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  background: white;
+  text-align: center;
+}
+
+.ranking-podium-card.is-first {
+  border-color: var(--lq-gold);
+}
+
+.ranking-podium-card.is-me {
+  background: var(--lq-violet-50);
+}
+
+.ranking-podium-card strong {
+  max-width: 100%;
+  overflow: hidden;
+  color: #202b42;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ranking-medal {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.ranking-podium-xp {
+  margin-top: 4px;
+  color: var(--lq-violet-500);
+  font-weight: 800;
+}
+
+.ranking-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranking-list li + li {
+  border-top: 1px solid var(--lq-line);
+}
+
+.ranking-row {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto 9.5rem;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 24px;
+}
+
+.ranking-row.is-me {
+  background: var(--lq-violet-50);
+  box-shadow: inset 4px 0 0 var(--lq-violet-500);
+}
+
+.ranking-position {
+  color: var(--lq-ink-muted);
+  font-weight: 800;
+}
+
+.ranking-name {
+  color: #202b42;
+}
+
+.ranking-name.is-link {
+  text-decoration: none;
+}
+
+.ranking-name.is-link:hover,
+.ranking-name.is-link:focus-visible {
+  color: var(--lq-violet-500);
+  text-decoration: underline;
+}
+
+.ranking-xp {
+  color: var(--lq-violet-500);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ranking-action {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ranking-you,
+.ranking-pill,
+.ranking-add-button {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ranking-you {
+  color: white;
+  background: var(--lq-violet-500);
+}
+
+.ranking-pill {
+  color: #6d7f9e;
+  background: #eef1f7;
+}
+
+.ranking-pill.is-friend {
+  color: var(--lq-success-ink);
+  background: var(--lq-success-soft);
+}
+
+.ranking-add-button {
+  color: var(--lq-violet-600);
+  background: var(--lq-violet-100);
+  cursor: pointer;
+}
+
+.ranking-add-button:hover:not(:disabled) {
+  background: var(--lq-violet-200);
+}
+
+.ranking-add-button:disabled {
+  opacity: 0.6;
+}
+
+@media (max-width: 640px) {
+  .ranking-podium {
+    gap: 8px;
+  }
+
+  .ranking-row {
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    padding: 12px 16px;
+  }
+
+  .ranking-action {
+    grid-column: 2 / -1;
+    justify-content: flex-start;
+  }
+}

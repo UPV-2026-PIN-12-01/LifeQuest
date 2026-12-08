@@ -16,6 +16,8 @@ import BattleDemo from '../pages/BattleDemo.jsx';
 import BattleShopPage from '../pages/BattleShopPage.jsx';
 import FocusPage from '../pages/FocusPage.jsx';
 import RankingPage from '../pages/RankingPage.jsx';
+import SocialPage from '../pages/SocialPage.jsx';
+import DuelPage from '../pages/DuelPage.jsx';
 
 import { hasSession } from '../services/session.js';
 
@@ -39,6 +41,8 @@ export default function AppRoutes() {
           <Route path="/ranking" element={<RankingPage />} />
           <Route path="/friends/:friendUserId" element={<FriendProfilePage />} />
           <Route path="/focus" element={<FocusPage />} />
+          <Route path="/social" element={<SocialPage />} />
+          <Route path="/duels/:duelId" element={<DuelPage />} />
           <Route path="/home" element={<HomePage />} />
           <Route path="/dashboard" element={<Navigate to="/character?sheet=dashboard" replace />} />
           <Route path="/settings" element={<ProfilePage />} />

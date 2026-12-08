@@ -14,6 +14,8 @@ export default function CharacterOverviewView({
   avatar,
   displayName,
   playerClass,
+  passive,
+  passiveDescription
 }) {
   const xpPct = Math.round((stats.xp / stats.xpToNext) * 100)
 
@@ -27,6 +29,8 @@ export default function CharacterOverviewView({
             <img
               src={playerClass.image}
               alt={playerClass.name}
+              decoding="async"
+              fetchPriority="high"
               className="w-full h-full object-contain drop-shadow-2xl"
             />
           )}
@@ -49,16 +53,37 @@ export default function CharacterOverviewView({
             />
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-2 w-full mt-4">
-          <div className="rounded-xl p-3 bg-amber-50 text-center">
-            <p className="font-bold text-amber-600">💰 {stats.gold}</p>
-            <p className="text-xs text-amber-500">Oro</p>
+          <div className="w-full mt-4 space-y-2">
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-xl p-3 bg-amber-50 border border-amber-100 text-center">
+                <p className="font-bold text-base text-amber-600">💰 {stats.gold}</p>
+                <p className="text-[11px] font-medium uppercase tracking-wider text-amber-500 mt-0.5">
+                  Oro
+                </p>
+              </div>
+
+              <div className="rounded-xl p-3 bg-indigo-50 border border-indigo-100 text-center">
+                <p className="font-bold text-base text-indigo-600">Nv. {stats.level}</p>
+                <p className="text-[11px] font-medium uppercase tracking-wider text-indigo-400 mt-0.5">
+                  Nivel
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-xl p-3.5 bg-gradient-to-br from-indigo-50 to-slate-50 border border-indigo-100/80 text-left">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-600">
+                  Pasiva
+                </span>
+              </div>
+              <p className="font-bold text-sm text-indigo-900 mt-1.5">
+                {passive}
+              </p>
+              <p className="text-xs text-slate-600 leading-relaxed mt-1">
+                {passiveDescription}
+              </p>
+            </div>
           </div>
-          <div className="rounded-xl p-3 bg-indigo-50 text-center">
-            <p className="font-bold text-indigo-600">Nv. {stats.level}</p>
-            <p className="text-xs text-indigo-400">Nivel</p>
-          </div>
-        </div>
       </div>
       <div className="lg:col-span-2 grid sm:grid-cols-2 gap-3">
         {STAT_META.map(({ key, label, icon, color }) => {

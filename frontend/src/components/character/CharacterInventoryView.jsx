@@ -41,6 +41,35 @@ function getUpgradeBlocker(item, gold, level) {
   return null
 }
 
+function getCategory(category) {
+  switch (category) {
+    case "Espada":
+      return "Arma"
+    case "Arco":
+      return "Arma"
+    case "Vara":
+      return "Arma"
+    case "Hacha":
+      return "Arma"
+    case "Bastón":
+      return "Arma"
+    case "Ballesta":
+      return "Arma"
+    case "Escudo":
+      return "Armadura"
+    case "Casco":
+      return "Casco"
+    case "Botas":
+      return "Botas"
+    case "Anillo":
+      return "Accesorio"
+    case "Poción":
+      return "Poción"
+    default:
+      return category
+  }
+}
+
 function ItemCard({
   item,
   mode,
@@ -91,7 +120,7 @@ function ItemCard({
           <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
             <RarityBadge rarity={item.rarity} />
             <span className="text-xs text-slate-400">
-              Nv. {item.level} · {item.category}
+              Nv. {item.level} · {item.category} · {item.itemClass}
             </span>
           </div>
         </div>
@@ -101,8 +130,12 @@ function ItemCard({
           <p key={stat} className="text-xs font-medium text-slate-600">
             ↑ {stat}
           </p>
+          
         ))}
       </div>
+      <p2 className="text-xs font-medium text-slate-600" title={item.passive_description || 'Este objeto no tiene una habilidad pasiva.'}>
+          {item.passive !==null ? 'Pasiva: '+item.passive : null}
+      </p2>
 
       {mode === "shop" ? (
         <div className="mt-auto pt-3 flex items-center justify-between gap-2">
@@ -161,7 +194,7 @@ function ItemCard({
               title={
                 item.equipped ? "Desequipa el objeto antes de venderlo" : undefined
               }
-              className="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-600 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-600 disabled:opacity-40 disabled:cursor-not-allowed" style={{color : "red", backgroundColor : "lightred"}}
             >
               Vender
             </button>
@@ -226,7 +259,7 @@ function ItemCard({
             <div className="flex gap-2 mt-5">
               <button
                 onClick={() => setConfirmSell(false)}
-                className="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600"
+                className="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600" style={{color : "red", backgroundColor : "lightred"}}
               >
                 Cancelar
               </button>
@@ -236,7 +269,7 @@ function ItemCard({
                   setConfirmSell(false)
                 }}
                 disabled={busy}
-                className="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-semibold"
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-semibold" style={{color : "purple", backgroundColor : "lightpink"}}
               >
                 Confirmar venta
               </button>
@@ -267,10 +300,10 @@ export default function CharacterInventoryView({
   const potions = items.filter((item) => item.category === "Poción")
   const [shopFilter, setShopFilter] = useState("Todos")
   const shopItems = (market?.shopItems ?? []).filter(
-    (item) => shopFilter === "Todos" || item.category === shopFilter,
+    (item) => shopFilter === "Todos" || getCategory(item.category) === shopFilter,
   )
   const filtered = equipment.filter(
-    (item) => filter === "Todos" || item.category === filter,
+    (item) => filter === "Todos" || getCategory(item.category) === filter,
   )
 
   if (tab === "inventory") {
@@ -304,7 +337,7 @@ export default function CharacterInventoryView({
                   <div className="min-w-0">
                     <p className="font-semibold text-sm truncate">{item.name}</p>
                     <p className="text-xs text-indigo-200">
-                      {item.category} · Nv. {item.level}
+                      {item.category} · Nv. {item.level} · Clase. {item.itemClass}
                     </p>
                   </div>
                 </div>
@@ -326,12 +359,14 @@ export default function CharacterInventoryView({
               </p>
             </div>
             <div className="flex gap-1.5 overflow-x-auto pb-1">
-              {CATEGORY_FILTERS.filter((category) => category !== "Poción").map(
+              {CATEGORY_FILTERS.filter((category) => getCategory(category) !== "Poción").map(
                 (category) => (
                   <button
                     key={category}
                     onClick={() => setFilter(category)}
-                    className={`character-filter-button px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap${filter === category ? " is-active" : ""}`}
+                    className={`character-filter-button px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap${
+                      filter === category ? " is-active" : ""
+                    }`}
                   >
                     {category}
                   </button>
@@ -414,15 +449,21 @@ export default function CharacterInventoryView({
         </div>
       </div>
       <div className="flex gap-1.5 overflow-x-auto pb-1 mb-3">
-        {CATEGORY_FILTERS.map((category) => (
+      {CATEGORY_FILTERS.map((category) => {
+        const normalizedCategory = getCategory(category);
+
+        return (
           <button
-            key={category}
-            onClick={() => setShopFilter(category)}
-            className={`character-filter-button px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap${shopFilter === category ? " is-active" : ""}`}
+            key={normalizedCategory}
+            onClick={() => setShopFilter(normalizedCategory)}
+            className={`character-filter-button px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap ${
+              shopFilter === normalizedCategory ? "is-active" : ""
+            }`}
           >
-            {category}
+            {normalizedCategory}
           </button>
-        ))}
+        );
+      })}
       </div>
       <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
         {shopItems.map((item) => (

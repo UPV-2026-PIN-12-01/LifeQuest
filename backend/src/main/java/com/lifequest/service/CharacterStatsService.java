@@ -58,6 +58,14 @@ public class CharacterStatsService {
 	}
 
 	@Transactional
+	public long addPomodoroXp(Long userId, int completedRounds) {
+		if (completedRounds < 1 || completedRounds > 30) {
+			throw new InvalidRequestException("Completed Pomodoro rounds must be between 1 and 30");
+		}
+		return addAwardedXp(userId, completedRounds * 5L);
+	}
+
+	@Transactional
 	long addAwardedXp(Long userId, long awardedXp) {
 		if (awardedXp <= 0) {
 			return 0;
@@ -101,12 +109,15 @@ public class CharacterStatsService {
 			throw new InvalidRequestException("Gold increment must be non-negative");
 		}
 		CharacterStats stats = getByUserId(userId);
+		long before = stats.getGold();
 		try {
-			stats.setGold(Math.addExact(stats.getGold(), gold));
+			stats.setGold(Math.addExact(before, gold));
 		} catch (ArithmeticException ex) {
 			throw new InvalidRequestException("Gold increment exceeds the supported range");
 		}
-		return characterStatsRepository.save(stats);
+		CharacterStats saved = characterStatsRepository.saveAndFlush(stats);
+		System.out.println("ADD_GOLD userId=" + userId + " statsId=" + saved.getId() + " before=" + before + " after=" + saved.getGold());
+		return saved;
 	}
 
 
