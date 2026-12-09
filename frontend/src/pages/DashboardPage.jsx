@@ -14,7 +14,6 @@ import imgEllipse33 from '../assets/xek/dashboard/ellipse33.svg'
 import imgVector from '../assets/xek/dashboard/vector.svg'
 import imgPraderaDashboard from '../assets/xek/dashboard/pradera-dashboard.svg'
 import imgUnion from '../assets/xek/dashboard/union.svg'
-import imgGrafico from '../assets/xek/dashboard/grafico.svg'
 import '../styles/home.css'
 import '../styles/xek-dashboard.css'
 
@@ -43,7 +42,10 @@ export default function DashboardPage({ embedded = false, onLogros }) {
   const [adding, setAdding] = useState(false)
   const [logrosOpen, setLogrosOpen] = useState(false)
   const [challengeCount, setChallengeCount] = useState(0)
-  const { weekStart, summary, reload } = useWeekTasks()
+  const [weekOffset, setWeekOffset] = useState(0)
+  const { weekStart, summary, reload } = useWeekTasks(weekOffset)
+  const activityTotal = summary.work + summary.study
+  const workShare = activityTotal > 0 ? summary.work / activityTotal : 0
   const bars = chartBars(summary.xpByDay)
   const h = heather(player)
   useEffect(() => {
@@ -115,10 +117,37 @@ export default function DashboardPage({ embedded = false, onLogros }) {
       <div className={`absolute h-[1791.5px] left-[-65px] w-[514px] ${embedded ? 'top-0' : 'top-[123px]'}`} data-node-id="415:2602" data-name="Pradera dashboard">
         <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgPraderaDashboard} />
       </div>
+      <nav className="xek-dashboard-week-nav" aria-label="Navegar por semanas">
+        <div className="xek-dashboard-week-nav-row">
+          <button
+            type="button"
+            className="xek-dashboard-week-nav-button"
+            aria-label="Semana anterior"
+            onClick={() => setWeekOffset((offset) => offset - 1)}
+          >
+            ‹
+          </button>
+          <p aria-live="polite">Semana: {weekRangeLabel(weekStart).replace('–', '-')}</p>
+          <button
+            type="button"
+            className="xek-dashboard-week-nav-button"
+            aria-label="Semana siguiente"
+            onClick={() => setWeekOffset((offset) => offset + 1)}
+          >
+            ›
+          </button>
+        </div>
+        {weekOffset !== 0 ? (
+          <button
+            type="button"
+            className="xek-dashboard-week-current"
+            onClick={() => setWeekOffset(0)}
+          >
+            Esta semana
+          </button>
+        ) : null}
+      </nav>
       <div className="[word-break:break-word] absolute contents font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] left-[151px] text-white top-[185px] whitespace-nowrap" data-node-id="458:3877" data-name="Títulos">
-        <p className="absolute left-[151px] text-[20px] top-[246px]" data-node-id="415:2675" style={{ fontVariationSettings: '"wdth" 100' }}>
-          Semana: {weekRangeLabel(weekStart).replace('–', '-')}
-        </p>
         <p className="absolute left-[250px] text-[24px] top-[185px]" data-node-id="415:2607" style={{ fontVariationSettings: '"wdth" 100' }}>
           Dashboard
         </p>
@@ -286,7 +315,34 @@ export default function DashboardPage({ embedded = false, onLogros }) {
           <div className="-translate-x-1/2 absolute flex items-center justify-center left-[calc(50%+0.29px)] size-[448.581px] top-[240px]" data-node-id="415:2672">
             <div className="flex-none rotate-[14.54deg]">
               <div className="relative size-[368px]" data-name="gráfico">
-                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGrafico} />
+                <svg
+                  aria-label={`Tareas completadas: Trabajo ${summary.work}, Estudio ${summary.study}`}
+                  className="absolute block inset-0 size-full"
+                  role="img"
+                  viewBox="0 0 368 368"
+                >
+                  <circle
+                    cx="184"
+                    cy="184"
+                    r="112.173"
+                    fill="none"
+                    stroke={activityTotal > 0 ? '#fff' : 'rgba(255, 255, 255, 0.35)'}
+                    strokeWidth="60"
+                  />
+                  {workShare > 0 ? (
+                    <circle
+                      cx="184"
+                      cy="184"
+                      r="112.173"
+                      fill="none"
+                      pathLength="100"
+                      stroke="#060071"
+                      strokeDasharray={`${workShare * 100} ${100 - workShare * 100}`}
+                      strokeWidth="60"
+                      transform="rotate(-90 184 184)"
+                    />
+                  ) : null}
+                </svg>
               </div>
             </div>
           </div>
