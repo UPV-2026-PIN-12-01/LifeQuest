@@ -28,11 +28,13 @@ public class BossCatalog {
 
     public MonsterStatsDto stats[] = new MonsterStatsDto[BOSS_NAMES.length];
 
-    public static final double BOOSTER_CONVERSOR= 0.1;
+    public static final double BOOSTER_CONVERSOR= 0.125;
 
-    public static final double BOSS_LEVEL_CONVERSOR= 0.5;
+    public static final double BOSS_LEVEL_CONVERSOR= 1.5;
     
     public static final int BOSS_ROAR= 100;
+
+    public static final int REWARD_CONVERSOR = 1;
 
     public final void setUp(){
         stats[0] = new MonsterStatsDto(300, 50, 50, 50, 70, 500L, 500L, 25);
@@ -67,14 +69,16 @@ public class BossCatalog {
         return (int)((level*BOSS_LEVEL_CONVERSOR + baseLevel));
     }
 
-    public Long getXpReward(Long id){
+    public Long getXpReward(Long id, int level){
         ensureCatalog();
-        return bossStats.get(id).getXpReward() + bossStats.get(id).getLevel();
+        int extraReward = getBossLevelById(id, level);
+        return bossStats.get(id).getXpReward() + + (int)(extraReward*REWARD_CONVERSOR);
     }
 
-    public Long getGoldReward(Long id){
+    public Long getGoldReward(Long id, int level){
         ensureCatalog();
-        return bossStats.get(id).getGoldReward() + bossStats.get(id).getLevel();
+        int extraReward = getBossLevelById(id, level);
+        return bossStats.get(id).getGoldReward() + + (int)(extraReward*REWARD_CONVERSOR);
     }
 
     private void ensureCatalog() {

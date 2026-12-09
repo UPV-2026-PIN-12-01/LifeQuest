@@ -28,25 +28,28 @@ export default function AuthenticatedLayout() {
   const [player, setPlayer] = useState(EMPTY_PLAYER)
   const [hasActiveBattles, setHasActiveBattles] = useState(false)
   const [profileError, setProfileError] = useState(null)
-  const [rewardToast, setRewardToast] = useState(() => {
-    try {
-      return JSON.parse(sessionStorage.getItem('lifequest.reward-toast') || 'null')
-    } catch {
-      return null
-    }
-  })
+  const [rewardToast, setRewardToast] = useState(null)
 
   const notifyReward = useCallback((reward) => {
-    setRewardToast(reward)
-    try {
-      sessionStorage.setItem('lifequest.reward-toast', JSON.stringify(reward))
-    } catch {
-      // The toast remains available for the current app session.
+    const xp = reward?.xp
+    const gold = reward?.gold
+    if (
+      !Number.isFinite(xp) ||
+      !Number.isFinite(gold) ||
+      xp < 0 ||
+      gold < 0 ||
+      (xp === 0 && gold === 0)
+    ) {
+      return
     }
+    setRewardToast(reward)
   }, [])
 
   const dismissRewardToast = useCallback(() => {
     setRewardToast(null)
+  }, [])
+
+  useEffect(() => {
     try {
       sessionStorage.removeItem('lifequest.reward-toast')
     } catch {

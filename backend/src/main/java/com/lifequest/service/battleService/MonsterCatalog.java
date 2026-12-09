@@ -25,9 +25,9 @@ public class MonsterCatalog {
         "Araña gigante" //10th as last
     };
 
-    public static final double BOOSTER_CONVERSOR= 0.75;
+    public static final double BOOSTER_CONVERSOR= 0.8;
 
-    public static final double MONSTER_LEVEL_CONVERSOR= 0.4;
+    public static final double MONSTER_LEVEL_CONVERSOR= 0.7;
 
     public static final double REWARD_CONVERSOR= 0.35;
 
@@ -38,16 +38,16 @@ public class MonsterCatalog {
     public MonsterStatsDto stats[] = new MonsterStatsDto[MONSTER_NAMES.length];
 
     public final void setUp(){
-        stats[0] = new MonsterStatsDto(30, 10, 12, 9, 8, 100L, 50L, 1);
-        stats[1] = new MonsterStatsDto(40, 12, 11, 8, 9, 120L, 60L, 3);
-        stats[2] = new MonsterStatsDto(45, 10, 10, 15, 7, 150L, 70L, 5);
-        stats[3] = new MonsterStatsDto(60, 22, 9, 8, 7, 200L, 90L, 7);
-        stats[4] = new MonsterStatsDto(50, 18, 7, 8, 9, 120L, 100L, 9);
-        stats[5] = new MonsterStatsDto(35, 14, 9, 11, 8,110L, 85L, 11);
-        stats[6] = new MonsterStatsDto(35, 10, 20, 12, 7,200L, 100L, 14);
-        stats[7] = new MonsterStatsDto(30, 13, 14, 7, 8,180L, 80L, 17);
-        stats[8] = new MonsterStatsDto(45, 15, 15, 12, 12,225L, 120L, 20);
-        stats[9] = new MonsterStatsDto(50, 14, 12, 16, 7,250L, 80L, 22);
+        stats[0] = new MonsterStatsDto(22, 5, 6, 5, 4, 100L, 50L, 1);
+        stats[1] = new MonsterStatsDto(27, 6, 6, 4, 5, 120L, 60L, 3);
+        stats[2] = new MonsterStatsDto(25, 5, 5, 8, 4, 150L, 70L, 5);
+        stats[3] = new MonsterStatsDto(30, 9, 5, 8, 7, 200L, 90L, 7);
+        stats[4] = new MonsterStatsDto(31, 7, 6, 8, 5, 120L, 100L, 9);
+        stats[5] = new MonsterStatsDto(23, 7, 7, 11, 5,110L, 85L, 16);
+        stats[6] = new MonsterStatsDto(22, 5, 10, 3, 4,200L, 100L, 20);
+        stats[7] = new MonsterStatsDto(20, 7, 7, 5, 4,180L, 80L, 24);
+        stats[8] = new MonsterStatsDto(28, 6, 6, 6, 6,225L, 120L, 28);
+        stats[9] = new MonsterStatsDto(32, 7, 6, 8, 4,250L, 80L, 30);
 
         for (Long i=0L; i<stats.length; i++){
             monsterStats.put(i, stats[(int)(long)i]);
@@ -63,7 +63,7 @@ public class MonsterCatalog {
         }
         double booster = 1 + (getMonsterLevelById(id, level)*BOOSTER_CONVERSOR);
         MonsterStatsDto stats = monsterStats.get(id);
-        return new Monster(id, MONSTER_NAMES[id.intValue()], (long)(stats.hp()*booster),
+        return new Monster(id, MONSTER_NAMES[id.intValue()], (long)(stats.hp()*0.85*booster),
                 (int)(stats.strength()*booster), (int)(stats.stamina()*booster),
                 (int)(stats.speed()*booster), (int)(stats.wisdom()*booster), MONSTER_ROAR);
     }
@@ -78,14 +78,16 @@ public class MonsterCatalog {
         return (int)((level*MONSTER_LEVEL_CONVERSOR + baseLevel));
     }
 
-    public Long getXpReward(Long id){
+    public Long getXpReward(Long id, int level){
         ensureCatalog();
-        return monsterStats.get(id).getXpReward() + (int)(monsterStats.get(id).getLevel()*REWARD_CONVERSOR);
+        int extraReward = getMonsterLevelById(id, level);
+        return monsterStats.get(id).getXpReward() + (int)(extraReward*REWARD_CONVERSOR);
     }
 
-    public Long getGoldReward(Long id){
+    public Long getGoldReward(Long id, int level){
         ensureCatalog();
-        return monsterStats.get(id).getGoldReward() + (int)(monsterStats.get(id).getLevel()*REWARD_CONVERSOR);
+        int extraReward = getMonsterLevelById(id, level);
+        return monsterStats.get(id).getGoldReward() + (int)(extraReward*REWARD_CONVERSOR);
     }
 
     private void ensureCatalog() {

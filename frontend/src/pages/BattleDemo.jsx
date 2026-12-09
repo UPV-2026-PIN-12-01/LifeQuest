@@ -492,12 +492,18 @@ export default function Battle() {
     setError('')
     try {
       const reward = await claimBattle(battle.battleId)
-      if (reward?.status !== 'OK') throw new Error('El servidor no pudo reclamar la recompensa.')
+      if (reward?.status !== 'OK' && reward?.status !== 'NO_REWARD') {
+        throw new Error('El servidor no pudo reclamar la recompensa.')
+      }
       setClaimNotice('')
       clearCachedData()
       writeSessionValue(activeBattleKey, null)
       writeSessionValue(pendingRewardKey, null)
-      notifyReward?.({ xp: reward.xp ?? 0, gold: reward.gold ?? 0 })
+      if (reward.status === 'OK' && (reward.xp > 0 || reward.gold > 0)) {
+        notifyReward?.({ xp: reward.xp, gold: reward.gold })
+      } else {
+        setClaimNotice('No había una recompensa pendiente para ti en esta batalla.')
+      }
       await refreshPlayer?.()
       setRefreshVersion((version) => version + 1)
       setActiveBattles((current) => current.filter((item) => item.battleId !== battle.battleId))
@@ -521,7 +527,7 @@ export default function Battle() {
         traceRef.current = []
         setBattleTrace([])
         setError('')
-        setClaimNotice('Otro participante ya reclamó la recompensa. Tu parte ya se ha aplicado a tu personaje.')
+        setClaimNotice('La batalla ya no está disponible. No se ha generado una recompensa nueva.')
         return { status: 'ALREADY_CLAIMED' }
       }
       setError(claimError.message || 'No se pudo reclamar la recompensa.')

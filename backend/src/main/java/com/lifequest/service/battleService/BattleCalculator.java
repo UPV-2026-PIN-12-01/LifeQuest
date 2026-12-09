@@ -3,6 +3,7 @@ import java.lang.Math;
 import java.util.List;
 
 import com.lifequest.model.entity.battleSystem.PartyMember;
+import com.lifequest.model.entity.battleSystem.*;
 
 public class BattleCalculator {
     public static final int DAMAGE_MIN = 1;
@@ -121,8 +122,62 @@ public class BattleCalculator {
         BattleManagerService.increaseHp((int)helpersHeal, entity);
     }
 
-    public static void lifeStealAbilityLogic(PartyMember attackerMember, double steal){
-        double lifeStolen = Math.max(0.0, (attackerMember.getFighter().getStrength()*steal));
-        BattleManagerService.increaseHp((int)lifeStolen, attackerMember);
+    public static int lifeStealAbilityLogic(int hpRecovery, double steal){
+        double lifeStolen = Math.max(0.0, (hpRecovery*steal));
+        return (int)lifeStolen;
+    }
+
+    public static int thunderShotAbilityLogic(PartyMember victimMember, double hpBasedDmg){
+        double missingHp = victimMember.getFighter().getHp()-victimMember.getActualHp();
+        return (int)Math.min(missingHp*hpBasedDmg, victimMember.getActualHp());
+    }
+
+    public static int lapisPhilosophorumAbilityLogic(int baseItemWisdom){
+        int extraWisdom = (int)(baseItemWisdom*0.5);
+        return extraWisdom;
+    }
+
+    public static int magicProvidenceAbilityLogic(PartyMember member){
+        int hpHeal = (int)(member.getFighter().getWisdom()*0.05);
+        return hpHeal;
+    }
+
+    public static int titanBaneAbilityLogic(PartyMember victimMember, double hpBasedDmg) {
+        double actualHp = victimMember.getActualHp();
+        return (int)Math.min((int)(actualHp*hpBasedDmg), victimMember.getActualHp());
+    }
+
+    public static int divineCelerityAbilityLogic(int baseSpeed) {
+        int extraSpeed = (int)(baseSpeed*0.08);
+        return extraSpeed;
+    }
+
+    public static int orcRageAbilityLogic(Long baseItemHealthPoints) {
+        int extraStrength = (int)(baseItemHealthPoints*0.04);
+        return extraStrength;
+    }
+
+    public static int critHealingAbilityLogic(PartyMember user, int enemyWisdom, int baseHeal) {
+        if (enemyWisdom <= 0 || baseHeal <= 0) {
+            return 0;
+        }
+        double critChance = critChanceCalc(user.getFighter().getWisdom(), enemyWisdom);
+        double critCalc = critDamageCalc(critChance, user.getCritExtraDamage());
+        int extraHealing = (int) (baseHeal * (critCalc - 1) * 0.75);
+        long missingHp = Math.max(0L, user.getFighter().getHp() - user.getActualHp());
+        return (int) Math.min(Math.max(0, extraHealing), missingHp);
+    }
+
+    public static int whichCaldronAbilityLogic(PartyMember user, int staminaSpent) {
+        int missingHp = (int)(user.getFighter().getHp()-user.getActualHp());
+        int healedHp = (int)(staminaSpent*0.2) + (int)(missingHp*0.025);
+        return healedHp;
+    }
+
+    //Al defender únicamente
+    public static void inamovibeBodyAbilityLogic(PartyMember victimMember) {
+        double reduction = Math.min(0.99, victimMember.getDmgReduction() + 0.15);
+        victimMember.setDmgReduction(reduction);
+    
     }
 }

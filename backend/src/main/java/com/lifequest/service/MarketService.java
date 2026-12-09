@@ -166,11 +166,11 @@ public class MarketService {
 		return Math.round(baseUpgradePrice * Math.pow(UPGRADE_COST_GROWTH, level - 1));
 	}
 
-	private Long nextUpgradeCost(int level, ToolIndexItem catalogItem) {
-		if (isPotion(catalogItem) || level >= catalogItem.getMaxLevel()) {
+	private Long nextUpgradeCost(int level, int baseLevel, ToolIndexItem catalogItem) {
+		if (isPotion(catalogItem) || baseLevel >= catalogItem.getMaxLevel()) {
 			return null;
 		}
-		return upgradeCost(level, catalogItem.getBaseUpgradePrice());
+		return upgradeCost(level - baseLevel + 1, catalogItem.getBaseUpgradePrice());
 	}
 
 	private CharacterStats getCharacter(Long userId) {
@@ -233,7 +233,7 @@ public class MarketService {
 				item.getBaseLevel(),
 				item.getMaxLevel(),
 				item.getBaseUpgradePrice(),
-				nextUpgradeCost(item.getBaseLevel(), item),
+				nextUpgradeCost(item.getBaseLevel(), item.getBaseLevel(), item),
 				getDisplayStats(item.getBaseStatsBuff(), item),
 				null,
 				item.getHeal(),
@@ -258,7 +258,7 @@ public class MarketService {
 				item.getLevel(),
 				catalogItem.getMaxLevel(),
 				catalogItem.getBaseUpgradePrice(),
-				nextUpgradeCost(item.getLevel(), catalogItem),
+				nextUpgradeCost(item.getLevel(), catalogItem.getBaseLevel(), catalogItem),
 				getDisplayStats(item.getStats(), catalogItem),
 				getNextLevelStats(item, catalogItem),
 				catalogItem.getHeal(),
@@ -286,7 +286,7 @@ public class MarketService {
 	}
 
 	private List<String> getNextLevelStats(PlayerInventoryItem item, ToolIndexItem catalogItem) {
-		if (nextUpgradeCost(item.getLevel(), catalogItem) == null) {
+		if (nextUpgradeCost(item.getLevel(), catalogItem.getBaseLevel(), catalogItem) == null) {
 			return null;
 		}
 		try {

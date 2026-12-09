@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
@@ -17,6 +18,7 @@ import com.lifequest.model.entity.CharacterStats;
 import com.lifequest.model.entity.PlayerInventoryItem;
 import com.lifequest.model.entity.ToolIndexItem;
 import com.lifequest.repository.PlayerInventoryRepository;
+import com.lifequest.repository.ToolIndexRepository;
 
 class BattleInventoryServiceTest {
 
@@ -24,9 +26,10 @@ class BattleInventoryServiceTest {
 	void consumesOwnedPotionAndScalesHealingWithCharacterLevel() {
 		CharacterStatsService statsService = mock(CharacterStatsService.class);
 		PlayerInventoryRepository inventoryRepository = mock(PlayerInventoryRepository.class);
+		ToolIndexRepository toolIndexRepository = mock(ToolIndexRepository.class);
 		MarketService marketService = mock(MarketService.class);
 		BattleInventoryService service = new BattleInventoryService(
-				statsService, inventoryRepository, marketService);
+				statsService, inventoryRepository, marketService, toolIndexRepository);
 		CharacterStats character = new CharacterStats();
 		ReflectionTestUtils.setField(character, "id", 72L);
 		character.setLevel(10);
@@ -51,7 +54,7 @@ class BattleInventoryServiceTest {
 		var effect = service.consumePotion(7L, 501L);
 
 		assertThat(effect.heal()).isEqualTo(60);
-		assertThat(effect.staminaRestore()).isEqualTo(5);
+		assertThat(effect.staminaRestore()).isEqualTo(10);
 		assertThat(effect.name()).isEqualTo("Poción menor");
 		assertThat(potion.getQuantity()).isEqualTo(1);
 		verify(inventoryRepository).save(potion);
@@ -61,8 +64,9 @@ class BattleInventoryServiceTest {
 	void rejectsPotionThatIsNotOwnedByTheCharacter() {
 		CharacterStatsService statsService = mock(CharacterStatsService.class);
 		PlayerInventoryRepository inventoryRepository = mock(PlayerInventoryRepository.class);
+		ToolIndexRepository toolIndexRepository = mock(ToolIndexRepository.class);
 		BattleInventoryService service = new BattleInventoryService(
-				statsService, inventoryRepository, mock(MarketService.class));
+				statsService, inventoryRepository, mock(MarketService.class), toolIndexRepository);
 		CharacterStats character = new CharacterStats();
 		ReflectionTestUtils.setField(character, "id", 72L);
 		when(statsService.getByUserId(7L)).thenReturn(character);
@@ -77,8 +81,9 @@ class BattleInventoryServiceTest {
 	void sumsEquippedStatsForBattleFighters() {
 		CharacterStatsService statsService = mock(CharacterStatsService.class);
 		PlayerInventoryRepository inventoryRepository = mock(PlayerInventoryRepository.class);
+		ToolIndexRepository toolIndexRepository = mock(ToolIndexRepository.class);
 		BattleInventoryService service = new BattleInventoryService(
-				statsService, inventoryRepository, mock(MarketService.class));
+				statsService, inventoryRepository, mock(MarketService.class), toolIndexRepository);
 		CharacterStats character = new CharacterStats();
 		ReflectionTestUtils.setField(character, "id", 72L);
 		when(statsService.getByUserId(7L)).thenReturn(character);
@@ -88,5 +93,37 @@ class BattleInventoryServiceTest {
 		when(inventoryRepository.findByCharacterIdOrderById(72L)).thenReturn(java.util.List.of(item));
 
 		assertThat(service.getEquippedBonuses(7L)).containsEntry("hp", 12).containsEntry("wisdom", 4);
+	}
+
+	@Test
+	void returnsPassivesOnlyForEquippedCatalogItems() {
+		CharacterStatsService statsService = mock(CharacterStatsService.class);
+		PlayerInventoryRepository inventoryRepository = mock(PlayerInventoryRepository.class);
+		ToolIndexRepository toolIndexRepository = mock(ToolIndexRepository.class);
+		BattleInventoryService service = new BattleInventoryService(
+				statsService, inventoryRepository, mock(MarketService.class), toolIndexRepository);
+		CharacterStats character = new CharacterStats();
+		ReflectionTestUtils.setField(character, "id", 72L);
+		when(statsService.getByUserId(7L)).thenReturn(character);
+
+		PlayerInventoryItem equipped = inventoryItem("wolf-ring", true);
+		PlayerInventoryItem unequipped = inventoryItem("wolf-cloak", false);
+		when(inventoryRepository.findByCharacterIdOrderById(72L)).thenReturn(List.of(equipped, unequipped));
+
+		ToolIndexItem catalogItem = new ToolIndexItem();
+		ReflectionTestUtils.setField(catalogItem, "catalogId", "wolf-ring");
+		catalogItem.setPassive("Robo de vida");
+		when(toolIndexRepository.findByCatalogId("wolf-ring")).thenReturn(Optional.of(catalogItem));
+
+		assertThat(service.getEquippedPassives(7L)).containsExactly("Robo de vida");
+		verify(toolIndexRepository).findByCatalogId("wolf-ring");
+		verify(toolIndexRepository, org.mockito.Mockito.never()).findByCatalogId("wolf-cloak");
+	}
+
+	private static PlayerInventoryItem inventoryItem(String catalogId, boolean equipped) {
+		PlayerInventoryItem item = new PlayerInventoryItem();
+		item.setCatalogId(catalogId);
+		item.setEquipped(equipped);
+		return item;
 	}
 }

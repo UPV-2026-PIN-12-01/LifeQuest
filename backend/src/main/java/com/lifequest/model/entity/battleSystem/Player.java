@@ -2,6 +2,9 @@ package com.lifequest.model.entity.battleSystem;
 
 import com.lifequest.model.entity.PlayerClass;
 
+import java.util.List;
+import java.util.Map;
+
 public class Player extends Fighter {
 
     protected PlayerPassives playerPassive;
@@ -17,6 +20,8 @@ public class Player extends Fighter {
     private int itemsSpeed;
 
     private int itemsWisdom;
+
+    private List<String> itemPassives = List.of();
 
     public Player(Long id, String name, Long hp, int strength, int stamina, int speed, int wisdom, PlayerPassives passive) {
         super(id, name, hp, strength, stamina, speed, wisdom);
@@ -128,5 +133,13 @@ public class Player extends Fighter {
     @Override
     public void setWisdom(int wisdom) {
         this.wisdom = wisdom;
+    }
+
+    public List<String> getItemPassives(){
+        return this.itemPassives;
+    }
+
+    public void setItemPassives(List<String> bonuses){
+        this.itemPassives = bonuses == null ? List.of() : List.copyOf(bonuses);
     }
 }

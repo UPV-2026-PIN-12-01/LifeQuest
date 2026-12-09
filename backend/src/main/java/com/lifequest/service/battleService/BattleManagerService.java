@@ -10,7 +10,6 @@ import com.lifequest.model.dto.BattleInvitationDto;
 import com.lifequest.model.dto.BattleJoinRequestDto;
 import com.lifequest.model.entity.CharacterStats;
 import com.lifequest.model.entity.FriendshipStatus;
-import com.lifequest.model.entity.Reward;
 import com.lifequest.model.entity.RewardSource;
 import com.lifequest.model.entity.battleSystem.*;
 import com.lifequest.repository.FriendshipRepository;
@@ -113,8 +112,8 @@ public class BattleManagerService {
 
         enemies.add(enemyMember); //Iterar para múltiples enemigos
 
-        Long xpReward = getXpReward(type, typeId);
-        Long goldReward = getGoldReward(type, typeId);
+        Long xpReward = getXpReward(type, typeId, creatorLevel);
+        Long goldReward = getGoldReward(type, typeId, creatorLevel);
 
         for (PartyMember member : allies){
             member.setActualHp(member.getFighter().getHp());
@@ -135,7 +134,7 @@ public class BattleManagerService {
 
     private Fighter resolveCreatorFighter(Long creatorId) {
         CharacterStats playerStats = characterStatsService.getByUserId(creatorId);
-        Player creatorPlayer = createPlayer(creatorId, playerStats);
+        Player creatorPlayer = createPlayerAndSetStats(creatorId, playerStats);
         creatorPlayer.setPlayerClassString(playerStats.getPlayerClass().name());
         creatorPlayer.setPlayerPassive(
             PlayerPassives.getPassiveByClass(playerStats.getPlayerClass())
@@ -149,7 +148,7 @@ public class BattleManagerService {
             case "boss", "raid" -> bossCatalog.getBossStatsById(typeId, level);
             case "player" -> {
                 CharacterStats opponentStats = characterStatsService.getByUserId(typeId);
-                Player opponent = createPlayer(typeId, opponentStats);
+                Player opponent = createPlayerAndSetStats(typeId, opponentStats);
                 opponent.setPlayerClassString(opponentStats.getPlayerClass().name());
                 opponent.setPlayerPassive(PlayerPassives.getPassiveByClass(opponentStats.getPlayerClass()));
                 yield opponent;
@@ -158,33 +157,54 @@ public class BattleManagerService {
         };
     }
 
-    private Long getXpReward(String type, Long typeId) {
+    private Long getXpReward(String type, Long typeId, int level) {
         return switch (type.toLowerCase()) {
-            case "monster" -> monsterCatalog.getXpReward(typeId);
-            case "boss", "raid" -> bossCatalog.getXpReward(typeId);
+            case "monster" -> monsterCatalog.getXpReward(typeId, level);
+            case "boss", "raid" -> bossCatalog.getXpReward(typeId, level);
             case "player" -> 1L;
             default -> throw new InvalidRequestException("Tipo de recompensa no soportado: " + type);
         };
     }
 
-    private Long getGoldReward(String type, Long typeId) {
+    private Long getGoldReward(String type, Long typeId, int level) {
         return switch (type.toLowerCase()) {
-            case "monster" -> monsterCatalog.getGoldReward(typeId);
-            case "boss", "raid" -> bossCatalog.getGoldReward(typeId);
+            case "monster" -> monsterCatalog.getGoldReward(typeId, level);
+            case "boss", "raid" -> bossCatalog.getGoldReward(typeId, level);
             case "player" -> 0L;
             default -> throw new InvalidRequestException("Tipo de recompensa no soportado: " + type);
         };
     }
 
-    private Player createPlayer(Long userId, CharacterStats stats) {
+    private Player createPlayerAndSetStats(Long userId, CharacterStats stats) {
         Player player = new Player(userId, stats.getPlayerName(), stats.getHp(), stats.getStrength(),
                 stats.getStamina(), stats.getSpeed(), stats.getWisdom(), null);
         Map<String, Integer> bonuses = battleInventoryService.getEquippedBonuses(userId);
+        List<String> passives = battleInventoryService.getEquippedPassives(userId);
+        if (passives == null) {
+            passives = List.of();
+        }
+        player.setItemPassives(passives);
         player.setItemsHp(bonuses.getOrDefault("hp", 0).longValue());
-        player.setItemsStrength(bonuses.getOrDefault("strength", 0));
+
+        int baseItemStrength = bonuses.getOrDefault("strength", 0);
+        int totalItemStrength = passives.contains("Ira del orco")
+                ? baseItemStrength + BattleCalculator.orcRageAbilityLogic(player.getHp())
+                : baseItemStrength;
+        player.setItemsStrength(totalItemStrength);
+
         player.setItemsStamina(bonuses.getOrDefault("stamina", 0));
-        player.setItemsSpeed(bonuses.getOrDefault("speed", 0));
-        player.setItemsWisdom(bonuses.getOrDefault("wisdom", 0));
+
+        int baseItemSpeed = bonuses.getOrDefault("speed", 0);
+        int totalItemSpeed = passives.contains("Celeridad divina")
+                ? baseItemSpeed + BattleCalculator.divineCelerityAbilityLogic(player.getSpeed() + baseItemSpeed)
+                : baseItemSpeed;
+        player.setItemsSpeed(totalItemSpeed);
+
+        int baseItemWisdom = bonuses.getOrDefault("wisdom", 0);
+        int totalItemWisdom = passives.contains("Lapis Philosophorum")
+                ? baseItemWisdom + BattleCalculator.lapisPhilosophorumAbilityLogic(baseItemWisdom)
+                : baseItemWisdom;
+        player.setItemsWisdom(totalItemWisdom);
         return player;
     }
 
@@ -515,7 +535,7 @@ public class BattleManagerService {
             }
 
             CharacterStats stats = characterStatsService.getByUserId(memberId);
-            Player newFighter = createPlayer(memberId, stats);
+            Player newFighter = createPlayerAndSetStats(memberId, stats);
             newFighter.setPlayerClassString(stats.getPlayerClass().name());
             newFighter.setPlayerPassive(PlayerPassives.getPassiveByClass(stats.getPlayerClass()));
             PartyMember newMember = new PartyMember(newFighter);
@@ -721,18 +741,31 @@ public class BattleManagerService {
                                 decreaseHp((int)Math.min(decreasedHp, hpPreDamage), attackerMember);
                                 commandTrace.add("¡"+attacker.getName()+" sufre "+decreasedHp+" de daño de contraataque!");
                             }
+
+                            //Daño absoluto inlingido y recuperación de items
+                            int extraTrueDmg=0;
+                            int hpRecovery=0;
+
+                            if(damage>0){
+                                extraTrueDmg=applyAttackItemPassives(attackerMember, victimMember);
+                                decreaseHp(extraTrueDmg, victimMember);
+                                hpRecovery=applyLifeStealPassives(attackerMember, damage);
+                                increaseHp(hpRecovery, attackerMember, victim.getWisdom());
+                            }
+                            if(victimMember.getActualHp()>=0 && extraTrueDmg>0)
+                                commandTrace.add("¡Auch, "+victim.getName()+" sufre "+extraTrueDmg+" de daño extra!");
+
+                            if(victimMember.getActualHp()>=0 && hpRecovery>0 && attacker.getHp()>attackerMember.getActualHp()+hpRecovery)
+                                commandTrace.add("¡"+attacker.getName()+" robó "+hpRecovery+" de vida!");
                         }
                     }
 
                     case DEFEND -> {
                         commandTrace.add(command.getCommandMessage(battle.getTurn(), chainId));
                         chainId++;
-                        if (attackerMember.getPassive().equals("Tenacidad")) {
-                            BattleCalculator.tenacityAbilityLogic(attackerMember);
-                        }
-                        if (attackerMember.getPassive().equals("Piel de piedra")) {
-                            BattleCalculator.rockSkinAbilityLogic(attackerMember);
-                        }
+
+                        applyDefensivePassives(attackerMember);
+
                         defend(attackerMember, defenders);
                     }
 
@@ -747,7 +780,12 @@ public class BattleManagerService {
                         BattleInventoryService.PotionEffect potion = battle.getDuelPotions() != null
                                 ? consumeDuelPotion(battle, attackerMember)
                                 : battleInventoryService.consumePotion(attacker.getFighterId(), command.getPotionId());
-                        increaseHp((int)(potion.heal() + POTION_EXTRA_HEAL*(victim.getHp()-victimMember.getActualHp())), victimMember);
+
+                        int healWisdom = battle.getPartyA().getMembers().contains(victimMember) ? getAverageWisdom(battle.getPartyB()) : getAverageWisdom(battle.getPartyA());
+
+                        increaseHp((int) (potion.heal()
+                                + POTION_EXTRA_HEAL * (victimMember.getFighter().getHp() - victimMember.getActualHp())),
+                                victimMember, healWisdom);
                         increaseStamina(potion.staminaRestore(), victimMember);
                         commandTrace.add(attacker.getName() + " usa " + potion.name() + " y recupera "
                                 + (getHp(victimMember) - hpBefore) + " de vida y "
@@ -769,8 +807,10 @@ public class BattleManagerService {
         }
 
         //Efectos del fin del turno
+
         for (PartyMember defender : defenders) {
             unDefend(defender);
+
         }
 
         List<PartyMember> fainted = new ArrayList<>();
@@ -782,15 +822,26 @@ public class BattleManagerService {
                 fainted.add(entity);
                 commandTrace.add("¡"+entity.getFighter().getName()+" cayó derrotado!");
             } else {
+                //Recuperación de estamina
                 int regenerated = (int) ((entity.getFighter().getStamina() - entity.getActualStamina())
                         * TURN_STAMINA_RESTORED);
                 if (entity.getFighterType().equals("Boss") && entity.getCommand().getType().equals(CommandType.PASS))
-                    regenerated = (int)(regenerated*0.5);
-                
+                    regenerated = (int) (regenerated * 0.5);
+
                 //Recuperación de vida
-                if (entity.getPassive().equals(BossPassives.TROLL_HELP.getLabel())) {
+                if (BossPassives.TROLL_HELP.getLabel().equals(entity.getPassive())) {
                     BattleCalculator.trollHelpAbilityLogic(entity);
                 }
+
+                Player playerEntity;
+                if ("Player".equals(entity.getFighter().getClass().getSimpleName())) {
+                    playerEntity = (Player)entity.getFighter();
+
+                    if (playerEntity.getItemPassives().contains("Providencia mágica")) {
+                        increaseHp(BattleCalculator.magicProvidenceAbilityLogic(entity), entity);
+                    }
+                }
+
                 increaseStamina(regenerated, entity);
             }
 
@@ -821,6 +872,72 @@ public class BattleManagerService {
         return buildStatusDto(battle, commandTrace, status);
     }
 
+    private void applyDefensivePassives(PartyMember attackerMember) {
+        String passive = attackerMember.getPassive();
+        if ("Tenacidad".equals(passive)) {
+            BattleCalculator.tenacityAbilityLogic(attackerMember);
+        }
+        if ("Piel de piedra".equals(passive)) {
+            //Se aplica 2 veces al defender
+            BattleCalculator.rockSkinAbilityLogic(attackerMember);
+        }
+
+        if (attackerMember.getFighter() instanceof Player player) {
+            if (player.getItemPassives().contains("Cuerpo inamovible")) {
+                BattleCalculator.inamovibeBodyAbilityLogic(attackerMember);
+            }
+        }
+    }
+
+    private static int applyRecoveryItemPassives(PartyMember attackerMember, int enemyWisdom, int baseMaxHpRecovery) {
+        int itemsHeal = 0;
+        if (attackerMember.getFighter() instanceof Player player) {
+            if (player.getItemPassives().contains("Curación crítica")) {
+                itemsHeal += BattleCalculator.critHealingAbilityLogic(attackerMember, enemyWisdom, baseMaxHpRecovery);
+            }
+        }
+        return Math.max(0, itemsHeal);
+    }
+
+    private int getAverageWisdom(Party enemyParty){
+        if (enemyParty == null || enemyParty.getMembers() == null || enemyParty.getMembers().isEmpty()) {
+            return 0;
+        }
+        int average = 0;
+        List<PartyMember> enemies = enemyParty.getMembers();
+
+        for (PartyMember enemy : enemies){
+            average += enemy.getFighter().getWisdom();
+        }
+        average/=enemies.size();
+
+        return average;
+    }
+
+    private static int applyLifeStealPassives(PartyMember attackerMember, int baseMaxHpRecovery) {
+        int itemsHeal = 0;
+        if (attackerMember.getFighter() instanceof Player player) {
+            if (player.getItemPassives().contains("Robo de vida")) {
+                itemsHeal += BattleCalculator.lifeStealAbilityLogic(baseMaxHpRecovery, 0.15);
+            }
+        }
+        return Math.max(0, itemsHeal);
+    }
+
+    private int applyAttackItemPassives(PartyMember attackerMember, PartyMember victimMember) {
+        int trueDamage = 0;
+        if (attackerMember.getFighter() instanceof Player player) {
+            List<String> passives = player.getItemPassives();
+            if (passives.contains("Flecha relámpago")) {
+                trueDamage += BattleCalculator.thunderShotAbilityLogic(victimMember, 0.05);
+            }
+            if (passives.contains("Perdición del coloso")) {
+                trueDamage += BattleCalculator.titanBaneAbilityLogic(victimMember, 0.025);
+            }
+        }
+        return trueDamage;
+    }
+
     // A friend duel gives each player 3 potions of their own; heals like a basic health potion.
     static BattleInventoryService.PotionEffect consumeDuelPotion(Battle battle, PartyMember member) {
         int left = battle.getDuelPotions().getOrDefault(member.getMemberId(), 0);
@@ -833,7 +950,11 @@ public class BattleManagerService {
     }
 
     static void applyAttackPassives(PartyMember attacker, PartyMember victim) {
-        switch (attacker.getPassive()) {
+        String passive = attacker.getPassive();
+        if (passive == null) {
+            return;
+        }
+        switch (passive) {
             case "Disparo veloz" -> BattleCalculator.quickShotAbilityLogic(attacker, victim);
             case "Ontología mágica" -> BattleCalculator.magicWisdomAbilityLogic(attacker, victim);
             case "Furia del dragón" -> BattleCalculator.dragonFuryAbilityLogic(attacker);
@@ -1006,11 +1127,16 @@ public class BattleManagerService {
         member.setActualHp(Math.max(actualHp - Math.max(0, loss), 0L));
     }
 
-    public static void increaseHp(int healing, PartyMember member) {
+    public static void increaseHp(int healing, PartyMember member){
+        increaseHp(healing, member, member.getFighter().getWisdom());
+    }
+
+    public static void increaseHp(int healing, PartyMember member, int enemyWisdom) {
         long actualHp = getHp(member);
         long maxHp = (member.getFighter() != null && member.getFighter().getHp() != null)
                 ? member.getFighter().getHp() : actualHp;
-        member.setActualHp(Math.min(actualHp + Math.max(0, healing), maxHp));
+        int extraHeal = applyRecoveryItemPassives(member, enemyWisdom, healing);
+        member.setActualHp(Math.min(actualHp + Math.max(0, healing + extraHeal), maxHp));
     }
 
     public static int consumeStamina(int cost, PartyMember member) {
@@ -1020,6 +1146,13 @@ public class BattleManagerService {
         }
         int reducedStamina = Math.max(actualStamina - Math.max(0, cost), 0);
         member.setActualStamina(reducedStamina);
+
+        if (member.getFighter() instanceof Player player) {
+            if (player.getItemPassives().contains("Caldero de bruja")) {
+                int caldronHeal = BattleCalculator.whichCaldronAbilityLogic(member, cost);
+                increaseHp(caldronHeal, member);
+            }
+        }
         return reducedStamina;
     }
 
@@ -1087,6 +1220,9 @@ public class BattleManagerService {
 
         long xp = battle.getXpReward() == null ? 0L : battle.getXpReward();
         long gold = battle.getGoldReward() == null ? 0L : battle.getGoldReward();
+        if (xp < 0L || gold < 0L) {
+            throw new InvalidStateException("La recompensa de la batalla no puede ser negativa.");
+        }
         RewardSource source = getRewardSource(battle);
         long claimantXp = 0L;
         long claimantGold = 0L;
@@ -1099,12 +1235,16 @@ public class BattleManagerService {
             PartyMember winner = winners.get(index);
             long playerXp = rewardShare(xp, winners.size(), index);
             long playerGold = rewardShare(gold, winners.size(), index);
-            characterStatsService.addGold(winner.getMemberId(), playerGold);
-            long awardedXp = characterStatsService.addXp(winner.getMemberId(), playerXp);
-            Reward reward = new Reward();
-            reward.setUserId(winner.getMemberId());
-            reward.setSource(source);
-            rewardService.claim(reward, awardedXp, playerGold, Instant.now());
+            long awardedXp = playerXp == 0L
+                    ? 0L
+                    : characterStatsService.addXp(winner.getMemberId(), playerXp);
+            if (playerGold > 0L) {
+                characterStatsService.addGold(winner.getMemberId(), playerGold);
+            }
+            if (awardedXp > 0L || playerGold > 0L) {
+                Long rewardId = rewardService.create(winner.getMemberId(), awardedXp, playerGold, source);
+                rewardService.claim(rewardId, awardedXp, playerGold, Instant.now());
+            }
             if (Objects.equals(winner.getMemberId(), userId)) {
                 claimantXp = awardedXp;
                 claimantGold = playerGold;
@@ -1112,7 +1252,8 @@ public class BattleManagerService {
         }
 
         removeBattle(battleId);
-        return new BattleRewardDto(claimantXp, claimantGold, "OK");
+        String status = claimantXp == 0L && claimantGold == 0L ? "NO_REWARD" : "OK";
+        return new BattleRewardDto(claimantXp, claimantGold, status);
     }
 
     private static long rewardShare(long total, int participants, int index) {

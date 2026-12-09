@@ -4,6 +4,7 @@ import com.lifequest.model.entity.battleSystem.PlayerPassives;
 import com.lifequest.model.entity.*;
 
 public record CharacterStatsResponse (
+        Long userId,
         String playerName,
         Long hp,
         Integer strength,
@@ -25,6 +26,7 @@ public static CharacterStatsResponse from(CharacterStats stats) {
                 : PlayerClass.knight;
 
         return new CharacterStatsResponse(
+                stats.getUserId(),
                 stats.getPlayerName(),
                 stats.getHp(),
                 stats.getStrength(),

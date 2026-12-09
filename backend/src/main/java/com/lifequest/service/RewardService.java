@@ -9,6 +9,8 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.lifequest.exception.InvalidRequestException;
+import com.lifequest.exception.InvalidStateException;
 import com.lifequest.exception.ResourceNotFoundException;
 import com.lifequest.model.entity.Reward;
 import com.lifequest.model.entity.RewardSource;
@@ -88,15 +90,37 @@ public class RewardService {
 	// The reward keeps the XP actually granted, so the card shows what the user got.
 	@Transactional
 	public void claim(Reward reward, long grantedXp, Instant now) {
+		if (reward == null) {
+			throw new InvalidRequestException("Reward is required");
+		}
 		claim(reward, grantedXp, reward.getGoldReward(), now);
 	}
 
 	@Transactional
 	public void claim(Reward reward, long grantedXp, long grantedGold, Instant now) {
-		reward.setXpReward(grantedXp);
-		reward.setGoldReward(grantedGold);
-		reward.setClaimedAt(now);
-		rewardRepository.saveAndFlush(reward);
+		if (reward == null) {
+			throw new InvalidRequestException("Reward is required");
+		}
+		claim(reward.getId(), grantedXp, grantedGold, now);
+	}
+
+	@Transactional
+	public void claim(Long rewardId, long grantedXp, long grantedGold, Instant now) {
+		if (rewardId == null) {
+			throw new InvalidStateException("Only a persisted reward can be claimed");
+		}
+		if (grantedXp < 0 || grantedGold < 0) {
+			throw new InvalidRequestException("Granted reward amounts must be non-negative");
+		}
+		Reward persistedReward = rewardRepository.findByIdForUpdate(rewardId)
+				.orElseThrow(() -> new ResourceNotFoundException("Reward not found"));
+		if (persistedReward.getClaimedAt() != null) {
+			throw new InvalidStateException("Reward was already claimed");
+		}
+		persistedReward.setXpReward(grantedXp);
+		persistedReward.setGoldReward(grantedGold);
+		persistedReward.setClaimedAt(now);
+		rewardRepository.saveAndFlush(persistedReward);
 	}
 
 	@Transactional
