@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 
 const TABS = [
-  { to: '/focus', label: 'Focus', icon: HourglassIcon, isActive: isFocusTab },
+  { to: '/focus', label: 'Concentración', icon: HourglassIcon, isActive: isFocusTab },
   { to: '/battle', label: 'Combate', icon: ShieldIcon, isActive: isBattleTab },
   { to: '/home', label: 'Home', icon: HomeIcon, isActive: isHomeTab },
   { to: '/chat', label: 'Chat', icon: ChatBubbleIcon, isActive: isChatTab, extraClass: 'is-chat' },
@@ -71,7 +71,7 @@ export default function PhoneTabBar() {
 function HourglassIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M6.2 2.3h11.6A1.7 1.7 0 0 1 19.5 4v1.4c0 3.05-3.35 5.15-5.35 6.1v1c2 0.95 5.35 3.05 5.35 6.1V20a1.7 1.7 0 0 1-1.7 1.7H6.2A1.7 1.7 0 0 1 4.5 20v-1.4c0-3.05 3.35-5.15 5.35-6.1v-1C7.85 10.55 4.5 8.45 4.5 5.4V4A1.7 1.7 0 0 1 6.2 2.3z" />
+      <path d="M6.2 2.3h11.6A1.7 1.7 0 0 1 19.5 4v1.4c0 3.05-3.35 5.15-5.35 6.1v1c2 .95 5.35 3.05 5.35 6.1V20a1.7 1.7 0 0 1-1.7 1.7H6.2A1.7 1.7 0 0 1 4.5 20v-1.4c0-3.05 3.35-5.15 5.35-6.1v-1C7.85 10.55 4.5 8.45 4.5 5.4V4a1.7 1.7 0 0 1 1.7-1.7z" />
     </svg>
   )
 }

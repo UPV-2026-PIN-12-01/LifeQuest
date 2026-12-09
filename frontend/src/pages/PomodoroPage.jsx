@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation, useOutletContext } from 'react-router-dom'
+import { useLocation, useNavigate, useOutletContext } from 'react-router-dom'
 import { awardPomodoroXp } from '../services/pomodoro.js'
 import '../styles/pomodoro.css'
 
@@ -8,12 +8,19 @@ const PRESETS = [
   { label: '50/10', work: 50, rest: 10 },
 ]
 
+const ROUTINES = [
+  { label: '25/5', name: 'Estudio', work: 25, rest: 5 },
+  { label: '90/15', name: 'Súper enfoque', work: 90, rest: 15 },
+]
+
 export default function PomodoroPage() {
   const location = useLocation()
+  const navigate = useNavigate()
   const { refreshPlayer } = useOutletContext()
   const [workMinutes, setWorkMinutes] = useState('25')
   const [restMinutes, setRestMinutes] = useState('5')
   const [selectedPreset, setSelectedPreset] = useState(0)
+  const [customOpen, setCustomOpen] = useState(false)
   const [phase, setPhase] = useState('work')
   const [secondsLeft, setSecondsLeft] = useState(25 * 60)
   const [completedRounds, setCompletedRounds] = useState(0)
@@ -70,6 +77,14 @@ export default function PomodoroPage() {
     setRestMinutes(String(PRESETS[index].rest))
   }
 
+  function chooseRoutine(routine) {
+    setWorkMinutes(String(routine.work))
+    setRestMinutes(String(routine.rest))
+    setSelectedPreset(PRESETS.findIndex((preset) => preset.work === routine.work && preset.rest === routine.rest))
+    setCustomOpen(false)
+    setError('')
+  }
+
   function updateDuration(setValue, value) {
     setValue(value)
     setSelectedPreset(-1)
@@ -85,6 +100,7 @@ export default function PomodoroPage() {
     }
 
     setError('')
+    setNotice('')
     setCompletedRounds(0)
     setEnded(false)
     setAwardPending(false)
@@ -125,6 +141,7 @@ export default function PomodoroPage() {
     setEnded(false)
     setAwardPending(false)
     setError('')
+    setNotice('')
     setPhase('work')
     phaseRef.current = 'work'
     setSecondsLeft(Number(workMinutes) * 60)
@@ -132,100 +149,193 @@ export default function PomodoroPage() {
 
   const isSessionVisible = running || awardPending
   const phaseLabel = phase === 'rest' ? 'Descanso' : 'Estudio'
+  const phaseDuration = Number(phase === 'rest' ? restMinutes : workMinutes) * 60
+  const progress = phaseDuration > 0
+    ? (isSessionVisible || ended
+      ? Math.min(1, Math.max(0, secondsLeft / phaseDuration))
+      : 1)
+    : 0
+  const progressStartAngle = -Math.PI / 2 - (1 - progress) * 2 * Math.PI
+  const progressStartX = 110 + 86 * Math.cos(progressStartAngle)
+  const progressStartY = 110 + 86 * Math.sin(progressStartAngle)
+  const progressPath = progress > 0 && progress < 1
+    ? `M ${progressStartX.toFixed(3)} ${progressStartY.toFixed(3)} A 86 86 0 ${progress > 0.5 ? 1 : 0} 0 110 24`
+    : ''
+  const roundDots = Array.from({ length: 4 }, (_, index) => index)
 
   return (
-    <main className="pomodoro-page mx-auto max-w-2xl px-4 py-8 sm:px-6 lg:py-12">
-      <header className="mb-7 text-center">
-        <h1 className="text-3xl font-bold text-slate-900">Modo concentración</h1>
-        {taskTitle && <p className="mt-2 text-slate-600">Tarea: {taskTitle}</p>}
+    <main className="pomodoro-page">
+      <h1 className="sr-only">Temporizador Pomodoro</h1>
+      <header className="pomodoro-top">
+        <button
+          type="button"
+          className="pomodoro-back"
+          aria-label="Volver"
+          onClick={() => navigate(-1)}
+        >
+          ‹
+        </button>
+        <div className="pomodoro-modes" role="group" aria-label="Modos predefinidos">
+          {PRESETS.map((preset, index) => (
+            <button
+              key={preset.label}
+              type="button"
+              aria-pressed={selectedPreset === index}
+              disabled={isSessionVisible}
+              onClick={() => choosePreset(index)}
+              className="pomodoro-mode"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
       </header>
 
-      <section className="rounded-3xl border border-violet-100 bg-white p-5 shadow-lg sm:p-8">
-        {isSessionVisible ? (
-          <div className="text-center">
-            <p className="font-semibold uppercase tracking-widest text-violet-700">{phaseLabel}</p>
-            <p className="my-5 font-mono text-6xl font-bold tabular-nums text-slate-900 sm:text-8xl">
-              {formatTime(secondsLeft)}
-            </p>
-            <p className="text-slate-600">Rondas completadas: {completedRounds}</p>
-            <p className="mt-1 text-sm text-amber-700">XP base al terminar: {completedRounds * 5}</p>
-            <button
-              type="button"
-              onClick={finishTimer}
-              disabled={busy}
-              className="pomodoro-button pomodoro-button-danger mt-7"
-            >
-              {busy ? 'Guardando…' : awardPending ? 'Reintentar' : 'Terminar y añadir XP'}
-            </button>
+      <form onSubmit={startTimer}>
+        <section className="pomodoro-timer-card" aria-label="Temporizador de concentración">
+          <h2 className="pomodoro-timer-heading">
+            {phaseLabel}
+            {taskTitle && <span className="pomodoro-task-name">Tarea: {taskTitle}</span>}
+          </h2>
+          <div
+            className="pomodoro-ring-wrap"
+            role="img"
+            aria-label={`Progreso del intervalo: ${Math.round(progress * 100)} %`}
+          >
+            <svg className="pomodoro-ring" viewBox="0 0 220 220" aria-hidden="true">
+              <circle className="pomodoro-ring-track" cx="110" cy="110" r="86" />
+              {progress === 1 ? (
+                <circle className="pomodoro-ring-progress" cx="110" cy="110" r="86" />
+              ) : progress > 0 ? (
+                <path className="pomodoro-ring-progress" d={progressPath} />
+              ) : null}
+            </svg>
+            <div className="pomodoro-ring-center" aria-hidden="true">
+              <span>{phaseLabel}</span>
+              <span>{phase === 'rest' ? `${restMinutes} min` : `${workMinutes} min`}</span>
+            </div>
           </div>
-        ) : ended ? (
-          <div className="py-4 text-center">
-            <h2 className="text-2xl font-bold text-slate-900">Sesión terminada</h2>
-            <p className="mt-2 text-slate-600">Rondas completadas: {completedRounds}</p>
+          <p className="pomodoro-clock" aria-live="off">{formatTime(secondsLeft)}</p>
+          <div
+            className="pomodoro-round-dots"
+            role="img"
+            aria-label={`Intervalos de trabajo completados: ${completedRounds}`}
+          >
+            {roundDots.map((index) => (
+              <span
+                key={index}
+                className={`pomodoro-round-dot${index < completedRounds ? ' is-complete' : ''}`}
+              />
+            ))}
+          </div>
+        </section>
+
+        <div className="pomodoro-actions">
+          {isSessionVisible ? (
+            <>
+              <p className="pomodoro-session-end">
+                {completedRounds} {completedRounds === 1 ? 'intervalo completado' : 'intervalos completados'} · {completedRounds * 5} XP al terminar
+              </p>
+              <button
+                type="button"
+                onClick={finishTimer}
+                disabled={busy}
+                className="pomodoro-action pomodoro-action-finish"
+              >
+                {busy ? 'Guardando…' : awardPending ? 'Reintentar' : 'Terminar y añadir XP'}
+              </button>
+            </>
+          ) : ended ? (
             <button
               type="button"
               onClick={resetTimer}
-              className="pomodoro-button mt-6"
+              className="pomodoro-action pomodoro-action-start"
             >
               Nuevo temporizador
             </button>
-          </div>
-        ) : (
-          <form onSubmit={startTimer}>
-            <p className="mb-3 text-center font-semibold text-slate-800">Elige un modo</p>
-            <div className="mb-5 grid grid-cols-2 gap-3">
-              {PRESETS.map((preset, index) => (
-                <button
-                  key={preset.label}
-                  type="button"
-                  aria-pressed={selectedPreset === index}
-                  onClick={() => choosePreset(index)}
-                  className="pomodoro-button pomodoro-preset"
-                >
-                  {preset.label}
-                </button>
-              ))}
+          ) : (
+            <>
+              <button type="submit" className="pomodoro-action pomodoro-action-start">
+                Empezar
+              </button>
+              <button
+                type="button"
+                onClick={() => choosePreset(0)}
+                className="pomodoro-action pomodoro-action-reset"
+              >
+                Restablecer
+              </button>
+            </>
+          )}
+        </div>
+
+        {!isSessionVisible && !ended && (
+          <section aria-labelledby="pomodoro-routines-title">
+            <div className="pomodoro-custom-head">
+              <h2 id="pomodoro-routines-title">Tus rutinas</h2>
+              <button
+                type="button"
+                className="pomodoro-custom-toggle"
+                aria-label={customOpen ? 'Ocultar configuración personalizada' : 'Configurar duración personalizada'}
+                aria-expanded={customOpen}
+                onClick={() => setCustomOpen((open) => !open)}
+              >
+                {customOpen ? '−' : '+'}
+              </button>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="text-sm font-medium text-slate-700">
-                Estudio (minutos)
-                <input
-                  type="number"
-                  min="1"
-                  max="120"
-                  required
-                  value={workMinutes}
-                  onChange={(event) => updateDuration(setWorkMinutes, event.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base"
-                />
-              </label>
-              <label className="text-sm font-medium text-slate-700">
-                Descanso (minutos)
-                <input
-                  type="number"
-                  min="1"
-                  max="120"
-                  required
-                  value={restMinutes}
-                  onChange={(event) => updateDuration(setRestMinutes, event.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base"
-                />
-              </label>
+            <div className="pomodoro-routines">
+              {ROUTINES.map((routine, index) => {
+                const active = Number(workMinutes) === routine.work && Number(restMinutes) === routine.rest
+                return (
+                  <button
+                    key={routine.label}
+                    type="button"
+                    className={`pomodoro-routine${index === 1 ? ' is-highlight' : ''}`}
+                    aria-pressed={active}
+                    onClick={() => chooseRoutine(routine)}
+                  >
+                    <span>{routine.label}</span>
+                    <span>{routine.name}</span>
+                  </button>
+                )
+              })}
             </div>
-            <button
-              type="submit"
-              className="pomodoro-button mt-6 w-full"
-            >
-              Empezar
-            </button>
-          </form>
+            {customOpen && (
+              <div className="pomodoro-custom-fields">
+                <label className="pomodoro-duration-field">
+                  Estudio (minutos)
+                  <input
+                    type="number"
+                    min="1"
+                    max="120"
+                    required
+                    value={workMinutes}
+                    onChange={(event) => updateDuration(setWorkMinutes, event.target.value)}
+                  />
+                </label>
+                <label className="pomodoro-duration-field">
+                  Descanso (minutos)
+                  <input
+                    type="number"
+                    min="1"
+                    max="120"
+                    required
+                    value={restMinutes}
+                    onChange={(event) => updateDuration(setRestMinutes, event.target.value)}
+                  />
+                </label>
+                <p className="pomodoro-custom-note">Este ajuste solo se aplica a la sesión actual.</p>
+              </div>
+            )}
+          </section>
         )}
 
-        {notice && <p className="mt-5 text-center text-sm text-emerald-700" role="status">{notice}</p>}
-        {error && <p className="mt-5 text-center text-sm text-rose-700" role="alert">{error}</p>}
-      </section>
-      <p className="mt-4 text-center text-sm text-slate-500">
-        Termina la sesión desde esta página para añadir la XP de las rondas completadas. Si recargas o sales, el temporizador no se guarda.
+        {notice && <p className="pomodoro-feedback is-notice" role="status">{notice}</p>}
+        {error && <p className="pomodoro-feedback is-error" role="alert">{error}</p>}
+      </form>
+
+      <p className="pomodoro-disclaimer">
+        Cada intervalo de estudio completado concede 5 XP al terminar la sesión. Si sales o recargas, el temporizador no se guarda.
       </p>
     </main>
   )
