@@ -6,9 +6,11 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,18 +40,21 @@ public class GoalService {
 	private final RewardService rewardService;
 	private final CharacterStatsService characterStatsService;
 	private final Clock clock;
+	private final boolean localProfile;
 
 	public GoalService(
 			GoalRepository goalRepository,
 			UserService userService,
 			RewardService rewardService,
 			CharacterStatsService characterStatsService,
-			Clock clock) {
+			Clock clock,
+			Environment environment) {
 		this.goalRepository = goalRepository;
 		this.userService = userService;
 		this.rewardService = rewardService;
 		this.characterStatsService = characterStatsService;
 		this.clock = clock;
+		this.localProfile = Arrays.asList(environment.getActiveProfiles()).contains("local");
 	}
 
 	@Transactional(readOnly = true)
@@ -212,6 +217,9 @@ public class GoalService {
 
 	private Instant claimableAt(Goal goal, GoalRewardTier tier) {
 		Instant reference = goal.getEndDate() == null ? goal.getCreatedAt() : goal.getEndDate();
+		if (localProfile) {
+			return reference;
+		}
 		int waitHours = tier == null ? LEGACY_REWARD_WAIT_HOURS : tier.claimWaitHours();
 		return reference == null ? null : reference.plus(Duration.ofHours(waitHours));
 	}

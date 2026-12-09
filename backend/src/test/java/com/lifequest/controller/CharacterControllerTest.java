@@ -4,6 +4,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -36,6 +37,21 @@ class CharacterControllerTest {
 
 	@MockitoBean
 	private UserService userService;
+
+	@Test
+	void returnsAuthenticatedUserIdInCharacterStatsResponse() throws Exception {
+		CharacterStats stats = new CharacterStats();
+		stats.setUserId(7L);
+		stats.setPlayerName("Aventurero");
+		when(userService.getIdByAuthSubject(AUTH_SUBJECT)).thenReturn(7L);
+		when(characterStatsService.getByUserId(7L)).thenReturn(stats);
+
+		mockMvc.perform(get("/api/character/stats")
+				.with(jwt().jwt(token -> token.subject(AUTH_SUBJECT))))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.userId").value(7))
+				.andExpect(jsonPath("$.playerName").value("Aventurero"));
+	}
 
 	@Test
 	void addsStatsToTheAuthenticatedCharacter() throws Exception {

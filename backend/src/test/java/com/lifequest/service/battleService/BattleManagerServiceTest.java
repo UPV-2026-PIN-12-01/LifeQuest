@@ -13,7 +13,6 @@ import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 
 import com.lifequest.exception.InvalidRequestException;
 import com.lifequest.model.entity.battleSystem.Battle;
@@ -26,7 +25,6 @@ import com.lifequest.model.entity.battleSystem.Party;
 import com.lifequest.model.entity.battleSystem.PartyMember;
 import com.lifequest.model.entity.battleSystem.Player;
 import com.lifequest.model.entity.battleSystem.PlayerPassives;
-import com.lifequest.model.entity.Reward;
 import com.lifequest.model.entity.RewardSource;
 import com.lifequest.model.entity.CharacterStats;
 import com.lifequest.model.entity.Friendship;
@@ -141,6 +139,104 @@ class BattleManagerServiceTest {
 		assertThat(status.partyB()).extracting(member -> member.memberId()).containsExactly(82L);
 		assertThat(status.xpReward()).isEqualTo(1L);
 		assertThat(status.goldReward()).isZero();
+	}
+
+	@Test
+	void appliesEquippedItemPassivesWhenCreatingAPlayerFighter() {
+		CharacterStats stats = characterStats("Jugador con equipo");
+		stats.setLevel(10);
+		stats.setHp(1000L);
+		stats.setStrength(100);
+		stats.setStamina(40);
+		stats.setSpeed(100);
+		stats.setWisdom(100);
+		when(characterStatsService.getByUserId(80L)).thenReturn(stats);
+		when(inventoryService.getEquippedBonuses(80L)).thenReturn(
+				java.util.Map.of("strength", 10, "speed", 20, "wisdom", 30));
+		when(inventoryService.getEquippedPassives(80L)).thenReturn(
+				List.of("Ira del orco", "Celeridad divina", "Lapis Philosophorum"));
+		when(monsterCatalog.getMonsterStatsById(2L, 10)).thenReturn(monster(2L, "Enemigo", 1000L, 1, 50, 20, 1));
+		when(monsterCatalog.getMonsterLevelById(2L, 10)).thenReturn(1);
+		when(monsterCatalog.getXpReward(2L, 10)).thenReturn(10L);
+		when(monsterCatalog.getGoldReward(2L, 10)).thenReturn(5L);
+
+		var status = service.createNewBattle(80L, "monster", 2L);
+
+		assertThat(status.partyA().get(0).strength()).isEqualTo(150);
+		assertThat(status.partyA().get(0).speed()).isEqualTo(129);
+		assertThat(status.partyA().get(0).wisdom()).isEqualTo(145);
+	}
+
+	@Test
+	void itemTrueDamageHitsTheEnemyInsteadOfItsPlayerAttacker() {
+		Player attacker = player(84L, "Atacante", 1000L, 20, 100, 100, 10);
+		attacker.setItemPassives(List.of("Flecha relámpago", "Perdición del coloso"));
+		Player target = player(85L, "Objetivo", 1000L, 20, 100, 1, 10);
+		PartyMember attackerMember = member(attacker);
+		PartyMember targetMember = member(target);
+		targetMember.setActualHp(500L);
+		Battle battle = service.createBattle(730, partyMembers(attackerMember), partyMembers(targetMember),
+				10L, 5L, 84L);
+
+		service.insertBattleCommand(battle, service.createCommand(battle, CommandType.ATTACK, 84L, 85L), 84L);
+		var result = service.insertBattleCommand(
+				battle, service.createCommand(battle, CommandType.PASS, 85L, 85L), 85L);
+
+		assertThat(result.partyA().get(0).actualHp()).isEqualTo(1000L);
+		assertThat(result.partyB().get(0).actualHp()).isLessThan(500L);
+		assertThat(result.trace()).anyMatch(line -> line.contains("daño extra"));
+	}
+
+	@Test
+	void lifeStealRestoresPlayerHealthAfterSuccessfulDamage() {
+		Player attacker = player(86L, "Ladrón", 1000L, 100, 100, 100, 100);
+		attacker.setItemPassives(List.of("Robo de vida"));
+		Player target = player(87L, "Objetivo", 1000L, 20, 100, 1, 10);
+		PartyMember attackerMember = member(attacker);
+		PartyMember targetMember = member(target);
+		attackerMember.setActualHp(500L);
+		targetMember.setActualHp(500L);
+		Battle battle = service.createBattle(731, partyMembers(attackerMember), partyMembers(targetMember),
+				10L, 5L, 86L);
+
+		service.insertBattleCommand(battle, service.createCommand(battle, CommandType.ATTACK, 86L, 87L), 86L);
+		var result = service.insertBattleCommand(
+				battle, service.createCommand(battle, CommandType.PASS, 87L, 87L), 87L);
+
+		assertThat(result.partyA().get(0).actualHp()).isGreaterThan(500L);
+		assertThat(result.partyB().get(0).actualHp()).isLessThan(500L);
+	}
+
+	@Test
+	void magicProvidenceHealsAtTheEndOfEachTurn() {
+		Player healer = player(89L, "Sanador", 1000L, 20, 100, 100, 100);
+		healer.setItemPassives(List.of("Providencia mágica"));
+		Player opponent = player(90L, "Rival", 1000L, 20, 100, 1, 10);
+		PartyMember healerMember = member(healer);
+		PartyMember opponentMember = member(opponent);
+		healerMember.setActualHp(500L);
+		opponentMember.setActualHp(500L);
+		Battle battle = service.createBattle(732, partyMembers(healerMember), partyMembers(opponentMember),
+				10L, 5L, 89L);
+
+		service.insertBattleCommand(battle, service.createCommand(battle, CommandType.PASS, 89L, 89L), 89L);
+		var result = service.insertBattleCommand(
+				battle, service.createCommand(battle, CommandType.PASS, 90L, 90L), 90L);
+
+		assertThat(result.partyA().get(0).actualHp()).isEqualTo(505L);
+		assertThat(result.partyB().get(0).actualHp()).isEqualTo(500L);
+	}
+
+	@Test
+	void criticalHealingPassiveCapsBonusToMissingHealthNotCurrentHealth() {
+		Player player = player(88L, "Sanador", 100L, 10, 10, 10, 1000);
+		player.setItemPassives(List.of("Curación crítica"));
+		PartyMember member = member(player);
+		member.setActualHp(5L);
+
+		BattleManagerService.increaseHp(20, member, 1);
+
+		assertThat(member.getActualHp()).isEqualTo(40L);
 	}
 
 	@Test
@@ -337,6 +433,59 @@ class BattleManagerServiceTest {
 	}
 
 	@Test
+	void missingPassivesDoNotBreakAttackOrDefendResolution() {
+		PartyMember missingPassiveAttacker = new PartyMember(player(48L, "Sin pasiva", 100L, 20, 50, 20, 5)) {
+			@Override
+			public String getPassive() {
+				return null;
+			}
+		};
+		missingPassiveAttacker.setFighterType("Player");
+		missingPassiveAttacker.setActualHp(100L);
+		missingPassiveAttacker.setActualStamina(50);
+		PartyMember target = member(player(49L, "Objetivo", 100L, 20, 50, 10, 5));
+
+		BattleManagerService.applyAttackPassives(missingPassiveAttacker, target);
+		assertThat(missingPassiveAttacker.getDmgBuff()).isZero();
+		assertThat(missingPassiveAttacker.getCritExtraDamage()).isZero();
+
+		Battle battle = service.createBattle(733, partyMembers(missingPassiveAttacker), partyMembers(target),
+				10L, 5L, 48L);
+		service.insertBattleCommand(
+				battle, service.createCommand(battle, CommandType.DEFEND, 48L, 48L), 48L);
+		var result = service.insertBattleCommand(
+				battle, service.createCommand(battle, CommandType.PASS, 49L, 49L), 49L);
+
+		assertThat(result.turn()).isEqualTo(1);
+		assertThat(result.status()).isEqualTo("OK");
+	}
+
+	@Test
+	void partyMemberUsesNoPassiveFallbackForNullPlayerAndBossPassives() {
+		Player playerWithMissingPassive = new Player(50L, "Jugador", 100L, 20, 50, 20, 5, null) {
+			@Override
+			public PlayerPassives getPlayerPassive() {
+				return null;
+			}
+		};
+		PartyMember playerMember = member(playerWithMissingPassive);
+
+		Boss bossWithMissingPassive = new Boss(51L, "Jefe", 100L, 20, 50, 20, 5, 100, null) {
+			@Override
+			public BossPassives getBossPassive() {
+				return null;
+			}
+		};
+		PartyMember bossMember = member(bossWithMissingPassive);
+		bossMember.setFighterType("Boss");
+
+		assertThat(playerMember.getPassive()).isEqualTo(PlayerPassives.NULL.getLabel());
+		assertThat(playerMember.getPassiveDescription()).isEqualTo(PlayerPassives.NULL.getDescription());
+		assertThat(bossMember.getPassive()).isEqualTo(BossPassives.NULL.getLabel());
+		assertThat(bossMember.getPassiveDescription()).isEqualTo(BossPassives.NULL.getDescription());
+	}
+
+	@Test
 	void claimingMonsterVictoryRecordsPerPlayerRewardAndRemovesBattle() {
 		Party players = party(player(51L, "Ganador", 100L, 20, 50, 20, 5));
 		Party monsters = party(monster(105L, "Monstruo", 100L, 1, 20, 1, 1));
@@ -344,15 +493,15 @@ class BattleManagerServiceTest {
 		battle.setFinished(true);
 		battle.setWinner(players);
 		when(characterStatsService.addXp(51L, 30L)).thenReturn(27L);
+		when(rewardService.create(51L, 27L, 12L, RewardSource.MONSTER_BATTLE)).thenReturn(901L);
 
 		var reward = service.claimReward(715, 51L);
 
-		ArgumentCaptor<Reward> savedReward = ArgumentCaptor.forClass(Reward.class);
-		verify(rewardService).claim(savedReward.capture(), org.mockito.ArgumentMatchers.eq(27L),
+		verify(rewardService).create(51L, 27L, 12L, RewardSource.MONSTER_BATTLE);
+		verify(rewardService).claim(org.mockito.ArgumentMatchers.eq(901L),
+				org.mockito.ArgumentMatchers.eq(27L),
 				org.mockito.ArgumentMatchers.eq(12L), org.mockito.ArgumentMatchers.any(Instant.class));
 		verify(characterStatsService).addGold(51L, 12L);
-		assertThat(savedReward.getValue().getUserId()).isEqualTo(51L);
-		assertThat(savedReward.getValue().getSource()).isEqualTo(RewardSource.MONSTER_BATTLE);
 		assertThat(reward.xp()).isEqualTo(27L);
 		assertThat(service.findBattleById(715)).isNull();
 	}
@@ -367,6 +516,8 @@ class BattleManagerServiceTest {
 		battle.setWinner(players);
 		when(characterStatsService.addXp(51L, 3L)).thenReturn(3L);
 		when(characterStatsService.addXp(52L, 2L)).thenReturn(2L);
+		when(rewardService.create(51L, 3L, 4L, RewardSource.MONSTER_BATTLE)).thenReturn(902L);
+		when(rewardService.create(52L, 2L, 3L, RewardSource.MONSTER_BATTLE)).thenReturn(903L);
 
 		var reward = service.claimReward(728, 52L);
 
@@ -374,13 +525,12 @@ class BattleManagerServiceTest {
 		verify(characterStatsService).addGold(52L, 3L);
 		assertThat(reward.xp()).isEqualTo(2L);
 		assertThat(reward.gold()).isEqualTo(3L);
-		ArgumentCaptor<Reward> savedRewards = ArgumentCaptor.forClass(Reward.class);
-		verify(rewardService, org.mockito.Mockito.times(2)).claim(
-				savedRewards.capture(),
-				org.mockito.ArgumentMatchers.anyLong(),
-				org.mockito.ArgumentMatchers.anyLong(),
-				org.mockito.ArgumentMatchers.any(Instant.class));
-		assertThat(savedRewards.getAllValues()).extracting(Reward::getUserId).containsExactly(51L, 52L);
+		verify(rewardService).create(51L, 3L, 4L, RewardSource.MONSTER_BATTLE);
+		verify(rewardService).create(52L, 2L, 3L, RewardSource.MONSTER_BATTLE);
+		verify(rewardService).claim(org.mockito.ArgumentMatchers.eq(902L), org.mockito.ArgumentMatchers.eq(3L),
+				org.mockito.ArgumentMatchers.eq(4L), org.mockito.ArgumentMatchers.any(Instant.class));
+		verify(rewardService).claim(org.mockito.ArgumentMatchers.eq(903L), org.mockito.ArgumentMatchers.eq(2L),
+				org.mockito.ArgumentMatchers.eq(3L), org.mockito.ArgumentMatchers.any(Instant.class));
 	}
 
 	@Test
@@ -390,6 +540,8 @@ class BattleManagerServiceTest {
 		Battle bossBattle = service.createBattle(723, playerWinner, bossParty, 10L, 5L, 43L);
 		bossBattle.setFinished(true);
 		bossBattle.setWinner(playerWinner);
+		when(characterStatsService.addXp(61L, 10L)).thenReturn(10L);
+		when(rewardService.create(61L, 10L, 5L, RewardSource.BOSS_BATTLE)).thenReturn(904L);
 		service.claimReward(723, 61L);
 
 		Party otherPlayerParty = party(player(62L, "Rival", 100L, 20, 50, 20, 5));
@@ -397,16 +549,12 @@ class BattleManagerServiceTest {
 		Battle pvpBattle = service.createBattle(724, pvpWinner, otherPlayerParty, 0L, 0L, 33L);
 		pvpBattle.setFinished(true);
 		pvpBattle.setWinner(pvpWinner);
-		service.claimReward(724, 63L);
+		var noReward = service.claimReward(724, 63L);
 
-		ArgumentCaptor<Reward> savedRewards = ArgumentCaptor.forClass(Reward.class);
-		verify(rewardService, org.mockito.Mockito.times(2)).claim(
-				savedRewards.capture(),
-				org.mockito.ArgumentMatchers.anyLong(),
-				org.mockito.ArgumentMatchers.anyLong(),
-				org.mockito.ArgumentMatchers.any(Instant.class));
-		assertThat(savedRewards.getAllValues()).extracting(Reward::getSource)
-				.containsExactly(RewardSource.BOSS_BATTLE, RewardSource.PLAYER_BATTLE);
+		assertThat(noReward.status()).isEqualTo("NO_REWARD");
+		verify(rewardService).create(61L, 10L, 5L, RewardSource.BOSS_BATTLE);
+		verify(rewardService, org.mockito.Mockito.never()).create(
+				63L, 0L, 0L, RewardSource.PLAYER_BATTLE);
 	}
 
 	private static Party party(Fighter... fighters) {

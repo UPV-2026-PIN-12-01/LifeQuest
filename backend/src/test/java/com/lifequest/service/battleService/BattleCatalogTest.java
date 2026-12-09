@@ -20,8 +20,8 @@ class BattleCatalogTest {
 		var vampire = monsterCatalog.getMonsterStatsById(4L, 1);
 
 		assertThat(vampire.getName()).isEqualTo("Vampiro");
-		assertThat(vampire.getHp()).isEqualTo(387L);
-		assertThat(vampire.getStrength()).isEqualTo(155);
+		assertThat(vampire.getHp()).isEqualTo(216L);
+		assertThat(vampire.getStrength()).isEqualTo(57);
 		assertThat(monsterCatalog.getMonsterLevelById(4L, 1)).isEqualTo(9);
 	}
 
@@ -30,8 +30,8 @@ class BattleCatalogTest {
 		Boss trollKing = bossCatalog.getBossStatsById(2L, 4);
 
 		assertThat(trollKing.getName()).isEqualTo("Rey Troll");
-		assertThat(trollKing.getHp()).isEqualTo(630L);
-		assertThat(bossCatalog.getBossLevelById(2L, 4)).isEqualTo(37);
+		assertThat(trollKing.getHp()).isEqualTo(675L);
+		assertThat(bossCatalog.getBossLevelById(2L, 4)).isEqualTo(41);
 		assertThat(trollKing.getBossPassive()).isEqualTo(BossPassives.TROLL_HELP);
 	}
 

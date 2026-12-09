@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.core.env.Environment;
 
 import com.lifequest.exception.InvalidStateException;
 import com.lifequest.model.dto.GoalDto;
@@ -53,7 +54,7 @@ class GoalServiceTest {
 		when(rewardService.getById(9L)).thenReturn(reward);
 
 		GoalService service = new GoalService(
-				repository, userService, rewardService, characterStatsService, clock);
+				repository, userService, rewardService, characterStatsService, clock, environment("test"));
 		List<GoalDto> goals = service.findForUser(7L, false);
 
 		assertThat(goals).hasSize(1);
@@ -76,7 +77,7 @@ class GoalServiceTest {
 				eq(7L), any(Instant.class), any(Instant.class))).thenReturn(3L);
 
 		GoalService service = new GoalService(
-				repository, userService, rewardService, characterStatsService, clock);
+				repository, userService, rewardService, characterStatsService, clock, environment("test"));
 		GoalRequestDto request = new GoalRequestDto(
 				"Leer un libro",
 				"Terminar el libro elegido",
@@ -104,7 +105,7 @@ class GoalServiceTest {
 		reward.setGoldReward(50L);
 		when(rewardService.getById(9L)).thenReturn(reward);
 		GoalService service = new GoalService(
-				repository, userService, rewardService, characterStatsService, clock);
+				repository, userService, rewardService, characterStatsService, clock, environment("test"));
 		GoalRequestDto request = new GoalRequestDto(
 				"Leer un libro",
 				"Terminar el libro elegido",
@@ -140,7 +141,7 @@ class GoalServiceTest {
 		when(rewardService.getById(9L)).thenReturn(reward);
 
 		GoalService service = new GoalService(
-				repository, userService, rewardService, characterStatsService, clock);
+				repository, userService, rewardService, characterStatsService, clock, environment("test"));
 
 		assertThatThrownBy(() -> service.claim(7L, 4L))
 				.isInstanceOf(InvalidStateException.class)
@@ -171,7 +172,7 @@ class GoalServiceTest {
 		when(characterStatsService.addXp(7L, 100L)).thenReturn(115L);
 
 		GoalService service = new GoalService(
-				repository, userService, rewardService, characterStatsService, clock);
+				repository, userService, rewardService, characterStatsService, clock, environment("test"));
 		service.claim(7L, 4L);
 
 		verify(rewardService).claim(reward, 115L, clock.instant());
@@ -199,10 +200,49 @@ class GoalServiceTest {
 		when(rewardService.getById(9L)).thenReturn(reward);
 
 		GoalService service = new GoalService(
-				repository, userService, rewardService, characterStatsService, clock);
+				repository, userService, rewardService, characterStatsService, clock, environment("test"));
 		GoalDto dto = service.findForUser(7L, false).get(0);
 
 		assertThat(dto.rewardTier()).isZero();
 		assertThat(dto.rewardClaimableAt()).isEqualTo(Instant.parse("2026-11-04T12:00:00Z"));
+	}
+
+	@Test
+	void localProfileAllowsClaimingImmediatelyAfterGoalCompletion() {
+		GoalRepository repository = mock(GoalRepository.class);
+		UserService userService = mock(UserService.class);
+		RewardService rewardService = mock(RewardService.class);
+		CharacterStatsService characterStatsService = mock(CharacterStatsService.class);
+		Clock clock = Clock.fixed(Instant.parse("2026-11-05T11:59:59Z"), ZoneOffset.UTC);
+
+		Goal goal = new Goal();
+		goal.setUserId(7L);
+		goal.setRewardId(9L);
+		goal.setCompleted(true);
+		goal.setRating((short) 8);
+		goal.setEndDate(Instant.parse("2026-11-04T12:00:00Z"));
+		goal.setVisibility("SHOWN");
+		Reward reward = new Reward();
+		reward.setXpReward(100L);
+		reward.setGoldReward(50L);
+		when(repository.findForUpdateByIdAndUserId(4L, 7L)).thenReturn(Optional.of(goal));
+		when(rewardService.getByIdForUpdate(9L)).thenReturn(reward);
+		when(rewardService.getById(9L)).thenReturn(reward);
+
+		GoalService service = new GoalService(
+				repository, userService, rewardService, characterStatsService, clock, environment("local"));
+
+		GoalDto claimed = service.claim(7L, 4L);
+
+		assertThat(claimed.rewardClaimableAt()).isEqualTo(goal.getEndDate());
+		verify(characterStatsService).addXp(7L, 100L);
+		verify(characterStatsService).addGold(7L, 50L);
+		verify(rewardService).claim(reward, 0L, clock.instant());
+	}
+
+	private static Environment environment(String... profiles) {
+		Environment environment = mock(Environment.class);
+		when(environment.getActiveProfiles()).thenReturn(profiles);
+		return environment;
 	}
 }

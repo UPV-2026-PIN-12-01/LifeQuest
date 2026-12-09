@@ -28,16 +28,18 @@ public class BossCatalog {
 
     public MonsterStatsDto stats[] = new MonsterStatsDto[BOSS_NAMES.length];
 
-    public static final double BOOSTER_CONVERSOR= 0.1;
+    public static final double BOOSTER_CONVERSOR= 0.125;
 
-    public static final double BOSS_LEVEL_CONVERSOR= 0.5;
+    public static final double BOSS_LEVEL_CONVERSOR= 1.5;
     
     public static final int BOSS_ROAR= 100;
 
+    public static final double REWARD_CONVERSOR = 0.5;
+
     public final void setUp(){
-        stats[0] = new MonsterStatsDto(300, 50, 50, 50, 70, 500L, 500L, 25);
-        stats[1] = new MonsterStatsDto(400, 60, 40, 70, 60, 620L, 620L, 30);
-        stats[2] = new MonsterStatsDto(450, 60, 60, 50, 50, 750L, 750L, 35);
+        stats[0] = new MonsterStatsDto(300, 50, 50, 50, 70, 300L, 200L, 25);
+        stats[1] = new MonsterStatsDto(400, 60, 40, 70, 60, 325L, 215L, 30);
+        stats[2] = new MonsterStatsDto(450, 60, 60, 50, 50, 375L, 250L, 35);
 
         for (Long i=0L; i<stats.length; i++){
             bossStats.put(i, stats[(int)(long)i]);
@@ -67,14 +69,16 @@ public class BossCatalog {
         return (int)((level*BOSS_LEVEL_CONVERSOR + baseLevel));
     }
 
-    public Long getXpReward(Long id){
+    public Long getXpReward(Long id, int level){
         ensureCatalog();
-        return bossStats.get(id).getXpReward() + bossStats.get(id).getLevel();
+        int extraReward = getBossLevelById(id, level);
+        return bossStats.get(id).getXpReward() + + (int)(extraReward*REWARD_CONVERSOR);
     }
 
-    public Long getGoldReward(Long id){
+    public Long getGoldReward(Long id, int level){
         ensureCatalog();
-        return bossStats.get(id).getGoldReward() + bossStats.get(id).getLevel();
+        int extraReward = getBossLevelById(id, level);
+        return bossStats.get(id).getGoldReward() + + (int)(extraReward*REWARD_CONVERSOR*0.75);
     }
 
     private void ensureCatalog() {

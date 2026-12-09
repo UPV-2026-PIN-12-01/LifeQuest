@@ -99,20 +99,24 @@ public class PartyMember {
 
     public String getPassive(){
         if ("Player".equals(fighterType) && fighter instanceof Player player) {
-            return player.getPlayerPassive().getLabel();
+            PlayerPassives passive = player.getPlayerPassive();
+            return (passive == null ? PlayerPassives.NULL : passive).getLabel();
         }
         if ("Boss".equals(fighterType) && fighter instanceof Boss boss) {
-            return boss.getBossPassive().getLabel();
+            BossPassives passive = boss.getBossPassive();
+            return (passive == null ? BossPassives.NULL : passive).getLabel();
         }
         return "Sin habilidad";
     }
 
     public String getPassiveDescription() {
         if ("Player".equals(fighterType) && fighter instanceof Player player) {
-            return player.getPlayerPassive().getDescription();
+            PlayerPassives passive = player.getPlayerPassive();
+            return (passive == null ? PlayerPassives.NULL : passive).getDescription();
         }
         if ("Boss".equals(fighterType) && fighter instanceof Boss boss) {
-            return boss.getBossPassive().getDescription();
+            BossPassives passive = boss.getBossPassive();
+            return (passive == null ? BossPassives.NULL : passive).getDescription();
         }
         return "Este combatiente no tiene una habilidad pasiva.";
     }

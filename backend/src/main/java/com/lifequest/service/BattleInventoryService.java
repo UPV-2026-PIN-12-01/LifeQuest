@@ -1,8 +1,10 @@
 package com.lifequest.service;
 
 import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
-
+import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,6 +13,7 @@ import com.lifequest.model.entity.CharacterStats;
 import com.lifequest.model.entity.PlayerInventoryItem;
 import com.lifequest.model.entity.ToolIndexItem;
 import com.lifequest.repository.PlayerInventoryRepository;
+import com.lifequest.repository.ToolIndexRepository;
 
 @Service
 public class BattleInventoryService {
@@ -18,14 +21,17 @@ public class BattleInventoryService {
 	private final CharacterStatsService characterStatsService;
 	private final PlayerInventoryRepository inventoryRepository;
 	private final MarketService marketService;
+	private final ToolIndexRepository toolIndexRepository;
 
 	public BattleInventoryService(
 			CharacterStatsService characterStatsService,
 			PlayerInventoryRepository inventoryRepository,
-			MarketService marketService) {
+			MarketService marketService,
+			ToolIndexRepository toolIndexRepository) {
 		this.characterStatsService = characterStatsService;
 		this.inventoryRepository = inventoryRepository;
 		this.marketService = marketService;
+		this.toolIndexRepository = toolIndexRepository;
 	}
 
 	@Transactional(readOnly = true)
@@ -38,6 +44,35 @@ public class BattleInventoryService {
 				.flatMap(item -> item.getStats().entrySet().stream())
 				.forEach(entry -> bonuses.merge(normalizeStat(entry.getKey()), entry.getValue(), Integer::sum));
 		return bonuses;
+	}
+
+	// Obtener pasivas de ítems equipados
+	@Transactional(readOnly = true)
+	public List<String> getEquippedPassives(Long userId) {
+		CharacterStats character = characterStatsService.getByUserId(userId);
+		if (character == null || character.getId() == null) {
+			return List.of();
+		}
+
+		List<String> passives = new ArrayList<>();
+
+		inventoryRepository.findByCharacterIdOrderById(character.getId()).stream()
+				.filter(Objects::nonNull)
+				.filter(item -> Boolean.TRUE.equals(item.getEquipped()))
+				.map(item -> item.getCatalogId())
+				.filter(Objects::nonNull)
+				.distinct()
+				.flatMap(catalogId -> toolIndexRepository.findByCatalogId(catalogId).stream())
+				.filter(Objects::nonNull)
+				.filter(entry -> entry.getCatalogId() != null && entry.getPassive() != null)
+				.forEach(entry -> {
+					String passive = entry.getPassive();
+					if (!passive.isBlank()) {
+						passives.add(passive);
+					}
+				});
+
+		return passives;
 	}
 
 	@Transactional
