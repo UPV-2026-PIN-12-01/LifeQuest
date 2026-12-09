@@ -44,7 +44,7 @@ export default function FriendProfilePage() {
     setRemoveError(null)
     try {
       await removeFriend(friendUserId)
-      navigate('/social?tab=friends')
+      navigate('/friends')
     } catch {
       setRemoveError('No se pudo eliminar al amigo. Inténtalo de nuevo.')
       setRemoving(false)
@@ -54,7 +54,7 @@ export default function FriendProfilePage() {
   if (error) {
     return (
       <main className="challenges-page">
-        <Link to="/social?tab=friends" className="friends-back">← Amigos</Link>
+        <Link to="/friends" className="friends-back">← Amigos</Link>
         <p className="challenges-error" role="alert">
           {error.status === 404 ? 'Este jugador no está en tu lista de amigos.' : 'No se pudo cargar el perfil.'}
         </p>
@@ -70,7 +70,7 @@ export default function FriendProfilePage() {
 
   return (
     <main className="challenges-page">
-      <Link to="/social?tab=friends" className="friends-back">← Amigos</Link>
+      <Link to="/friends" className="friends-back">← Amigos</Link>
 
       <section className="friend-profile-card">
         <PlayerSummary player={profile.player} />

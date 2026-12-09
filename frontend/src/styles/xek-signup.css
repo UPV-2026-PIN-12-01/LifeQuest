@@ -1,0 +1,266 @@
+/* Registrarte account fields — same landscape rhythm as Iniciar sesión. */
+.xek-signup-label {
+  position: absolute;
+  left: calc(50% - 100% * 144 / 402);
+  z-index: 2;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: normal;
+  white-space: nowrap;
+  color: #060071;
+}
+
+.xek-signup-label-1 {
+  top: calc(100% * 586 / 949);
+}
+
+.xek-signup-label-2 {
+  top: calc(100% * 667 / 949);
+}
+
+.xek-signup-label-3 {
+  top: calc(100% * 748 / 949);
+}
+
+.xek-signup-input {
+  position: absolute;
+  left: calc(50% + 100% * 3 / 402);
+  z-index: 2;
+  height: calc(100% * 48 / 949);
+  width: calc(100% * 294 / 402);
+  transform: translateX(-50%);
+  padding: 0 20px;
+  border: 1px solid #060071;
+  border-radius: 29px;
+  background: transparent;
+  color: #060071;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.xek-signup-input-1 {
+  top: calc(100% * 606 / 949);
+}
+
+.xek-signup-input-2 {
+  top: calc(100% * 687 / 949);
+}
+
+.xek-signup-input-3 {
+  top: calc(100% * 768 / 949);
+}
+
+.xek-signup-input::placeholder {
+  color: #060071;
+  opacity: 1;
+}
+
+.xek-signup-input[aria-invalid='true'] {
+  border-color: #b42318;
+}
+
+.xek-signup-input-3[type='password'] {
+  letter-spacing: 0.2em;
+}
+
+.xek-signup-error {
+  position: absolute;
+  left: 50%;
+  top: calc(100% * 814 / 949);
+  z-index: 2;
+  width: calc(100% * 294 / 402);
+  margin: 0;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 600;
+  color: #b42318;
+  text-align: center;
+}
+
+/* Character step — same xek-login shell; only the yellow band changes. */
+.xek-character-back {
+  position: absolute;
+  left: calc(100% * 16 / 402);
+  top: 8.43%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: calc(100% * 44 / 402);
+  height: 8.96%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.xek-character-back img {
+  display: block;
+  width: 11px;
+  height: 21px;
+  max-width: none;
+  transform: rotate(180deg);
+}
+
+/* Same row as Registrarte; do not change .xek-login-submit. */
+.xek-character-back-cta {
+  position: absolute;
+  top: calc(100% * 828 / 949);
+  left: calc(50% - 100% * 130 / 402);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: calc(100% * 36 / 402);
+  height: calc(100% * 37 / 949);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.xek-character-back-cta img {
+  display: block;
+  width: 9px;
+  height: 17px;
+  max-width: none;
+  transform: rotate(180deg);
+}
+
+.xek-character-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  /* Same Y as .xek-login-filtro on Registrarte. */
+  top: 55.32%;
+  z-index: 2;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: normal;
+  text-align: center;
+  color: #060071;
+}
+
+.xek-character-kicker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% * 557 / 949);
+  z-index: 2;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: normal;
+  text-align: center;
+  color: #060071;
+}
+
+.xek-character-classes {
+  position: absolute;
+  top: calc(100% * 591 / 949);
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  width: calc(100% * 294 / 402);
+  transform: translateX(-50%);
+}
+
+.xek-character-classes button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #060071;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.xek-character-classes img {
+  width: calc(79 / 402 * var(--phone-width));
+  height: calc(79 / 402 * var(--phone-width));
+  border-radius: 50%;
+  object-fit: cover;
+  pointer-events: none;
+  box-sizing: border-box;
+  border: 3px solid transparent;
+}
+
+.xek-character-classes button.is-active img {
+  border-color: #060071;
+}
+
+.xek-character-stats {
+  position: absolute;
+  left: calc(50% - 100% * 147 / 402);
+  right: calc(50% - 100% * 147 / 402);
+  top: calc(100% * 706 / 949);
+  z-index: 2;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: normal;
+  text-align: center;
+  color: #4b6dfe;
+}
+
+.xek-character-name-label {
+  position: absolute;
+  left: calc(50% - 100% * 144 / 402);
+  top: calc(100% * 742 / 949);
+  z-index: 2;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: normal;
+  color: #060071;
+}
+
+.xek-character-name-input {
+  position: absolute;
+  top: calc(100% * 762 / 949);
+  left: calc(50% + 100% * 3 / 402);
+  z-index: 2;
+  width: calc(100% * 294 / 402);
+  height: calc(100% * 48 / 949);
+  transform: translateX(-50%);
+  padding: 0 20px;
+  border: 1px solid #060071;
+  border-radius: 29px;
+  background: transparent;
+  color: #060071;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.xek-character-name-input::placeholder {
+  color: #060071;
+  opacity: 1;
+}
+
+.xek-character-name-input[aria-invalid='true'] {
+  border-color: #b42318;
+}
+
+.xek-character-error {
+  position: absolute;
+  left: 50%;
+  top: calc(100% * 810 / 949);
+  z-index: 2;
+  width: calc(100% * 294 / 402);
+  margin: 0;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 600;
+  color: #b42318;
+  text-align: center;
+}

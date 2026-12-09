@@ -1,115 +1,116 @@
-import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { getFriendsRanking, getGlobalRanking } from '../services/rankings.js'
-import { PlayerSummary } from './FriendsPage.jsx'
-import '../styles/challenges.css'
-import '../styles/friends.css'
-import '../styles/ranking.css'
+import { useState } from 'react'
+import { Link, useNavigate, useOutletContext } from 'react-router-dom'
+import { heather } from '../utils/heather.js'
+import '../styles/xek-live.css'
+import atras from '../assets/xek/ranking/atras.svg'
+import ellipse31 from '../assets/xek/ranking/ellipse31.png'
+import ellipse32 from '../assets/xek/ranking/ellipse32.png'
+import ellipse33 from '../assets/xek/ranking/ellipse33.png'
+import ellipse34 from '../assets/xek/ranking/ellipse34.png'
+import fotoArquera from '../assets/xek/ranking/foto-arquera.png'
+import fotoGuerrero from '../assets/xek/ranking/foto-guerrero.png'
+import fotoMago from '../assets/xek/ranking/foto-mago.png'
+import pradera from '../assets/xek/ranking/pradera.svg'
+import '../styles/xek-ranking.css'
 
-const TABS = {
-  global: { label: 'Top 20', load: getGlobalRanking },
-  friends: { label: 'Amigos', load: getFriendsRanking },
-}
-
-const MEDALS = { 1: '🥇', 2: '🥈', 3: '🥉' }
+const ROWS = [
+  { rank: 1, name: 'LunaArcana', detail: 'Nivel 28 · Desconectado', pts: '18.420 pts', avatar: ellipse31 },
+  { rank: 2, name: 'KaelSto', detail: 'Nivel 27 ·  En línea', pts: '17.980 pts', avatar: ellipse32 },
+  { rank: 3, name: 'Kealstar', detail: 'Nivel 26 · Desconectado', pts: '16.840 pts', avatar: ellipse33 },
+  { rank: 4, name: 'AresPrime', detail: 'Nivel 24 · En línea', pts: '15.320 pts', avatar: ellipse34 },
+  { rank: 5, name: 'MiraSol', detail: 'Nivel 22 · En línea', pts: '14.760 pts', avatar: ellipse32 },
+]
 
 export default function RankingPage() {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const tab = searchParams.get('tab') === 'friends' ? 'friends' : 'global'
+  const navigate = useNavigate()
+  const { player } = useOutletContext()
+  const h = heather(player)
+  const [query, setQuery] = useState('')
+  const rows = ROWS.filter((row) => row.name.toLowerCase().includes(query.trim().toLowerCase()))
 
   return (
-    <main className="challenges-page">
-      <header className="challenges-header">
-        <div>
-          <h1>Ranking</h1>
-          <p>Los jugadores con más XP total acumulada.</p>
-        </div>
-      </header>
-
-      <div className="challenges-tabs" role="tablist" aria-label="Ranking">
-        {Object.entries(TABS).map(([id, { label }]) => (
+    <div className="xek-ranking">
+      <div className="xek-ranking-scale">
+        <div className="xek-ranking-art">
+          <img className="xek-ranking-pradera" alt="" src={pradera} />
           <button
-            key={id}
             type="button"
-            role="tab"
-            aria-selected={tab === id}
-            className={`challenges-tab${tab === id ? ' is-active' : ''}`}
-            onClick={() => setSearchParams(id === 'global' ? {} : { tab: id }, { replace: true })}
+            className="xek-ranking-back"
+            aria-label="Atrás"
+            onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/home'))}
           >
-            {label}
+            <img alt="" src={atras} />
           </button>
-        ))}
-      </div>
-
-      <RankingList key={tab} tab={tab} />
-    </main>
-  )
-}
-
-function RankingList({ tab }) {
-  const [ranking, setRanking] = useState(null)
-  const [error, setError] = useState(null)
-
-  useEffect(() => {
-    let cancelled = false
-    TABS[tab].load()
-      .then((data) => !cancelled && setRanking(data))
-      .catch((err) => !cancelled && setError(err))
-    return () => {
-      cancelled = true
-    }
-  }, [tab])
-
-  if (error) return <p className="challenges-error" role="alert">No se pudo cargar el ranking. Inténtalo de nuevo.</p>
-  if (ranking === null) return <p className="friends-section friends-muted">Cargando…</p>
-
-  const { entries, me } = ranking
-  const meInList = entries.some((entry) => entry.me)
-
-  return (
-    <section className="friends-section" aria-label={TABS[tab].label}>
-      {tab === 'friends' && entries.length <= 1 && (
-        <div className="challenges-empty-state ranking-empty">
-          <h2>Aún no tienes amigos</h2>
-          <p>Añade amigos desde la página <Link to="/friends">Amigos</Link> para competir con ellos.</p>
+          <div className="xek-ranking-filtro" role="tablist" aria-label="Ranking o amigos">
+            <button type="button" role="tab" aria-selected className="is-active">
+              Ranking
+            </button>
+            <Link to="/friends" role="tab" aria-selected={false}>
+              Amigos
+            </Link>
+          </div>
+          <div className="xek-ranking-season">
+            <p>Temporada actual</p>
+            <p>Quedan 12 días</p>
+          </div>
+          <div className="xek-podium xek-podium-2">
+            <img alt="" src={fotoMago} />
+            <p className="xek-podium-place">#2</p>
+            <p className="xek-podium-name">KaelSto</p>
+            <p className="xek-podium-level">Nivel 27</p>
+            <p className="xek-podium-pts">17.980 pts</p>
+          </div>
+          <div className="xek-podium xek-podium-1">
+            <img alt="" src={fotoArquera} />
+            <p className="xek-podium-place">#1</p>
+            <p className="xek-podium-name">LunaArcana</p>
+            <p className="xek-podium-level">Nivel 27</p>
+            <p className="xek-podium-pts">18.420 pts</p>
+          </div>
+          <div className="xek-podium xek-podium-3">
+            <img alt="" src={fotoGuerrero} />
+            <p className="xek-podium-place">#3</p>
+            <p className="xek-podium-name">Kealstar</p>
+            <p className="xek-podium-level">Nivel 27</p>
+            <p className="xek-podium-pts">16.840 pts</p>
+          </div>
+          <div className="xek-ranking-you">
+            <p className="xek-ranking-you-name">{h.name}</p>
+            <p className="xek-ranking-you-meta">Nivel {h.level} · 4.820 pts </p>
+            <p className="xek-ranking-you-top">Top 12%</p>
+            <div className="xek-ranking-you-bar" aria-hidden="true">
+              <span />
+            </div>
+            <p className="xek-ranking-you-hint">180 pts para subir 5 posiciones</p>
+            <p className="xek-ranking-you-label">Tu posición</p>
+            <p className="xek-ranking-you-rank">#87</p>
+          </div>
+          <input
+            className="xek-ranking-search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Buscar jugador"
+            aria-label="Buscar jugador"
+          />
+          <div className="xek-ranking-found">
+            <p>Aventureros</p>
+            <p>15 jugadores encontrados</p>
+          </div>
+          <ul className="xek-ranking-list">
+            {rows.map((row) => (
+              <li key={row.rank}>
+                <span className="xek-ranking-list-rank">#{row.rank}</span>
+                <img alt="" src={row.avatar} />
+                <span className="xek-ranking-list-copy">
+                  <span className="xek-ranking-list-name">{row.name}</span>
+                  <span className="xek-ranking-list-detail">{row.detail}</span>
+                </span>
+                <span className="xek-ranking-list-pts">{row.pts}</span>
+              </li>
+            ))}
+          </ul>
         </div>
-      )}
-      <ol className="friends-list">
-        {entries.map((entry) => (
-          <li key={entry.player.userId}>
-            <RankingRow entry={entry} />
-          </li>
-        ))}
-      </ol>
-      {!meInList && me && (
-        <>
-          <p className="ranking-gap" aria-hidden="true">⋯</p>
-          <ol className="friends-list">
-            <li><RankingRow entry={me} /></li>
-          </ol>
-        </>
-      )}
-    </section>
-  )
-}
-
-function RankingRow({ entry }) {
-  const content = (
-    <>
-      <div className="ranking-player">
-        <span className={`ranking-position${entry.position <= 3 ? ' is-podium' : ''}`} aria-label={`Posición ${entry.position}`}>
-          {MEDALS[entry.position] ?? entry.position}
-        </span>
-        <PlayerSummary player={entry.player} />
-        {entry.me && <span className="ranking-you">Tú</span>}
       </div>
-      <span className="ranking-xp">{entry.xpTotal.toLocaleString('es-ES')} XP</span>
-    </>
+    </div>
   )
-  const className = `friend-row${entry.me ? ' is-me' : ''}`
-  // Only friends' profiles can be opened; anyone else answers 404.
-  if (entry.friend) {
-    return <Link to={`/friends/${entry.player.userId}`} className={`${className} is-link`}>{content}</Link>
-  }
-  return <div className={className}>{content}</div>
 }

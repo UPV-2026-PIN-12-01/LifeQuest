@@ -175,6 +175,7 @@ export default function ChallengesPage() {
         <ChallengeFormModal
           tasks={tasks}
           loading={tasksLoading}
+          todayCount={todayCount}
           onClose={() => setShowForm(false)}
           onCreated={() => {
             setShowForm(false)

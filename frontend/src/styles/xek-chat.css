@@ -1,0 +1,319 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap');
+
+/* Figma 415:2341 Chat IA — 402×766 above the shared tab bar. */
+:root:has(.xek-chat) {
+  --xek-tab: #060071;
+  background: #fff;
+}
+
+.phone-app-body > .guide-page.xek-chat {
+  height: 100%;
+  min-height: 100%;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+.guide-page.xek-chat {
+  display: block;
+  position: relative;
+  height: 100%;
+  min-height: 100%;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  color: #060071;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
+  font-size: 16px;
+  line-height: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #fff;
+}
+
+.xek-chat-scale {
+  width: var(--phone-width);
+  height: calc(766 / 402 * var(--phone-width));
+  overflow: hidden;
+  background: #fff;
+}
+
+.xek-chat-art {
+  position: relative;
+  width: 402px;
+  height: 766px;
+  overflow: hidden;
+  background: #fff;
+  transform: scale(calc(var(--phone-width) / 402px));
+  transform-origin: top left;
+}
+
+.xek-chat-art,
+.xek-chat-art p,
+.xek-chat-art button,
+.xek-chat-art input {
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
+}
+
+.xek-chat-art img {
+  max-width: none;
+}
+
+.xek-chat-art button,
+.xek-chat-art input {
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  box-shadow: none;
+}
+
+.xek-chat-art button:hover:not(:disabled) {
+  border-color: transparent;
+}
+
+.xek-chat-historial {
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: 2;
+  width: 201px;
+  height: 201px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.xek-chat-historial img {
+  display: block;
+  width: 201px;
+  height: 201px;
+}
+
+.xek-chat-empty-icon {
+  position: absolute;
+  left: 185.84px;
+  top: 313.35px;
+  width: 31.299px;
+  height: 31.299px;
+}
+
+.xek-chat-empty-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.xek-chat-empty-title {
+  position: absolute;
+  left: 75px;
+  top: 374px;
+  width: 261px;
+  margin: 0;
+  color: #060071;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 45px;
+  text-align: center;
+}
+
+.xek-chat-messages {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 130px;
+  bottom: 108px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.xek-chat .guide-bubble.assistant {
+  background: #bad3ff;
+  color: #060071;
+}
+
+.xek-chat .guide-bubble.user {
+  background: #060071;
+  color: #fff;
+}
+
+.xek-chat .guide-proposal {
+  border-color: #060071;
+}
+
+.xek-chat .guide-btn-primary {
+  border-color: #060071;
+  background: #060071;
+}
+
+.xek-chat-composer {
+  position: absolute;
+  left: 11px;
+  top: 658px;
+  z-index: 4;
+  width: 379px;
+  height: 64px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 32px;
+  background: #060071;
+}
+
+.xek-chat-art .xek-chat-add {
+  position: absolute;
+  left: 20px;
+  top: 22px;
+  z-index: 1;
+  width: 17px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.xek-chat-add-mark {
+  position: relative;
+  display: block;
+  width: 17px;
+  height: 18px;
+}
+
+.xek-chat-add-mark::before,
+.xek-chat-add-mark::after {
+  position: absolute;
+  background: #fff;
+  content: '';
+}
+
+.xek-chat-add-mark::before {
+  top: 8px;
+  left: 0;
+  width: 17px;
+  height: 3px;
+}
+
+.xek-chat-add-mark::after {
+  top: 0;
+  left: 7px;
+  width: 4px;
+  height: 18px;
+}
+
+.xek-chat-art .xek-chat-input {
+  position: absolute;
+  left: 62px;
+  top: 22px;
+  z-index: 1;
+  width: 220px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+  outline: none;
+}
+
+.xek-chat-art .xek-chat-input::placeholder {
+  color: #fff;
+  opacity: 1;
+}
+
+.xek-chat-mic {
+  position: absolute;
+  left: 289.17px;
+  top: 21px;
+  width: 14.672px;
+  height: 21.75px;
+  pointer-events: none;
+}
+
+.xek-chat-art .xek-chat-send {
+  position: absolute;
+  left: 320px;
+  top: 3px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 57.983px;
+  height: 57.983px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.xek-chat-send-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 41px;
+  height: 41px;
+  padding: 10px;
+  box-sizing: border-box;
+  border-radius: 20.5px;
+  background: #ff9f31;
+  transform: rotate(-45deg);
+}
+
+.xek-chat-send-face img {
+  display: block;
+  width: 21px;
+  height: 21px;
+}
+
+.xek-chat-art .xek-chat-add:disabled,
+.xek-chat-art .xek-chat-send:disabled,
+.xek-chat-art .xek-chat-input:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.xek-chat .guide-history {
+  display: none;
+}
+
+.xek-chat .guide-history.open {
+  position: absolute;
+  inset: 12px 12px 108px;
+  z-index: 5;
+  display: flex;
+  width: auto;
+  border: 0;
+  border-radius: 24px;
+  background: #fff38c;
+  color: #060071;
+}
+
+.xek-chat .guide-history-toggle {
+  display: none;
+}
+
+.xek-chat .guide-thread.active {
+  background: #fff;
+}
+
+.xek-chat .guide-new-chat {
+  border: 1px solid #060071;
+  background: #060071;
+  color: #fff;
+}

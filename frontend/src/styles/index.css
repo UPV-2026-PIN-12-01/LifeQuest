@@ -12,14 +12,17 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  color: var(--color-text-main);
-  background-color: var(--color-custom-bg);
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
+  color: var(--xek-ink, var(--color-text-main));
+  background-color: #fff;
 }
 
 #root {
   width: 100%;
+  height: 100svh;
   min-height: 100svh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;

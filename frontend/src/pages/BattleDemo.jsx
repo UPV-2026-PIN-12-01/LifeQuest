@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useOutletContext, useSearchParams } from 'react-router-dom'
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
 import { ENEMIES, getEnemyStatsAtLevel } from '../data'
-import warriorImg from '../assets/warrior1.png'
-import archerImg from '../assets/archer1.png'
-import magicianImg from '../assets/magician1.png'
+import imgGoblin from '../assets/xek/battle/goblin.svg'
+import imgEsqueleto from '../assets/xek/battle/esqueleto.svg'
+import imgIlustracion from '../assets/xek/battle/ilustracion.svg'
+import imgIlustracion1 from '../assets/xek/battle/ilustracion1.svg'
+import imgImage41 from '../assets/xek/battle/image41.svg'
+import imgPradera from '../assets/xek/battle/pradera.svg'
 import { getJson } from '../services/http'
 import { clearCachedData, invalidateCachedData } from '../services/dataCache.js'
+import { classPortrait } from '../utils/playerClasses.js'
 import {
   claimBattle,
   createBattle,
@@ -18,7 +22,7 @@ import {
   joinBattle,
   requestBattleJoin,
 } from '../services/battle.js'
-import '../styles/achievements.css'
+import '../styles/xek-battle.css'
 
 const ACTIVE_BATTLE_KEY = 'lifequest.active-battle'
 const PENDING_REWARD_KEY = 'lifequest.pending-battle-reward'
@@ -27,10 +31,33 @@ function sessionKey(baseKey, userId) {
   return userId == null ? null : `${baseKey}:${userId}`
 }
 
-const PLAYER_IMAGES = {
-  knight: warriorImg,
-  archer: archerImg,
-  magician: magicianImg,
+const ENEMY_ART = [
+  { pattern: /duende|goblin/, image: imgGoblin },
+  { pattern: /esqueleto|zombi/, image: imgEsqueleto },
+  { pattern: /lobo|werewolf|vampiro/, image: imgImage41 },
+  { pattern: /troll|montaña/, image: imgIlustracion },
+  { pattern: /dragón|dragon|demonio/, image: imgIlustracion1 },
+]
+
+function playerPortrait(playerClass) {
+  const className = String(playerClass ?? '').toLowerCase()
+  if (className.includes('archer') || className.includes('arquero')) return classPortrait('Arquero')
+  if (className.includes('mage') || className.includes('magician') || className.includes('mago')) {
+    return classPortrait('Mago')
+  }
+  return classPortrait('Guerrero')
+}
+
+function enemyArt(enemy) {
+  if (!enemy) return null
+  const normalizedName = enemy.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  return ENEMY_ART.find(({ pattern }) => pattern.test(normalizedName))?.image ?? null
+}
+
+function fighterArt(member) {
+  if (member.fighterType === 'Player') return playerPortrait(member.playerClass)
+  const enemy = enemyFor(String(member.fighterType ?? '').toLowerCase(), member.memberId)
+  return enemyArt(enemy)
 }
 
 function readSessionValue(key) {
@@ -66,70 +93,80 @@ function ProgressBar({ value = 0, max = 0, type, attackCost = 0 }) {
     : 0
   const costStart = percentage - costPercentage
   return (
-    <div>
-      <div className="mb-1 flex justify-between text-xs">
+    <div className="xek-progress">
+      <div className="xek-progress-label">
         <span>{type === 'hp' ? 'Vida' : 'Estamina'}</span>
         <span>{Math.max(0, value)} / {max}</span>
       </div>
-      <div className="relative h-2.5 overflow-hidden rounded-full bg-slate-200">
-        <div className="h-full transition-all duration-500"
-          style={{ width: `${percentage}%`, background: type === 'hp' ? '#ef4444' : '#10b981' }} />
+      <div className={`xek-progress-track xek-progress-track-${type}`}>
+        <div className={`xek-progress-fill xek-progress-fill-${type}`}
+          style={{ width: `${percentage}%` }} />
         {costPercentage > 0 && (
-          <div className="absolute inset-y-0 transition-all duration-500"
-            style={{ left: `${costStart}%`, width: `${costPercentage}%`, background: '#a7f3d0' }} />
+          <div className="xek-progress-cost"
+            style={{ left: `${costStart}%`, width: `${costPercentage}%` }} />
         )}
       </div>
     </div>
   )
 }
 
-function FighterCard({ member, active, icon, selectable = false, selected = false, onSelect }) {
-  const playerImage = PLAYER_IMAGES[String(member.playerClass ?? '').toLowerCase()]
-  function handleKeyDown(event) {
-    if (selectable && (event.key === 'Enter' || event.key === ' ')) {
-      event.preventDefault()
-      onSelect?.()
-    }
+function ActionIcon({ name }) {
+  const paths = {
+    attack: <><path d="m14 7 3-3 4 4-3 3" /><path d="m5 19 9-9" /><path d="m8 6 10 10" /><path d="m3 21 5-5" /></>,
+    defend: <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />,
+    heal: <><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" /><path d="M12 9v6M9 12h6" /></>,
+    pass: <><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></>,
   }
   return (
-    <div
-      role={selectable ? 'button' : undefined}
-      tabIndex={selectable ? 0 : undefined}
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      {paths[name]}
+    </svg>
+  )
+}
+
+function FighterCard({ member, active, icon, selectable = false, selected = false, onSelect }) {
+  const image = fighterArt(member)
+  const isAlive = Number(member.actualHp) > 0
+  const Card = selectable ? 'button' : 'article'
+  return (
+    <Card
+      type={selectable ? 'button' : undefined}
+      disabled={selectable ? !isAlive : undefined}
       aria-pressed={selectable ? selected : undefined}
       onClick={selectable ? onSelect : undefined}
-      onKeyDown={handleKeyDown}
-      className={`rounded-2xl bg-white p-3 transition sm:p-5 ${active ? 'ring-4 ring-indigo-400' : ''} ${selected ? 'ring-4 ring-amber-400' : ''} ${selectable ? 'cursor-pointer hover:ring-2 hover:ring-amber-300' : ''} ${Number(member.actualHp) > 0 ? '' : 'opacity-60'}`}
+      className={`xek-fighter-card${active ? ' is-active' : ''}${selected ? ' is-selected' : ''}${selectable ? ' is-target' : ''}${isAlive ? '' : ' is-defeated'}`}
     >
-      <div className="mb-4 flex flex-col items-center gap-3 sm:flex-row">
-        <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-indigo-950 text-4xl">
-          {member.fighterType === 'Player'
-            ? <img src={playerImage ?? warriorImg} alt={member.name} className="h-full w-full object-contain" />
-            : icon}
+      <div className="xek-fighter-heading">
+        <div className="xek-fighter-art">
+          {image
+            ? <img src={image} alt="" />
+            : <span aria-hidden="true">{icon}</span>}
         </div>
-        <div className="text-center sm:text-left">
-          <div className="text-slate-800">
-            <span className="font-bold">{member.name}</span>{" "}
-            <span className="font-normal bg-white text-slate-500 text-sm">Nivel: {member.level ?? 1}</span>
-            <p className="font-normal bg-white text-sm text-slate-500"
-              title={member.passiveDescription || 'Este combatiente no tiene una habilidad pasiva.'}>
-              Habilidad: {member.passive || 'Sin habilidad'}
-            </p>
+        <div className="xek-fighter-title">
+          <div>
+            <span className="xek-fighter-name">{member.name}</span>
+            <span className="xek-fighter-level">Nv. {member.level ?? 1}</span>
           </div>
-          <p className="text-xs text-slate-400">{member.fighterType || 'Combatiente'}</p>
-          {selected && <p className="text-xs font-semibold text-amber-700">Objetivo seleccionado</p>}
+          <p className="xek-fighter-passive"
+              title={member.passiveDescription || 'Este combatiente no tiene una habilidad pasiva.'}>
+            {member.passive || 'Sin habilidad'}
+          </p>
+          <span className="xek-fighter-type">{member.fighterType || 'Combatiente'}</span>
+          {selected && <span className="xek-fighter-target-label">Objetivo</span>}
         </div>
       </div>
-      <div className="space-y-2">
+      <div className="xek-fighter-bars">
         <ProgressBar value={member.actualHp} max={member.maxHp} type="hp" />
         <ProgressBar value={member.actualStamina} max={member.maxStamina} type="stamina"
           attackCost={member.attackStaminaCost} />
       </div>
-      <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
-        <div className="rounded-lg bg-slate-50 p-2"><span className="text-slate-400">Fuerza</span><p className="font-bold">{member.strength}</p></div>
-        <div className="rounded-lg bg-slate-50 p-2"><span className="text-slate-400">Velocidad</span><p className="font-bold">{member.speed}</p></div>
-        <div className="rounded-lg bg-slate-50 p-2"><span className="text-slate-400">Sabiduría</span><p className="font-bold">{member.wisdom}</p></div>
+      <div className="xek-fighter-stats">
+        <span><small>Fuerza</small>{member.strength}</span>
+        <span><small>Velocidad</small>{member.speed}</span>
+        <span><small>Sabiduría</small>{member.wisdom}</span>
       </div>
-    </div>
+    </Card>
   )
 }
 
@@ -676,33 +713,38 @@ export default function Battle() {
           ? 'Acción enviada; esperando las acciones del equipo...'
           : 'Esperando las acciones del equipo...'
     return (
-      <div className="p-4 lg:p-6">
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-5 flex items-center justify-between">
+      <main className="xek-battle-fight">
+        <div className="xek-battle-content">
+          <div className="xek-battle-fight-header">
+            <button type="button" className="xek-battle-back" onClick={leaveBattle} aria-label="Volver a la arena">
+              <span aria-hidden="true">‹</span>
+            </button>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-indigo-500">
+              <p className="xek-battle-eyebrow">
                 {isFriendBattle ? 'Combate contra amigos' : `Combate PvE · ${enemyMeta?.kind === 'boss' ? 'Jefe' : 'Monstruo'}`}
               </p>
-              <h1 className="text-2xl font-bold text-slate-800">Arena de combate</h1>
-              <p className="text-xs text-slate-400">ID de batalla: {battle.battleId}</p>
+              <h1>Arena</h1>
+              <p>ID de batalla: {battle.battleId}</p>
             </div>
             {canDeleteBattle && !isFinished && (
-              <button type="button" onClick={handleDeleteBattle} className="button" disabled={busy}>
-                Abandonar combate
+              <button type="button" onClick={handleDeleteBattle} className="xek-battle-abandon" disabled={busy}>
+                Salir
               </button>
             )}
           </div>
 
-          {error && <p role="alert" className="mb-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
+          {error && <p role="alert" className="xek-battle-alert">{error}</p>}
 
-          <div className="mb-4 rounded-3xl p-4 sm:p-6" style={{ background: 'linear-gradient(145deg,#1e1b4b,#312e81)' }}>
-            <div className="mb-4 text-center">
-              <span className={`inline-flex rounded-full px-4 py-2 text-xs font-bold ${isFinished ? 'bg-amber-400 text-amber-950' : 'bg-white/10 text-white'}`}>
-                {turnText} · Turno {battle.turn}
+          <section className="xek-battle-arena">
+            <img className="xek-battle-arena-landscape" src={imgPradera} alt="" aria-hidden="true" />
+            <div className="xek-battle-turn">
+              <span className={isFinished ? 'is-finished' : canAct ? 'is-own-turn' : ''}>
+                {turnText}
               </span>
+              <span>Turno {battle.turn}</span>
             </div>
-            <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2 sm:gap-6">
-              <div className="space-y-3">
+            <div className="xek-battle-teams">
+              <div className="xek-battle-party">
                 {teamA.map((member) => (
                   <FighterCard key={member.memberId} member={member}
                     active={canAct && String(member.memberId) === String(ownMember?.memberId)}
@@ -712,8 +754,8 @@ export default function Battle() {
                     icon="⚔️" />
                 ))}
               </div>
-              <div className="pt-8 text-lg font-black text-white sm:pt-12 sm:text-2xl">VS</div>
-              <div className="space-y-3">
+              <div className="xek-battle-vs" aria-hidden="true">VS</div>
+              <div className="xek-battle-party">
                 {teamB.map((member) => (
                   <FighterCard key={member.memberId} member={member}
                     active={canAct && String(member.memberId) === String(ownMember?.memberId)}
@@ -724,42 +766,42 @@ export default function Battle() {
                 ))}
               </div>
             </div>
-          </div>
+          </section>
 
           {firstTurnSeconds !== null && (
-            <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-900">
-              Primer turno: {firstTurnSeconds}s restantes. Si no se completa antes, el combate se cancelará.
+            <p className="xek-battle-timer">
+              Primer turno: <strong>{firstTurnSeconds}s</strong> restantes. Si no se completa antes, el combate se cancelará.
             </p>
           )}
 
           {joinRequests.length > 0 && String(ownMember?.memberId) === String(battle.creatorId) && battle.turn === 0 && (
-            <section className="mb-4 rounded-2xl border border-indigo-100 bg-white p-4">
-              <h2 className="mb-3 font-bold text-slate-800">Solicitudes para unirse</h2>
-              <div className="space-y-3">
+            <section className="xek-battle-panel">
+              <h2>Solicitudes para unirse</h2>
+              <div className="xek-battle-requests">
                 {joinRequests.map((request) => {
                   const side = joinSides[request.memberId] ?? request.proposedSide
                   return (
-                    <div key={request.memberId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-3">
+                    <div key={request.memberId} className="xek-battle-request">
                       <div>
-                        <strong className="text-slate-800">{request.playerName}</strong>
-                        <p className="text-xs text-slate-500">
+                        <strong>{request.playerName}</strong>
+                        <p>
                           {request.playerClass} · Nivel {request.level} · Vida {request.hp} · Fuerza {request.strength} ·
                           Velocidad {request.speed} · Estamina {request.stamina} · Sabiduría {request.wisdom}
                         </p>
-                        <p className="text-xs font-semibold text-indigo-600">
+                        <p className="xek-battle-request-side">
                           Se propone como {side === creatorSide ? 'aliado' : 'enemigo'}
                         </p>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="xek-battle-request-actions">
                         <select aria-label={`Bando de ${request.playerName}`} value={side}
                           onChange={(event) => setJoinSides((current) => ({ ...current, [request.memberId]: event.target.value }))}
-                          className="rounded-lg border border-slate-200 px-2 py-2 text-sm">
+                          className="xek-battle-select">
                           <option value="A">{creatorSide === 'A' ? 'Aliado' : 'Enemigo'}</option>
                           <option value="B">{creatorSide === 'B' ? 'Aliado' : 'Enemigo'}</option>
                         </select>
-                        <button type="button" disabled={busy} style={{ color: 'blue', fontSize: '16px', backgroundColor: 'white', border: '2px solid blue'}}
+                        <button type="button" disabled={busy}
                           onClick={() => handleAcceptJoinRequest(request, side)}
-                          className=" rounded-xl bg-indigo-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-40">
+                          className="xek-battle-secondary-button">
                           Añadir
                         </button>
                       </div>
@@ -771,71 +813,78 @@ export default function Battle() {
           )}
 
           {!isFinished && (
-            <div className="grid gap-4 lg:grid-cols-3">
-              <div className="rounded-3xl border border-slate-100 bg-white p-4 lg:col-span-2">
-                <div className="mb-3 flex items-center justify-between">
-                  <h2 className="font-bold text-slate-800">Acciones</h2>
-                  <span className="text-xs text-slate-400">Las acciones y resultados los determina el servidor.</span>
+            <div className="xek-battle-control-layout">
+              <section className="xek-battle-panel xek-battle-actions-panel">
+                <div className="xek-battle-panel-heading">
+                  <h2>Tu acción</h2>
+                  <span>Servidor sincroniza el turno</span>
                 </div>
-                <p className="mb-3 text-xs text-slate-500">
-                  Objetivo: {target?.name ?? 'No quedan enemigos con vida'} · Haz clic en una tarjeta enemiga para cambiarlo.
+                <p className="xek-battle-target-summary">
+                  Objetivo: <strong>{target?.name ?? 'No quedan enemigos con vida'}</strong>
+                  {target && <span> · Toca otro rival vivo para cambiarlo.</span>}
                 </p>
                 {autoAttackActionKey && autoAttackSeconds !== null && (
-                  <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800">
-                    Atacar automáticamente en {autoAttackSeconds}s si no eliges una acción.
+                  <p className="xek-battle-timer">
+                    Atacará automáticamente en <strong>{autoAttackSeconds}s</strong> si no eliges.
                   </p>
                 )}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="xek-battle-action-grid">
                   <button type="button" title={`Atacar gasta ${ownMember?.attackStaminaCost ?? 0} de estamina`}
                     disabled={!canAct || busy || !target} onClick={() => sendSimpleAction('ATTACK')}
-                    className="rounded-2xl py-4 font-bold text-white disabled:opacity-40"
-                    style={{ background: 'linear-gradient(135deg,#ef4444,#f97316)' }}>
-                    ⚔️ ATACAR ({ownMember?.attackStaminaCost ?? 0})
+                    className="xek-battle-action xek-battle-action-attack">
+                    <ActionIcon name="attack" />
+                    <span>Atacar <small>{ownMember?.attackStaminaCost ?? 0} estamina</small></span>
                     {ownMember && ownMember.actualStamina < ownMember.attackStaminaCost && (
-                      <span className="ml-2" aria-label="Estamina insuficiente" title="Estamina insuficiente">⚠️</span>
+                      <span className="xek-battle-warning" aria-label="Estamina insuficiente" title="Estamina insuficiente">!</span>
                     )}
                   </button>
                   <button type="button" disabled={!canAct || busy} onClick={() => sendSimpleAction('DEFEND')}
-                    className="rounded-2xl py-4 font-bold text-white disabled:opacity-40" style={{ background: 'linear-gradient(135deg,#ef1F04,#a91386)' }}>🛡️ DEFENDER</button>
+                    className="xek-battle-action xek-battle-action-defend">
+                    <ActionIcon name="defend" />
+                    <span>Defender</span>
+                  </button>
                   <button type="button" disabled={!canAct || busy || potions.length === 0} onClick={() => setShowPotions(true)}
-                    className="rounded-2xl py-4 font-bold text-white disabled:opacity-40"
-                    style={{ background: 'linear-gradient(135deg,#10b981,#059669)' }}>
-                    🧪 CURAR ({potions.reduce((sum, item) => sum + item.quantity, 0)})
+                    className="xek-battle-action xek-battle-action-heal">
+                    <ActionIcon name="heal" />
+                    <span>Curar <small>×{potions.reduce((sum, item) => sum + item.quantity, 0)}</small></span>
                   </button>
                   <button type="button" disabled={!canAct || busy} onClick={() => sendSimpleAction('PASS')}
-                    className="rounded-2xl bg-slate-600 py-4 font-bold text-white disabled:opacity-40" style={{ background: 'linear-gradient(135deg,#114444,#111316)' }}>⏭️ PASAR</button>
+                    className="xek-battle-action xek-battle-action-pass">
+                    <ActionIcon name="pass" />
+                    <span>Pasar</span>
+                  </button>
                 </div>
-              </div>
-              <div className="flex max-h-72 flex-col rounded-3xl border border-slate-100 bg-white p-4">
-                <h2 className="mb-3 font-bold text-slate-800">Registro de combate</h2>
-                <div className="flex-1 space-y-2 overflow-y-auto pr-1">
+              </section>
+              <section className="xek-battle-panel xek-battle-trace">
+                <h2>Registro de combate</h2>
+                <div>
                   {battleTrace.map((entry, index) => (
-                    <p key={`${battle.turn}-${index}`} className="text-xs leading-relaxed text-slate-700">› {entry}</p>
+                    <p key={`${battle.turn}-${index}`}>{entry}</p>
                   ))}
                 </div>
-              </div>
+              </section>
             </div>
           )}
 
           {showPotions && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-indigo-950/70 p-4" onClick={() => setShowPotions(false)}>
-              <div className="w-full max-w-md rounded-3xl bg-white p-6" onClick={(event) => event.stopPropagation()}>
-                <h2 className="text-xl font-bold text-slate-800">Elige una poción</h2>
-                <p className="mt-1 text-sm text-slate-500">La poción real del inventario consumirá tu turno.</p>
-                <div className="mt-4 space-y-2">
+            <div className="xek-battle-modal" onClick={() => setShowPotions(false)}>
+              <div className="xek-battle-modal-card" onClick={(event) => event.stopPropagation()}>
+                <h2>Elige una poción</h2>
+                <p>La poción real del inventario consumirá tu turno.</p>
+                <div className="xek-battle-potions">
                   {potions.map((potion) => (
                     <button type="button" key={potion.id} disabled={busy} onClick={() => handleUsePotion(potion)}
-                      className="flex w-full items-center gap-3 rounded-2xl border border-slate-200 p-3 text-left hover:border-emerald-300">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-2xl">{potion.icon ?? '🧪'}</span>
-                      <span className="flex-1">
-                        <b className="text-sm text-slate-800">{potion.name}</b>
-                        <small className="block text-slate-400" title="Curación por nivel; no incluye el efecto adicional por vida faltante.">
+                      className="xek-battle-potion">
+                      <span className="xek-battle-potion-icon">{potion.icon ?? '🧪'}</span>
+                      <span>
+                        <b>{potion.name}</b>
+                        <small title="Curación por nivel; no incluye el efecto adicional por vida faltante.">
                           {potion.heal ? `+${getPotionHealing(potion, stats?.level)} vida` : ''}
                           {potion.heal && potion.staminaRestore ? ' · ' : ''}
                           {potion.staminaRestore ? `+${potion.staminaRestore} estamina` : ''}
                         </small>
                       </span>
-                      <span className="font-bold text-indigo-600">×{potion.quantity}</span>
+                      <strong>×{potion.quantity}</strong>
                     </button>
                   ))}
                 </div>
@@ -844,60 +893,87 @@ export default function Battle() {
           )}
 
           {isFinished && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-indigo-950/75 p-4">
-              <div className="w-full max-w-md rounded-3xl bg-white p-7 text-center shadow-2xl">
-                <div className="text-6xl">{isWon ? '🏆' : '🛡️'}</div>
-                <h2 className={`mt-3 text-3xl font-bold ${isWon ? 'text-indigo-600' : 'text-slate-700'}`}>
+            <div className="xek-battle-modal">
+              <div className={`xek-battle-modal-card xek-battle-result${isWon ? ' is-victory' : ''}`}>
+                <div className="xek-battle-result-icon">{isWon ? '🏆' : '🛡️'}</div>
+                <h2>
                   {isWon ? '¡Victoria!' : 'Derrota'}
                 </h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <p>
                   {isWon ? 'El servidor ha confirmado la victoria.' : 'El servidor ha confirmado el resultado del combate.'}
                 </p>
                 {isWon && (
-                  <div className="mt-5 grid grid-cols-2 gap-3">
-                    <div className="rounded-2xl bg-violet-50 p-3"><p className="font-bold text-violet-600">{battle.xpReward ?? 0} XP</p><p className="text-xs text-violet-400">Total del equipo</p></div>
-                    <div className="rounded-2xl bg-amber-50 p-3"><p className="font-bold text-amber-600">{battle.goldReward ?? 0} oro</p><p className="text-xs text-amber-400">Total del equipo</p></div>
-                    <p className="col-span-2 text-xs text-slate-500">
+                  <div className="xek-battle-reward-preview">
+                    <div><strong>{battle.xpReward ?? 0} XP</strong><small>Total del equipo</small></div>
+                    <div><strong>{battle.goldReward ?? 0} oro</strong><small>Total del equipo</small></div>
+                    <p>
                       Repartido entre {winningPlayers} {winningPlayers === 1 ? 'jugador vencedor' : 'jugadores vencedores'} al reclamar.
                     </p>
                   </div>
                 )}
-                {error && <p role="alert" className="mt-3 text-sm text-rose-700">{error}</p>}
+                {error && <p role="alert" className="xek-battle-alert">{error}</p>}
                 {isWon ? (
                   <button type="button" disabled={busy} onClick={handleClaimReward}
-                    className="mt-5 w-full rounded-xl py-3 font-semibold text-white disabled:opacity-50"
-                    style={{ background: 'var(--color-primary)' }}>Reclamar recompensa y volver a la arena</button>
+                    className="xek-battle-primary-button">
+                    Reclamar recompensa y volver a la arena
+                  </button>
                 ) : (
-                  <button type="button" onClick={leaveBattle} className="mt-5 w-full rounded-xl py-3 font-semibold text-white"
-                    style={{ background: 'var(--color-primary)' }}>Volver a la arena</button>
+                  <button type="button" onClick={leaveBattle} className="xek-battle-primary-button">
+                    Volver a la arena
+                  </button>
                 )}
               </div>
             </div>
           )}
         </div>
-      </div>
+      </main>
     )
   }
 
   return (
-    <div className="mx-auto max-w-6xl p-4 lg:p-6">
-      <div className="mb-5">
-        <h1 className="text-2xl font-bold text-slate-800">Combate PvE</h1>
-        <p className="text-sm text-slate-500">Pon a prueba el progreso que consigues completando tus objetivos.</p>
+    <main className="xek-battle">
+      <div className="xek-battle-content">
+        <header className="xek-battle-profile">
+          <img
+            src={player?.profileUrl || playerPortrait(player?.playerClass)}
+            alt=""
+          />
+          <div className="xek-battle-profile-name">
+            <strong>{playerName}</strong>
+            <span>Nivel {stats?.level ?? player?.level ?? 1}</span>
+          </div>
+          <div className="xek-battle-profile-meta">
+            <span>🔥 {player?.dayStreak ?? player?.streakDays ?? 0}</span>
+            <span>🪙 {player?.gold ?? 0}</span>
+          </div>
+        </header>
+        <div className="xek-battle-lobby-heading">
+          <div>
+            <p className="xek-battle-eyebrow">Arena</p>
+            <h1>Elige tu combate</h1>
+            <p>Pon a prueba tu progreso frente a enemigos del servidor.</p>
+          </div>
+          <nav aria-label="Accesos de combate">
+            <Link to="/friends">Amigos</Link>
+            <Link to="/battle/shop">Tienda</Link>
+          </nav>
+        </div>
         {battleLimits && (
-          <p className="mt-2 text-sm font-medium text-indigo-700">
+          <p className="xek-battle-limit">
             {battleLimits.local
               ? battleLimits.message || 'En local no hay límite de monstruos'
               : `Combates hoy: monstruos ${battleLimits.monsterBattlesUsed}/${battleLimits.monsterBattlesLimit} · jefes ${battleLimits.bossBattlesUsed}/${battleLimits.bossBattlesLimit}`}
           </p>
         )}
-      </div>
-      {error && <p role="alert" className="mb-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
-      {claimNotice && <p role="status" className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{claimNotice}</p>}
+      {error && <p role="alert" className="xek-battle-alert">{error}</p>}
+      {claimNotice && <p role="status" className="xek-battle-notice">{claimNotice}</p>}
       {activeBattles.length > 0 && (
-        <section className="mb-6 rounded-2xl border border-slate-100 bg-white p-4">
-          <h2 className="mb-3 font-bold text-slate-800">Tus combates activos</h2>
-          <div className="grid gap-2 sm:grid-cols-2">
+        <section className="xek-battle-panel">
+          <div className="xek-battle-panel-heading">
+            <h2>Tus combates activos</h2>
+            <span>{activeBattles.length}</span>
+          </div>
+          <div className="xek-battle-active-list">
             {activeBattles.map((activeBattle) => {
               const members = [...(activeBattle.partyA ?? []), ...(activeBattle.partyB ?? [])]
               const opponentNames = members
@@ -906,12 +982,12 @@ export default function Battle() {
               return (
                 <button type="button" key={activeBattle.battleId} disabled={busy}
                   onClick={() => handleResumeBattle(activeBattle.battleId)}
-                  className="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 text-left hover:border-indigo-300 disabled:opacity-40">
+                  className="xek-battle-active-card">
                   <span>
-                    <b className="block text-sm text-slate-800">Batalla #{activeBattle.battleId}</b>
-                    <small className="text-slate-500">{opponentNames.join(', ') || 'Sin rival'}</small>
+                    <b>Batalla #{activeBattle.battleId}</b>
+                    <small>{opponentNames.join(', ') || 'Sin rival'}</small>
                   </span>
-                  <span className="text-xs font-semibold text-indigo-600">
+                  <span>
                     {activeBattle.finished ? 'Reclamar / ver' : 'Reanudar'}
                   </span>
                 </button>
@@ -920,78 +996,79 @@ export default function Battle() {
           </div>
         </section>
       )}
-      <form className="mb-6 flex flex-wrap items-end gap-3 rounded-2xl border border-slate-100 bg-white p-4"
+      <form className="xek-battle-panel xek-battle-join-form"
         onSubmit={(event) => {
           event.preventDefault()
           const parsedId = Number(joinId)
           if (Number.isInteger(parsedId) && parsedId > 0) handleRequestBattleJoin(parsedId, joinSide)
           else setError('Introduce un ID de batalla válido.')
         }}>
-        <label className="flex-1 text-xs font-semibold text-slate-600">
-          Solicitar unirse a una batalla
+        <h2>Unirse a una batalla</h2>
+        <label>
+          ID de batalla
           <input value={joinId} onChange={(event) => setJoinId(event.target.value)} inputMode="numeric"
-            className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+            className="xek-battle-input" />
         </label>
-        <label className="text-xs font-semibold text-slate-600">
+        <label>
           Equipo
           <select value={joinSide} onChange={(event) => setJoinSide(event.target.value)}
-            className="mt-1 block rounded-lg border border-slate-200 px-3 py-2 text-sm">
+            className="xek-battle-select">
             <option value="A">A</option><option value="B">B</option>
           </select>
         </label>
-        <button type="submit" disabled={busy || currentUserId == null} className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">
+        <button type="submit" disabled={busy || currentUserId == null} className="xek-battle-secondary-button">
           Solicitar unirse
         </button>
       </form>
-      {joinRequestNotice && <p role="status" className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{joinRequestNotice}</p>}
+      {joinRequestNotice && <p role="status" className="xek-battle-notice">{joinRequestNotice}</p>}
       {['monster', 'boss'].map((kind) => (
-        <section key={kind} className="mb-6">
-          <div className="mb-3">
-            <h2 className="text-lg font-bold text-slate-800">{kind === 'monster' ? 'Monstruos' : 'Jefes'}</h2>
-            <p className="text-xs text-slate-500">{kind === 'monster' ? 'Estadísticas iniciales del catálogo; el servidor las ajusta al nivel.' : 'Enemigos superiores con estadísticas ajustadas por el servidor.'}</p>
+        <section key={kind} className="xek-battle-enemy-section">
+          <div className="xek-battle-section-heading">
+            <div>
+              <p className="xek-battle-eyebrow">{kind === 'monster' ? 'Criaturas' : 'Desafío superior'}</p>
+              <h2>{kind === 'monster' ? 'Monstruos' : 'Jefes'}</h2>
+            </div>
+            <span>{ENEMIES.filter((enemy) => enemy.kind === kind).length}</span>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="xek-battle-enemy-grid">
             {ENEMIES.filter((enemy) => enemy.kind === kind).map((enemy) => {
               const projected = getEnemyStatsAtLevel(enemy, stats?.level ?? 1)
               return (
-              <div key={`${enemy.kind}-${enemy.id}`} onClick={() => setSelected(enemy)}
-                className={`cursor-pointer rounded-3xl border bg-white p-4 transition ${selected.id === enemy.id && selected.kind === enemy.kind ? 'border-indigo-400 shadow-sm' : 'border-slate-100'}`}>
-                <div className={`flex h-24 items-center justify-center rounded-2xl text-5xl ${kind === 'boss' ? 'bg-violet-50' : 'bg-slate-50'}`}>{enemy.icon}</div>
-                <div className="mt-3 flex items-start justify-between">
-                  <div>
-                    <span className="text-sm font-bold text-slate-800">{enemy.name}</span>
-                    <p className="text-xs text-slate-400">Nivel {projected.level} · Proyección del servidor</p>
+                <article key={`${enemy.kind}-${enemy.id}`}
+                  className={`xek-battle-enemy-card${selected.id === enemy.id && selected.kind === enemy.kind ? ' is-selected' : ''}${kind === 'boss' ? ' is-boss' : ''}`}>
+                  <button type="button" className="xek-battle-enemy-art" aria-label={`Seleccionar ${enemy.name}`}
+                    aria-pressed={selected.id === enemy.id && selected.kind === enemy.kind}
+                    onClick={() => setSelected(enemy)}>
+                    {enemyArt(enemy)
+                      ? <img src={enemyArt(enemy)} alt="" />
+                      : <span aria-hidden="true">{enemy.icon}</span>}
+                    <span className="xek-battle-enemy-level">Nv. {projected.level}</span>
+                  </button>
+                  <div className="xek-battle-enemy-info">
+                    <h3>{enemy.name}</h3>
+                    <span className="xek-battle-enemy-hp">♥ {projected.hp}</span>
                   </div>
-                  <span className="text-xs font-bold text-rose-500">♥ {projected.hp}</span>
-                </div>
-                <div className="mt-3 grid grid-cols-2 gap-1 text-xs text-slate-500">
-                  <span>💪 {projected.strength}</span><span>⚡ {projected.speed}</span>
-                  <span>🧠 {projected.wisdom}</span><span>🌿 {projected.stamina}</span>
-                </div>
-                <button type="button" disabled={busy || currentUserId == null} onClick={(event) => {
-                  event.preventDefault()
-                  event.stopPropagation()
-                  setSelected(enemy)
-                  handleCreateBattle(enemy)
-                }} className="mt-4 w-full rounded-xl py-2.5 text-sm font-semibold text-white disabled:opacity-40"
-                  style={{ background: kind === 'boss' ? '#7c3aed' : 'var(--color-primary)' }}>
-                  {busy ? 'Conectando...' : 'Combatir'}
-                </button>
-              </div>
+                  <div className="xek-battle-enemy-stats">
+                    <span><small>Fuerza</small>{projected.strength}</span>
+                    <span><small>Velocidad</small>{projected.speed}</span>
+                    <span><small>Sabiduría</small>{projected.wisdom}</span>
+                    <span><small>Estamina</small>{projected.stamina}</span>
+                  </div>
+                  <button type="button" disabled={busy || currentUserId == null}
+                    onClick={() => {
+                      setSelected(enemy)
+                      handleCreateBattle(enemy)
+                    }}
+                    className="xek-battle-primary-button">
+                    {busy ? 'Conectando...' : 'Combatir'}
+                  </button>
+                </article>
               )
             })}
           </div>
         </section>
       ))}
-      <div className="bg-white">
-        <h3 className="font-bold">Reglas rápidas</h3>
-        <div className="text-slate-500">
-          <br />
-          <p>⚔️ El daño, acierto y crítico se calculan en el backend.</p>
-          <p>🌿 El servidor controla el consumo y recuperación de estamina.</p>
-          <p>🧠 Las acciones y estadísticas mostradas se reciben del combate.</p>
-        </div>
       </div>
-    </div>
+    </main>
   )
 }

@@ -34,3 +34,10 @@ npm run dev
 ```
 
 First time (or after pulling dependency changes): `cd frontend && npm install`
+
+**Playwright e2e** — needs backend 8080 and frontend 5173 already running.
+
+```bash
+cd frontend
+npm run test:e2e
+```

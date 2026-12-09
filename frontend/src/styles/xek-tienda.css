@@ -1,0 +1,500 @@
+/* Figma 415:2677 Tienda 393x1828. Skip dump nav. */
+.xek-tienda {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #fff;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
+  color: #060071;
+}
+.xek-tienda-scale {
+  width: var(--phone-width);
+  height: calc(1828 / 393 * var(--phone-width));
+  overflow: hidden;
+  background: #fff;
+}
+.xek-tienda-art {
+  position: relative;
+  width: 393px;
+  height: 1828px;
+  overflow: hidden;
+  background: #fff;
+  transform: scale(calc(var(--phone-width) / 393px));
+  transform-origin: top left;
+}
+.xek-tienda-art img,
+.xek-shop-art img {
+  max-width: none;
+}
+.xek-tienda-art button,
+.xek-shop-art button {
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.xek-tienda-art .xek-dump-shop {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.xek-shop-art .character-figma-shop {
+  position: absolute;
+  left: 0;
+  top: 311px;
+  z-index: 4;
+  width: 393px;
+  padding-bottom: 40px;
+  color: #fff;
+}
+
+.character-figma-shop-filters {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 24px 27px;
+}
+
+.xek-shop-art .character-figma-shop-chip {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 25px;
+  padding: 0 8px;
+  border: 1px solid #bad3ff;
+  border-radius: 30px;
+  background: transparent;
+  color: #bad3ff;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.character-figma-shop-chip.is-active {
+  border-color: #bad3ff;
+  background: #bad3ff;
+  color: #4b6dfe;
+}
+
+.character-figma-shop-section {
+  width: 332px;
+  margin: 0 auto 24px;
+}
+
+.character-figma-shop-section h2 {
+  margin: 0 0 24px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.character-figma-shop-potions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.character-figma-potion {
+  position: relative;
+  box-sizing: border-box;
+  height: 62px;
+  overflow: hidden;
+  padding: 0 8px 0 63px;
+  border-radius: 18px;
+  background: #bad3ff;
+}
+
+.xek-shop-art .character-figma-potion .character-figma-art {
+  position: absolute;
+  left: 6px;
+  top: 3px;
+  width: 51px;
+  height: 55px;
+  overflow: hidden;
+}
+
+.xek-shop-art .character-figma-potion .character-figma-art img {
+  position: absolute;
+  max-width: none;
+}
+
+.xek-shop-art .character-figma-potion .character-figma-art-body {
+  left: 10px;
+  top: 5px;
+  width: 30px;
+  height: 46px;
+  transform: rotate(34.56deg);
+}
+
+.xek-shop-art .character-figma-potion .character-figma-art-liquid {
+  left: 10px;
+  top: 31px;
+  width: 24px;
+  height: 12px;
+  transform: rotate(34.56deg);
+}
+
+.xek-shop-art .character-figma-potion .character-figma-art-stamina-cap {
+  left: 18px;
+  top: 0;
+  width: 13px;
+  height: 28px;
+  transform: rotate(-149deg) scaleY(-1);
+}
+
+.xek-shop-art .character-figma-potion .character-figma-art-stamina-body {
+  left: 4px;
+  top: 12px;
+  width: 34px;
+  height: 36px;
+  transform: rotate(31deg) scaleY(-1);
+}
+
+.xek-shop-art .character-figma-potion .character-figma-art-stamina-fill {
+  left: 11px;
+  top: 24px;
+  width: 25px;
+  height: 19px;
+  transform: rotate(31deg) scaleY(-1);
+}
+
+.character-figma-potion-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  color: #060071;
+}
+
+.character-figma-potion-copy p {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.character-figma-potion-copy span {
+  color: #4b6dfe;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.character-figma-potion-buy {
+  position: absolute;
+  top: 7px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.xek-shop-art .character-figma-potion-buy button,
+.xek-shop-art .character-figma-buy-pill {
+  height: 25px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: #ff9924;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.xek-shop-art .character-figma-potion-buy button:disabled,
+.xek-shop-art .character-figma-buy-pill:disabled,
+.xek-shop-art .character-figma-armor-buy button:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.character-figma-price {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin: 0;
+  color: #060071;
+  font-size: 13px;
+}
+
+.character-figma-price img {
+  width: 14px;
+  height: 14px;
+}
+
+.character-figma-shop-weapons {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.character-figma-weapon {
+  position: relative;
+  box-sizing: border-box;
+  width: 330px;
+  height: 156px;
+  border-radius: 18px;
+  background: #bad3ff;
+  overflow: hidden;
+}
+
+.xek-shop-art .character-figma-art {
+  position: absolute;
+  display: block;
+}
+
+.xek-shop-art .character-figma-art img {
+  max-width: none;
+  object-fit: contain;
+}
+
+.character-figma-weapon .character-figma-art {
+  left: 7px;
+  top: 35px;
+  width: 143px;
+  height: 133px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.character-figma-weapon .character-figma-art.is-bow img {
+  width: 88px;
+  height: 114px;
+  transform: rotate(59.59deg);
+}
+
+.character-figma-weapon .character-figma-art.is-sword img {
+  width: 122px;
+  height: 116px;
+  transform: rotate(-177.37deg) scaleY(-1);
+}
+
+.character-figma-weapon-copy {
+  position: absolute;
+  left: 17px;
+  top: 11px;
+  right: 12px;
+  bottom: 10px;
+}
+
+.character-figma-weapon-name {
+  margin: 0;
+  width: 170px;
+  color: #060071;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.character-figma-weapon-level {
+  margin: 4px 0 0;
+  color: #fff;
+  font-size: 13px;
+}
+
+.character-figma-rarity {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 42px;
+  background: #060071;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.character-figma-rarity.is-light {
+  background: #fff;
+  color: #060071;
+}
+
+.character-figma-shop-stats {
+  position: absolute;
+  left: 147px;
+  top: 64px;
+  color: #4b6dfe;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.character-figma-shop-stats.is-white {
+  left: 148px;
+  top: auto;
+  bottom: 72px;
+  color: #fff;
+}
+
+.character-figma-shop-stats p {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin: 0;
+}
+
+.character-figma-shop-stats img {
+  width: 8px;
+  height: 8px;
+}
+
+.character-figma-price.is-on-card {
+  position: absolute;
+  left: 143px;
+  bottom: 8px;
+  font-size: 15px;
+}
+
+.character-figma-price.is-on-card img {
+  width: 16px;
+  height: 16px;
+}
+
+.character-figma-buy-pill {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  width: 97px;
+  height: 24px;
+  border-radius: 42px;
+}
+
+.character-figma-shop-armors {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 0 4px 8px;
+  scroll-snap-type: x mandatory;
+}
+
+.character-figma-armor {
+  position: relative;
+  flex: 0 0 294px;
+  box-sizing: border-box;
+  height: 472px;
+  padding: 17px 18px;
+  border-radius: 30px;
+  background: #060071;
+  color: #fff;
+  scroll-snap-align: start;
+}
+
+.character-figma-armor h3 {
+  margin: 28px 0 0;
+  width: 171px;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.character-figma-armor .character-figma-rarity {
+  top: 11px;
+  right: 18px;
+}
+
+.character-figma-armor .character-figma-art {
+  left: 24px;
+  top: 120px;
+  width: 247px;
+  height: 230px;
+  inset: auto;
+}
+
+.character-figma-armor-buy {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.character-figma-price.is-light {
+  color: #fff;
+  font-size: 16px;
+}
+
+.character-figma-price.is-light img {
+  width: 20px;
+  height: 20px;
+}
+
+.xek-shop-art .character-figma-armor-buy button {
+  width: 154px;
+  height: 39px;
+  border: 0;
+  border-radius: 30px;
+  background: #fff38c;
+  color: #000;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.xek-shop-sheet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 6;
+  width: 402px;
+  height: 1902px;
+  pointer-events: none;
+}
+
+.xek-shop-sheet-card {
+  position: absolute;
+  left: 0;
+  top: 297px;
+  width: 402px;
+  height: 1605px;
+  border-radius: 26px;
+  background: #4b6dfe;
+  pointer-events: auto;
+}
+
+.xek-shop-sheet.xek-shop-art .character-figma-shop {
+  width: 402px;
+  pointer-events: auto;
+}
+
+.xek-shop-sheet .xek-live-feedback,
+.xek-shop-sheet .xek-live-error {
+  pointer-events: none;
+}
+
+.xek-shop-sheet.is-battle {
+  height: 2109px;
+}
+
+.xek-shop-sheet.is-battle .xek-shop-sheet-card {
+  top: 504px;
+}
+
+.xek-shop-sheet.is-battle.xek-shop-art .character-figma-shop {
+  top: 518px;
+}
+
+.xek-shop-dismiss {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 7;
+  width: 402px;
+  height: 297px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}

@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
-import { classById } from '../utils/playerClasses.js'
+import { classById, playerAvatar } from '../utils/playerClasses.js'
 
 const NAV = [
   { to: '/home', icon: '🏠', label: 'Inicio' },
@@ -21,19 +21,14 @@ function isSelected(to, pathname, hash) {
   return targetHash ? `#${targetHash}` === hash : !hash
 }
 
-function AccountAvatar({ profileUrl, userIcon, username }) {
+function AccountAvatar({ player }) {
   return (
     <div
       aria-hidden="true"
       className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-full font-bold text-white"
       style={{ background: 'var(--lq-violet-500)' }}
     >
-      {profileUrl ? (
-        <img src={profileUrl} alt="" className="block h-full w-full object-cover" />
-      ) : (
-        userIcon || (username || 'A')[0].toUpperCase()
-        
-      )}
+      <img src={playerAvatar(player)} alt="" className="block h-full w-full object-cover" />
     </div>
   )
 }
@@ -74,11 +69,7 @@ export default function Sidebar({ player, onLogout, hasActiveBattles = false }) 
         style={{ background: 'rgba(109,94,252,0.22)' }}
       >
         <div className="mb-3 flex items-center gap-3">
-          <AccountAvatar
-            profileUrl={player.profileUrl}
-            userIcon={player.userIcon}
-            username={player.username}
-          />
+          <AccountAvatar player={player} />
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold leading-tight text-white">
               {player.username || 'Aventurero'} {player.userIcon}
