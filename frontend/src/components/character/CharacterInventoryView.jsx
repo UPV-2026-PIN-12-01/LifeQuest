@@ -12,7 +12,7 @@ const CATEGORY_FILTERS = [
 ]
 
 function RarityBadge({ rarity }) {
-  const meta = RARITY_META[rarity]
+  const meta = RARITY_META[rarity] ?? RARITY_META.Common
   return (
     <span
       className="character-rarity-badge text-xs px-2 py-0.5 rounded-full font-semibold"
@@ -21,9 +21,15 @@ function RarityBadge({ rarity }) {
         "--character-rarity-bg": meta.bg,
       }}
     >
-      {rarity}
+      Tier {rarity || "Common"}
     </span>
   )
+}
+
+function getItemClassLabel(itemClass) {
+  return !itemClass || itemClass.toLowerCase() === "none"
+    ? "Todas"
+    : itemClass
 }
 
 // Why the shop cannot sell this item now; null when it can.
@@ -86,6 +92,9 @@ function ItemCard({
   const upgradeCost = item.upgradeCost
   const salePrice = Math.floor(item.buyPrice * 0.7)
   const isPotion = item.category === "Poción"
+  const passiveDescription =
+    item.passive_description ?? item.passiveDescription
+  const rarityMeta = RARITY_META[item.rarity] ?? RARITY_META.Common
   const buyBlocker = mode === "shop" ? getBuyBlocker(item, gold, level) : null
   const upgradeBlocker =
     mode === "inventory" && !isPotion ? getUpgradeBlocker(item, gold, level) : null
@@ -95,14 +104,14 @@ function ItemCard({
       className="character-item-card bg-white rounded-2xl border p-4 flex flex-col"
       style={{
         "--character-item-border-color": item.equipped
-          ? RARITY_META[item.rarity].border
+          ? rarityMeta.border
           : "#e2e8f0",
       }}
     >
       <div className="flex items-start gap-3">
         <div
           className="character-item-icon w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0"
-          style={{ "--character-item-rarity-bg": RARITY_META[item.rarity].bg }}
+          style={{ "--character-item-rarity-bg": rarityMeta.bg }}
         >
           {item.icon}
         </div>
@@ -120,22 +129,28 @@ function ItemCard({
           <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
             <RarityBadge rarity={item.rarity} />
             <span className="text-xs text-slate-400">
-              Nv. {item.level} · {item.category} · {item.itemClass}
+              Nv. {item.level} · {item.category} · Clase {getItemClassLabel(item.itemClass)}
             </span>
           </div>
         </div>
       </div>
       <div className="mt-3 rounded-xl bg-slate-50 p-2.5 min-h-12">
-        {item.stats.map((stat) => (
+        {(item.stats ?? []).map((stat) => (
           <p key={stat} className="text-xs font-medium text-slate-600">
             ↑ {stat}
           </p>
-          
         ))}
       </div>
-      <p2 className="text-xs font-medium text-slate-600" title={item.passive_description || 'Este objeto no tiene una habilidad pasiva.'}>
-          {item.passive !==null ? 'Pasiva: '+item.passive : null}
-      </p2>
+      {item.passive || passiveDescription ? (
+        <div className="mt-2 rounded-xl bg-indigo-50 p-2.5 text-xs text-indigo-900">
+          {item.passive ? (
+            <p className="font-semibold">Pasiva: {item.passive}</p>
+          ) : null}
+          {passiveDescription ? (
+            <p className="mt-1 leading-relaxed">{passiveDescription}</p>
+          ) : null}
+        </div>
+      ) : null}
 
       {mode === "shop" ? (
         <div className="mt-auto pt-3 flex items-center justify-between gap-2">
@@ -194,7 +209,7 @@ function ItemCard({
               title={
                 item.equipped ? "Desequipa el objeto antes de venderlo" : undefined
               }
-              className="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-600 disabled:opacity-40 disabled:cursor-not-allowed" style={{color : "red", backgroundColor : "lightred"}}
+              className="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-600 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Vender
             </button>
@@ -259,7 +274,7 @@ function ItemCard({
             <div className="flex gap-2 mt-5">
               <button
                 onClick={() => setConfirmSell(false)}
-                className="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600" style={{color : "red", backgroundColor : "lightred"}}
+                className="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600"
               >
                 Cancelar
               </button>
@@ -269,7 +284,7 @@ function ItemCard({
                   setConfirmSell(false)
                 }}
                 disabled={busy}
-                className="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-semibold" style={{color : "purple", backgroundColor : "lightpink"}}
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-semibold"
               >
                 Confirmar venta
               </button>

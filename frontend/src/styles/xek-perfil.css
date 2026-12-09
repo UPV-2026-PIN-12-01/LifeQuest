@@ -10,14 +10,14 @@
 }
 .xek-perfil-scale {
   width: var(--phone-width);
-  height: calc(1147 / 402 * var(--phone-width));
+  height: calc(1900 / 402 * var(--phone-width));
   overflow: hidden;
   background: #fff;
 }
 .xek-perfil-art {
   position: relative;
   width: 402px;
-  height: 1147px;
+  height: 1900px;
   overflow: hidden;
   background: #fff;
   transform: scale(calc(var(--phone-width) / 402px));
@@ -186,6 +186,129 @@
   height: calc(2062 / 402 * var(--phone-width));
 }
 
+.xek-perfil.is-overview .xek-perfil-art {
+  height: 1900px;
+}
+
+.xek-perfil.is-overview .xek-perfil-scale {
+  height: calc(1900 / 402 * var(--phone-width));
+}
+
+.xek-perfil-content {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 590px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-bottom: 36px;
+}
+
+.xek-perfil-overview {
+  position: relative;
+  left: auto;
+  right: auto;
+  top: auto;
+  bottom: auto;
+  z-index: 1;
+  overflow: visible;
+  padding: 0;
+  background: transparent;
+  color: #060071;
+}
+
+.xek-perfil-overview-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 2px 18px;
+}
+
+.xek-perfil-overview-heading h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.xek-perfil-overview-heading button {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 18px;
+  background: #060071;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.xek-perfil-overview-status,
+.xek-perfil-overview-error {
+  margin: 0 0 14px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #fff;
+  color: #060071;
+  font-size: 14px;
+}
+
+.xek-perfil-overview-error {
+  color: #b42318;
+}
+
+.xek-perfil-overview-content {
+  width: 100%;
+}
+
+.xek-perfil-sections {
+  display: grid;
+  gap: 12px;
+}
+
+.xek-perfil-sections button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 12px;
+  align-items: center;
+  min-height: 76px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 22px;
+  background: #4b6dfe;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.xek-perfil-sections button span:first-child {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.xek-perfil-sections button span:nth-child(2) {
+  grid-column: 1;
+  color: #e4eaff;
+  font-size: 12px;
+}
+
+.xek-perfil-sections button span:last-child {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.xek-perfil-overview-content .grid {
+  gap: 12px;
+}
+
+.xek-perfil-overview-content .bg-white {
+  border-color: #d6dcff;
+}
+
 .xek-perfil.is-inventory [data-name='Deslizables'],
 .xek-perfil.is-dashboard [data-name='Deslizables'],
 .xek-perfil.is-logros [data-name='Deslizables'],
@@ -253,6 +376,30 @@
   z-index: 6;
   width: 402px;
   height: 1472px;
+}
+
+.xek-perfil-market-content {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 305px;
+  bottom: 456px;
+  z-index: 6;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 14px;
+  border-radius: 24px;
+  background: #fff38c;
+  color: #060071;
+  -webkit-overflow-scrolling: touch;
+}
+
+.xek-perfil-market-content .character-item-card {
+  min-width: 0;
+}
+
+.xek-perfil-market-content .character-item-card p {
+  overflow-wrap: anywhere;
 }
 
 .xek-perfil-inventory-collapse {

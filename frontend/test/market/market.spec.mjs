@@ -13,6 +13,31 @@ function itemCard(page, name) {
   return page.locator('.character-item-card').filter({ hasText: name })
 }
 
+test('profile shop renders the complete backend catalog and passive details', async ({
+  page,
+}) => {
+  const { session } = await signupAndLogin()
+  const market = await marketRequest(session, '')
+  await openAs(page, session, '/character/shop')
+
+  await expect(page.locator('.character-item-card')).toHaveCount(
+    market.shopItems.length,
+  )
+
+  for (const item of market.shopItems) {
+    const card = itemCard(page, item.name)
+    if (item.rarity) {
+      await expect(card.getByText(`Tier ${item.rarity}`)).toBeVisible()
+    }
+    if (item.passive) {
+      await expect(card.getByText(`Pasiva: ${item.passive}`)).toBeVisible()
+    }
+    if (item.passive_description) {
+      await expect(card.getByText(item.passive_description)).toBeVisible()
+    }
+  }
+})
+
 /*
 CONDICIONES: sesión iniciada. Personaje de nivel 3 con 300 de oro.
 
@@ -81,10 +106,13 @@ test('buy Espada del Alba then reload keeps gold 40 and the sword', async ({
   await expect(itemCard(page, 'Espada del Alba')).toBeVisible()
 
   const market = await marketRequest(session, '')
-  expect(market.gold).toBe(40)
-  expect(market.inventory.some((item) => item.name === 'Espada del Alba' && !item.equipped)).toBe(
-    true,
+  await expect(page.locator('.character-item-card')).toHaveCount(
+    market.inventory.length,
   )
+  expect(market.gold).toBe(40)
+  const ownedSword = market.inventory.find((item) => item.name === 'Espada del Alba')
+  expect(ownedSword && !ownedSword.equipped).toBe(true)
+  await expect(itemCard(page, 'Espada del Alba').getByText(`Tier ${ownedSword.rarity}`)).toBeVisible()
 })
 
 /*

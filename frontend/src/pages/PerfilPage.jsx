@@ -1,17 +1,17 @@
-import { useEffect } from 'react'
+import { useCallback, useEffect } from 'react'
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom'
+import CharacterOverviewView from '../components/character/CharacterOverviewView.jsx'
 import InventarioSheet from '../components/character/InventarioSheet.jsx'
 import ShopSheet from '../components/character/ShopSheet.jsx'
 import LogrosSheet from '../components/xek/LogrosSheet.jsx'
 import DashboardPage from './DashboardPage.jsx'
+import { useMarketBoard } from '../hooks/useMarketBoard.js'
 import { useShopOverlay } from '../hooks/useShopOverlay.js'
 import ClassBodyArt from '../components/character/ClassBodyArt.jsx'
 import { heather } from '../utils/heather.js'
+import { classById } from '../utils/playerClasses.js'
 import '../styles/xek-live.css'
-import imgUnion from '../assets/xek/perfil/union.svg'
-import imgFlecha from '../assets/xek/perfil/flecha.svg'
-import imgUnion1 from '../assets/xek/perfil/union1.svg'
-import imgPraderaLogros from '../assets/xek/perfil/pradera-logros.svg'
+import '../styles/character.css'
 import imgStorefront from '../assets/xek/perfil/storefront.svg'
 import imgUsers from '../assets/xek/perfil/users.svg'
 import imgImage39Vectorized from '../assets/xek/perfil/image39.svg'
@@ -23,21 +23,42 @@ import '../styles/xek-perfil.css'
 
 function sheetFromParams(params) {
   const value = params.get('sheet') || (params.get('logros') === '1' ? 'logros' : '')
-  return value === 'inventory' || value === 'dashboard' || value === 'logros' ? value : 'base'
+  return value === 'overview' || value === 'inventory' || value === 'dashboard' || value === 'logros'
+    ? value
+    : 'base'
+}
+
+function getOverviewClass(stats, player) {
+  const classId = String(stats?.playerClass ?? player?.playerClass ?? 'knight').toLowerCase()
+  const displayId = {
+    knight: 'Guerrero',
+    archer: 'Arquero',
+    magician: 'Mago',
+  }[classId] ?? classId
+  const playerClass = classById(displayId)
+
+  return {
+    name: stats?.playerClassLabel || playerClass.name,
+    image: playerClass.portrait,
+    description: playerClass.description,
+    stats: playerClass.stats,
+  }
 }
 
 export default function PerfilPage() {
-  const { player } = useOutletContext()
+  const { player, refreshPlayer } = useOutletContext()
   const [params] = useSearchParams()
   const navigate = useNavigate()
+  const marketBoard = useMarketBoard({ onMarketChange: refreshPlayer })
   const { shopOpen, toggleShop, closeShop } = useShopOverlay('/character')
   const sheet = shopOpen ? 'base' : sheetFromParams(params)
   const h = heather(player)
   const xpGap = Math.max(0, 100 - h.xpPercent)
+  const overviewClass = getOverviewClass(marketBoard.loadedStats, player)
 
-  function openSheet(name) {
+  const openSheet = useCallback((name) => {
     navigate(name === 'base' ? '/character' : `/character?sheet=${name}`)
-  }
+  }, [navigate])
 
   useEffect(() => {
     if (sheet === 'base') return undefined
@@ -46,50 +67,12 @@ export default function PerfilPage() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [sheet])
+  }, [sheet, openSheet])
 
   return (
     <div className={`xek-perfil${shopOpen ? ' is-shop' : ` is-${sheet}`}`}>
       <div className="xek-perfil-scale">
         <div className="xek-perfil-art" data-node-id="415:1737" data-name="Perfil - base">
-<div className="absolute contents left-[-65px] top-[605px]" data-node-id="428:3842" data-name="Deslizables">
-        <button type="button" className="xek-sheet-hit left-0 top-[605px] h-[140px] w-[402px]" aria-label="Inventario" onClick={() => openSheet('inventory')} />
-        <div className="absolute contents left-[-0.5px] top-[605px]" data-node-id="428:3840" data-name="Inventario">
-          <div className="absolute h-[483px] left-[-0.5px] top-[605px] w-[403px]" data-node-id="415:1739" data-name="Union">
-            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgUnion} />
-          </div>
-          <div className="absolute contents left-[247px] top-[639.5px]" data-node-id="428:3838" data-name="Inventario">
-            <p className="[word-break:break-word] absolute font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] left-[247px] text-[24px] text-white top-[676.5px] whitespace-nowrap" data-node-id="415:1748" style={{ fontVariationSettings: '"wdth" 100' }}>
-              Inventario
-            </p>
-            <div className="absolute inset-[55.75%_6.53%_41.41%_85.39%]" data-node-id="415:1751" data-name="flecha">
-              <div className="absolute inset-[-7.69%_-3.94%]">
-                <img alt="" className="block max-w-none size-full" src={imgFlecha} />
-              </div>
-            </div>
-          </div>
-        </div>
-        <button type="button" className="xek-sheet-hit left-0 top-[745px] h-[140px] w-[402px]" aria-label="Dashboard" onClick={() => openSheet('dashboard')} />
-        <div className="absolute contents left-[-65px] top-[731.5px]" data-node-id="428:3841" data-name="Dashboard">
-          <div className="absolute h-[3154.786px] left-[-65px] top-[731.5px] w-[514px]" data-node-id="415:1742" data-name="Union">
-            <div className="absolute inset-[0.83%_9.05%_85.26%_12.55%]">
-              <img alt="" className="block max-w-none size-full" src={imgUnion1} />
-            </div>
-          </div>
-          <p className="[word-break:break-word] absolute font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] left-[246px] text-[24px] text-white top-[820.5px] whitespace-nowrap" data-node-id="415:1749" style={{ fontVariationSettings: '"wdth" 100' }}>
-            Dashboard
-          </p>
-        </div>
-        <button type="button" className="xek-sheet-hit left-0 top-[897px] h-[140px] w-[402px]" aria-label="Logros" onClick={() => openSheet('logros')} />
-        <div className="absolute contents left-0 top-[897px]" data-node-id="428:3839" data-name="Logros">
-          <div className="absolute h-[484.29px] left-0 top-[897px] w-[402px]" data-node-id="415:1743" data-name="pradera logros">
-            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgPraderaLogros} />
-          </div>
-          <p className="[word-break:break-word] absolute font-['Instrument_Sans:SemiBold'] font-semibold leading-[normal] left-[283px] text-[#060071] text-[24px] top-[937.5px] whitespace-nowrap" data-node-id="415:1750" style={{ fontVariationSettings: '"wdth" 100' }}>
-            Logros
-          </p>
-        </div>
-      </div>
       <ClassBodyArt playerClass={player.playerClass} />
       <div className="absolute contents left-[16px] top-[235px]" data-node-id="428:3837" data-name="Tienda y amigos">
         <button type="button" className={`xek-storefront absolute z-[9] content-stretch flex h-[46px] items-center justify-center left-[333px] pl-[10px] pr-[9px] py-[7px] rounded-[13px] top-[235px] w-[51px]${shopOpen ? ' bg-[#4b6dfe]' : ' bg-[#bad3ff]'}`} data-node-id="613:4451" aria-label="Tienda" aria-pressed={shopOpen} onClick={toggleShop}>
@@ -104,7 +87,7 @@ export default function PerfilPage() {
         </Link>
       </div>
       <div className="absolute h-[133px] left-[16px] top-[67px] w-[370px]" data-node-id="415:1746" data-name="heather">
-        <Link to="/character" className="xek-heather-profile" aria-label="Perfil" />
+        <Link to="/character?sheet=overview" className="xek-heather-profile" aria-label="Estadísticas del personaje" />
         <div className="[word-break:break-word] absolute content-stretch flex flex-col inset-[11.28%_58.11%_55.64%_25.95%] items-start leading-[normal]" data-node-id="I415:1746;217:779">
           <p className="font-['Instrument_Sans:SemiBold'] font-semibold relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="I415:1746;217:780" style={{ fontVariationSettings: '"wdth" 100' }}>
             {h.name}
@@ -162,9 +145,64 @@ export default function PerfilPage() {
       {sheet === 'base' || shopOpen ? null : (
         <button type="button" className="xek-perfil-dismiss" aria-label="Cerrar" onClick={() => openSheet('base')} />
       )}
-      {shopOpen ? <ShopSheet variant="character" /> : null}
+      {sheet === 'base' || sheet === 'overview' ? (
+        <div className="xek-perfil-content">
+          <section className="xek-perfil-overview" aria-label="Estadísticas del personaje">
+            {sheet === 'overview' ? (
+              <div className="xek-perfil-overview-heading">
+                <h1>Mi personaje</h1>
+                <button type="button" onClick={() => openSheet('base')} aria-label="Cerrar estadísticas">
+                  Cerrar
+                </button>
+              </div>
+            ) : null}
+            {marketBoard.statsLoading ? (
+              <p className="xek-perfil-overview-status">Cargando estadísticas…</p>
+            ) : null}
+            {marketBoard.statsError ? (
+              <p className="xek-perfil-overview-error" role="alert">{marketBoard.statsError}</p>
+            ) : null}
+            {marketBoard.marketError ? (
+              <p className="xek-perfil-overview-error" role="alert">{marketBoard.marketError}</p>
+            ) : null}
+            {marketBoard.loadedStats && !marketBoard.statsLoading && !marketBoard.statsError ? (
+              <div className="character-view xek-perfil-overview-content">
+                <CharacterOverviewView
+                  stats={marketBoard.currentStats}
+                  objectStats={marketBoard.market?.objectStats ?? {}}
+                  displayName={marketBoard.loadedStats.playerName || h.name}
+                  playerClass={overviewClass}
+                  passive={marketBoard.loadedStats.passive}
+                  passiveDescription={marketBoard.loadedStats.passiveDescription}
+                />
+              </div>
+            ) : null}
+          </section>
+          {sheet === 'base' ? (
+            <nav className="xek-perfil-sections" aria-label="Secciones del perfil">
+              <button type="button" onClick={() => openSheet('inventory')}>
+                <span>Inventario</span>
+                <span>Consulta, equipa y mejora tus objetos</span>
+                <span aria-hidden="true">›</span>
+              </button>
+              <button type="button" onClick={() => openSheet('dashboard')}>
+                <span>Dashboard</span>
+                <span>Revisa tu actividad y progreso</span>
+                <span aria-hidden="true">›</span>
+              </button>
+              <button type="button" onClick={() => openSheet('logros')}>
+                <span>Logros</span>
+                <span>Consulta tus logros desbloqueados</span>
+                <span aria-hidden="true">›</span>
+              </button>
+            </nav>
+          ) : null}
+        </div>
+      ) : null}
+      {shopOpen ? <ShopSheet board={marketBoard} variant="character" /> : null}
       {sheet === 'inventory' ? (
         <InventarioSheet
+          board={marketBoard}
           onDashboard={() => openSheet('dashboard')}
           onLogros={() => openSheet('logros')}
           onClose={() => openSheet('base')}

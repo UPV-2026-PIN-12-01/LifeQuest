@@ -14,8 +14,31 @@ test('perfil shows the player and opens inventory and shop', async ({ page }) =>
   const { session, playerName } = await signupAndLogin()
   await openAs(page, session, '/character')
   await expect(page.getByText(playerName).first()).toBeVisible()
-  await page.getByRole('link', { name: 'Inventario' }).click()
+  await page.getByRole('button', { name: /Inventario/ }).click()
   await expect(page.getByText('Inventario').first()).toBeVisible()
   await page.goto('/character/shop', { waitUntil: 'networkidle' })
   await expect(page.getByRole('button', { name: 'Arma', exact: true })).toBeVisible()
+})
+
+test('profile page shows class passive and all backend stats below the portrait', async ({
+  page,
+}) => {
+  const { session, playerName } = await signupAndLogin()
+  const apiOrigin = process.env.PLAYWRIGHT_API_URL || 'http://localhost:8080'
+  const response = await page.request.get(`${apiOrigin}/api/character/stats`, {
+    headers: { Authorization: `Bearer ${session.access_token}` },
+  })
+  expect(response.ok()).toBe(true)
+  const characterStats = await response.json()
+
+  await openAs(page, session, '/character')
+  const overview = page.getByRole('region', { name: 'Estadísticas del personaje' })
+  await expect(overview.getByText(playerName)).toBeVisible()
+  await expect(overview.getByText(characterStats.playerClassLabel, { exact: false })).toBeVisible()
+  await expect(overview.getByText(characterStats.passive, { exact: true })).toBeVisible()
+  await expect(overview.getByText(characterStats.passiveDescription, { exact: true })).toBeVisible()
+
+  for (const statName of ['Vida', 'Fuerza', 'Conocimiento', 'Velocidad', 'Estamina']) {
+    await expect(overview.getByText(statName, { exact: true })).toBeVisible()
+  }
 })

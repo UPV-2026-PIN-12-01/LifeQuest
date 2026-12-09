@@ -934,11 +934,8 @@ export default function Battle() {
     <main className="xek-battle">
       <div className="xek-battle-content">
         <header className="xek-battle-profile">
-          <img
-            src={player?.profileUrl || playerPortrait(player?.playerClass)}
-            alt=""
-          />
           <div className="xek-battle-profile-name">
+            <br></br>
             <strong>{playerName}</strong>
             <span>Nivel {stats?.level ?? player?.level ?? 1}</span>
           </div>
@@ -955,7 +952,7 @@ export default function Battle() {
           </div>
           <nav aria-label="Accesos de combate">
             <Link to="/friends">Amigos</Link>
-            <Link to="/battle/shop">Tienda</Link>
+            <Link to="/character">Perfil</Link>
           </nav>
         </div>
         {battleLimits && (

@@ -1,11 +1,10 @@
 import CharacterPeekRow from './CharacterPeekRow.jsx'
-import FigmaInventoryLive from './FigmaInventoryLive.jsx'
-import { useMarketBoard } from '../../hooks/useMarketBoard.js'
+import CharacterInventoryView from './CharacterInventoryView.jsx'
 import imgPraderaInventario from '../../assets/xek/inventario/pradera-inventario.svg'
 import '../../styles/xek-inventario.css'
+import '../../styles/character.css'
 
-export default function InventarioSheet({ onDashboard, onLogros, onClose }) {
-  const board = useMarketBoard()
+export default function InventarioSheet({ board, onDashboard, onLogros, onClose }) {
   return (
     <div className="xek-perfil-inventory">
       <div className="absolute contents left-0 top-[123.5px]" data-name="Inventario">
@@ -19,17 +18,24 @@ export default function InventarioSheet({ onDashboard, onLogros, onClose }) {
       <button type="button" className="xek-perfil-inventory-collapse" aria-label="Cerrar inventario" onClick={onClose} />
       <CharacterPeekRow variant="art" onDashboard={onDashboard} onLogros={onLogros} />
       {board.feedback ? <p className="xek-live-feedback">{board.feedback}</p> : null}
-      {board.marketError ? <p className="xek-live-error" role="alert">{board.marketError}</p> : null}
-      <FigmaInventoryLive
-        market={board.market}
-        marketLoading={board.marketLoading}
-        gold={board.currentStats.gold}
-        level={board.currentStats.level}
-        onSell={board.sell}
-        onToggleEquip={board.toggleEquip}
-        onUpgrade={board.upgrade}
-        busy={board.pendingAction}
-      />
+      <div className="xek-perfil-market-content character-view">
+        {board.marketError ? <p className="xek-live-error" role="alert">{board.marketError}</p> : null}
+        {board.statsError ? <p className="xek-live-error" role="alert">{board.statsError}</p> : null}
+        <CharacterInventoryView
+          tab="inventory"
+          market={board.market}
+          marketLoading={board.marketLoading}
+          gold={board.currentStats.gold}
+          level={board.currentStats.level}
+          filter={board.filter}
+          setFilter={board.setFilter}
+          onBuy={board.buy}
+          onSell={board.sell}
+          onToggleEquip={board.toggleEquip}
+          onUpgrade={board.upgrade}
+          busy={board.pendingAction}
+        />
+      </div>
     </div>
   )
 }

@@ -9,8 +9,9 @@ import {
   upgradeMarketItem,
 } from '../services/market.js'
 
-export function useMarketBoard() {
+export function useMarketBoard({ onMarketChange } = {}) {
   const [loadedStats, setLoadedStats] = useState(null)
+  const [statsLoading, setStatsLoading] = useState(true)
   const [market, setMarket] = useState(null)
   const [marketLoading, setMarketLoading] = useState(true)
   const [marketError, setMarketError] = useState('')
@@ -30,10 +31,15 @@ export function useMarketBoard() {
           xp: characterStats.xpCurrent,
           xpToNext: 2 * characterStats.level + 11,
           knowledge: characterStats.wisdom,
+          passive: characterStats.passive,
+          passiveDescription: characterStats.passiveDescription,
         }))
       })
       .catch((error) => {
         if (!cancelled) setStatsError(error.message)
+      })
+      .finally(() => {
+        if (!cancelled) setStatsLoading(false)
       })
     return () => {
       cancelled = true
@@ -80,6 +86,7 @@ export function useMarketBoard() {
         ...(current ?? INITIAL_STATS),
         gold: updatedMarket.gold,
       }))
+      await onMarketChange?.()
       showFeedback(successMessage)
       return true
     } catch (error) {
@@ -130,6 +137,8 @@ export function useMarketBoard() {
   return {
     market,
     marketLoading,
+    loadedStats,
+    statsLoading,
     marketError,
     statsError,
     currentStats,

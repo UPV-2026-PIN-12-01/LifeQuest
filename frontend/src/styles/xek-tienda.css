@@ -473,6 +473,23 @@
   pointer-events: none;
 }
 
+.xek-shop-sheet .xek-perfil-market-content {
+  top: 311px;
+  bottom: 32px;
+  z-index: 5;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-radius: 22px;
+  background: #fff38c;
+  color: #060071;
+  pointer-events: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.xek-shop-sheet .character-item-card p {
+  overflow-wrap: anywhere;
+}
+
 .xek-shop-sheet.is-battle {
   height: 2109px;
 }

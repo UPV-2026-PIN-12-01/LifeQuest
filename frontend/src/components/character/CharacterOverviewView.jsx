@@ -11,40 +11,37 @@ const STAT_META = [
 export default function CharacterOverviewView({
   stats,
   objectStats,
-  avatar,
   displayName,
   playerClass,
   passive,
-  passiveDescription
+  passiveDescription,
 }) {
-  const xpPct = Math.round((stats.xp / stats.xpToNext) * 100)
+  const xp = Number(stats.xp ?? 0)
+  const xpToNext = Math.max(1, Number(stats.xpToNext ?? 1))
+  const xpPct = Math.min(100, Math.round((xp / xpToNext) * 100))
+
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 animate-fade-up">
-      <div className="bg-white rounded-3xl border border-slate-100 p-6 flex flex-col items-center">
-        <div className="character-avatar-frame w-40 h-40 rounded-3xl overflow-hidden flex items-center justify-center mb-4">
-          {avatar?.startsWith("data:") ? (
-            <AvatarDisplay avatar={avatar} size={160} className="rounded-3xl" />
-          ) : (
-            <img
-              src={playerClass.image}
-              alt={playerClass.name}
-              decoding="async"
-              fetchPriority="high"
-              className="w-full h-full object-contain drop-shadow-2xl"
-            />
-          )}
-        </div>
+    <div className="space-y-4 animate-fade-up">
+      <section className="bg-white rounded-3xl border border-slate-100 p-5 flex flex-col items-center">
         <h2 className="text-xl font-bold text-slate-800">{displayName}</h2>
         <p className="text-sm text-slate-500 mb-4">
           {playerClass.name} · Nivel {stats.level}
         </p>
+        {playerClass.description ? (
+          <p className="w-full mb-4 text-center text-sm leading-relaxed text-slate-600">
+            {playerClass.description}
+          </p>
+        ) : null}
+        {playerClass.stats ? (
+          <p className="w-full mb-4 text-center text-xs font-medium text-indigo-600">
+            Enfoque: {playerClass.stats}
+          </p>
+        ) : null}
         <div className="w-full">
           <div className="flex justify-between text-xs text-slate-500 mb-1.5">
             <span>XP actual</span>
-            <span>
-              {stats.xp} / {stats.xpToNext}
-            </span>
+            <span>{xp} / {xpToNext}</span>
           </div>
           <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
             <div
@@ -53,39 +50,48 @@ export default function CharacterOverviewView({
             />
           </div>
         </div>
-          <div className="w-full mt-4 space-y-2">
-            <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-xl p-3 bg-amber-50 border border-amber-100 text-center">
-                <p className="font-bold text-base text-amber-600">💰 {stats.gold}</p>
-                <p className="text-[11px] font-medium uppercase tracking-wider text-amber-500 mt-0.5">
-                  Oro
-                </p>
-              </div>
 
-              <div className="rounded-xl p-3 bg-indigo-50 border border-indigo-100 text-center">
-                <p className="font-bold text-base text-indigo-600">Nv. {stats.level}</p>
-                <p className="text-[11px] font-medium uppercase tracking-wider text-indigo-400 mt-0.5">
-                  Nivel
-                </p>
-              </div>
-            </div>
-
-            <div className="rounded-xl p-3.5 bg-gradient-to-br from-indigo-50 to-slate-50 border border-indigo-100/80 text-left">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-600">
-                  Pasiva
-                </span>
-              </div>
-              <p className="font-bold text-sm text-indigo-900 mt-1.5">
-                {passive}
+        <div className="w-full mt-4 space-y-3">
+          <div className="grid grid-cols-2 gap-2">
+            <div className="rounded-xl p-3 bg-amber-50 border border-amber-100 text-center">
+              <p className="font-bold text-base text-amber-600">💰 {stats.gold}</p>
+              <p className="text-[11px] font-medium uppercase tracking-wider text-amber-500 mt-0.5">
+                Oro
               </p>
-              <p className="text-xs text-slate-600 leading-relaxed mt-1">
-                {passiveDescription}
+            </div>
+            <div className="rounded-xl p-3 bg-indigo-50 border border-indigo-100 text-center">
+              <p className="font-bold text-base text-indigo-600">Nv. {stats.level}</p>
+              <p className="text-[11px] font-medium uppercase tracking-wider text-indigo-400 mt-0.5">
+                Nivel
               </p>
             </div>
           </div>
-      </div>
-      <div className="lg:col-span-2 grid sm:grid-cols-2 gap-3">
+
+          <div className="rounded-xl p-3.5 bg-gradient-to-br from-indigo-50 to-slate-50 border border-indigo-100/80 text-left">
+            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-600">
+              Pasiva de clase
+            </span>
+            {passive ? (
+              <p className="font-bold text-sm text-indigo-900 mt-1.5">{passive}</p>
+            ) : null}
+            {passiveDescription ? (
+              <p className="text-xs text-slate-600 leading-relaxed mt-1">
+                {passiveDescription}
+              </p>
+            ) : null}
+            {!passive && !passiveDescription ? (
+              <p className="text-xs text-slate-600 leading-relaxed mt-1.5">
+                Esta clase no tiene una pasiva configurada.
+              </p>
+            ) : null}
+          </div>
+        </div>
+      </section>
+
+      <section
+        className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+        aria-label="Estadísticas del personaje"
+      >
         {STAT_META.map(({ key, label, icon, color }) => {
           const baseValue = Number(stats[key] ?? 0)
           const bonus = Number(objectStats[key] ?? 0)
@@ -108,15 +114,17 @@ export default function CharacterOverviewView({
                     className="character-stat-value text-sm font-bold"
                     style={{ "--character-stat-color": color }}
                   >
-                    {baseValue}
-                    {bonus > 0 ? ` (+${bonus})` : ""}
+                    {total}
+                    {bonus !== 0
+                      ? ` (${baseValue}${bonus > 0 ? "+" : ""}${bonus})`
+                      : ""}
                   </p>
                 </div>
                 <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                   <div
                     className="character-stat-bar h-full rounded-full"
                     style={{
-                      "--character-stat-progress": `${Math.min(total, 100)}%`,
+                      "--character-stat-progress": `${Math.min(Math.max(total, 0), 100)}%`,
                       "--character-stat-color": color,
                     }}
                   />
@@ -125,7 +133,7 @@ export default function CharacterOverviewView({
             </div>
           )
         })}
-      </div>
+      </section>
     </div>
   )
 }
