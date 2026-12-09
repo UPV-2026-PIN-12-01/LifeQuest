@@ -133,7 +133,7 @@ public class BattleCalculator {
     }
 
     public static int lapisPhilosophorumAbilityLogic(int baseItemWisdom){
-        int extraWisdom = (int)(baseItemWisdom*0.5);
+        int extraWisdom = (int)(baseItemWisdom*0.4);
         return extraWisdom;
     }
 

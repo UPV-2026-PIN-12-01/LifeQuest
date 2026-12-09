@@ -29,7 +29,7 @@ public class MonsterCatalog {
 
     public static final double MONSTER_LEVEL_CONVERSOR= 0.7;
 
-    public static final double REWARD_CONVERSOR= 0.35;
+    public static final double REWARD_CONVERSOR= 0.25;
 
     public static final int MONSTER_ROAR= 100;
 
@@ -38,16 +38,16 @@ public class MonsterCatalog {
     public MonsterStatsDto stats[] = new MonsterStatsDto[MONSTER_NAMES.length];
 
     public final void setUp(){
-        stats[0] = new MonsterStatsDto(22, 5, 6, 5, 4, 100L, 50L, 1);
-        stats[1] = new MonsterStatsDto(27, 6, 6, 4, 5, 120L, 60L, 3);
-        stats[2] = new MonsterStatsDto(25, 5, 5, 8, 4, 150L, 70L, 5);
-        stats[3] = new MonsterStatsDto(30, 9, 5, 8, 7, 200L, 90L, 7);
-        stats[4] = new MonsterStatsDto(31, 7, 6, 8, 5, 120L, 100L, 9);
-        stats[5] = new MonsterStatsDto(23, 7, 7, 11, 5,110L, 85L, 16);
-        stats[6] = new MonsterStatsDto(22, 5, 10, 3, 4,200L, 100L, 20);
-        stats[7] = new MonsterStatsDto(20, 7, 7, 5, 4,180L, 80L, 24);
-        stats[8] = new MonsterStatsDto(28, 6, 6, 6, 6,225L, 120L, 28);
-        stats[9] = new MonsterStatsDto(32, 7, 6, 8, 4,250L, 80L, 30);
+        stats[0] = new MonsterStatsDto(22, 5, 6, 5, 4, 40L, 20L, 1);
+        stats[1] = new MonsterStatsDto(27, 6, 6, 4, 5, 50L, 25L, 3);
+        stats[2] = new MonsterStatsDto(25, 5, 5, 8, 4, 70L, 30L, 5);
+        stats[3] = new MonsterStatsDto(30, 9, 5, 8, 7, 100L, 40L, 7);
+        stats[4] = new MonsterStatsDto(31, 7, 6, 8, 5, 90L, 35L, 9);
+        stats[5] = new MonsterStatsDto(23, 7, 7, 11, 5,100L, 40L, 16);
+        stats[6] = new MonsterStatsDto(22, 5, 5, 10, 4,100L, 45L, 25);
+        stats[7] = new MonsterStatsDto(20, 7, 7, 5, 4,105L, 40L, 25);
+        stats[8] = new MonsterStatsDto(28, 6, 6, 6, 6,120L, 50L, 35);
+        stats[9] = new MonsterStatsDto(32, 7, 6, 8, 4,110L, 45L, 45);
 
         for (Long i=0L; i<stats.length; i++){
             monsterStats.put(i, stats[(int)(long)i]);
@@ -87,7 +87,7 @@ public class MonsterCatalog {
     public Long getGoldReward(Long id, int level){
         ensureCatalog();
         int extraReward = getMonsterLevelById(id, level);
-        return monsterStats.get(id).getGoldReward() + (int)(extraReward*REWARD_CONVERSOR);
+        return monsterStats.get(id).getGoldReward() + (int)(extraReward*REWARD_CONVERSOR*0.65);
     }
 
     private void ensureCatalog() {
