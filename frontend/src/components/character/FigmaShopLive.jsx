@@ -24,12 +24,11 @@ const FIGMA_CATALOG = [
   'boots',
   'amulet',
 ]
-const FIGMA_IDS = new Set(FIGMA_CATALOG)
 
 const RARITY_LABEL = {
   Common: 'Común',
   Rare: 'Raro',
-  Epic: 'Epic',
+  Epic: 'Épico',
   Mythic: 'Mítico',
   Legendary: 'Legendario',
   Celestial: 'Celestial',
@@ -40,9 +39,25 @@ function family(item) {
   const id = String(item.catalogId || '')
   if (category.includes('poc') || category.includes('potion') || id.includes('potion')) return 'potion'
   if (
-    category === 'arma' ||
-    ['sword', 'bow', 'wand', 'axe'].includes(category) ||
-    /^(sword|bow|axe|wand)/.test(id)
+    ['arma', 'armas', 'weapon', 'weapons'].includes(category) ||
+    [
+      'sword',
+      'espada',
+      'bow',
+      'arco',
+      'wand',
+      'vara',
+      'axe',
+      'hacha',
+      'crossbow',
+      'ballesta',
+      'staff',
+      'bastón',
+      'baston',
+      'báculo',
+      'baculo',
+    ].includes(category) ||
+    /^(sword|bow|axe|wand|crossbow|staff)/.test(id)
   ) {
     return 'weapon'
   }
@@ -65,6 +80,11 @@ function buyBlocker(item, gold, level) {
   if (level < item.level) return 'Nivel insuficiente'
   if (gold < item.buyPrice) return 'Oro insuficiente'
   return null
+}
+
+function confirmBuy(item, onBuy) {
+  if (!window.confirm(`¿Confirmas la compra de ${item.name} por ${item.buyPrice} oro?`)) return
+  return onBuy(item)
 }
 
 function StatLines({ stats, tone = 'blue' }) {
@@ -94,9 +114,7 @@ export default function FigmaShopLive({
   const [filter, setFilter] = useState('Todo')
   const items = useMemo(() => {
     const raw = market?.shopItems ?? []
-    const figmaItems = raw.filter((item) => FIGMA_IDS.has(item.catalogId))
-    const source = figmaItems.length ? figmaItems : raw
-    return [...source].sort((a, b) => {
+    return [...raw].sort((a, b) => {
       const aRank = FIGMA_CATALOG.indexOf(a.catalogId)
       const bRank = FIGMA_CATALOG.indexOf(b.catalogId)
       return (aRank === -1 ? 100 : aRank) - (bRank === -1 ? 100 : bRank)
@@ -150,7 +168,7 @@ export default function FigmaShopLive({
                       <img alt="" src={imgGoldSmall} />
                       {item.buyPrice}
                     </p>
-                    <button type="button" disabled={busy || blocked} title={blocked || undefined} onClick={() => onBuy(item)}>
+                    <button type="button" disabled={busy || blocked} title={blocked || undefined} onClick={() => confirmBuy(item, onBuy)}>
                       Comprar
                     </button>
                   </div>
@@ -179,7 +197,7 @@ export default function FigmaShopLive({
                       <img alt="" src={imgGold} />
                       {item.buyPrice}
                     </p>
-                    <button type="button" className="character-figma-buy-pill" disabled={busy || blocked} title={blocked || undefined} onClick={() => onBuy(item)}>
+                    <button type="button" className="character-figma-buy-pill" disabled={busy || blocked} title={blocked || undefined} onClick={() => confirmBuy(item, onBuy)}>
                       Comprar
                     </button>
                   </div>
@@ -208,7 +226,7 @@ export default function FigmaShopLive({
                       <img alt="" src={imgGoldArmor} />
                       {item.buyPrice}
                     </p>
-                    <button type="button" disabled={busy || blocked} title={blocked || undefined} onClick={() => onBuy(item)}>
+                    <button type="button" disabled={busy || blocked} title={blocked || undefined} onClick={() => confirmBuy(item, onBuy)}>
                       Comprar
                     </button>
                   </div>

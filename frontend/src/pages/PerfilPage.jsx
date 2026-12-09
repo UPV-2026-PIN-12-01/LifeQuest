@@ -27,7 +27,7 @@ function sheetFromParams(params) {
 }
 
 export default function PerfilPage() {
-  const { player } = useOutletContext()
+  const { player, refreshPlayer } = useOutletContext()
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const { shopOpen, toggleShop, closeShop } = useShopOverlay('/character')
@@ -162,7 +162,7 @@ export default function PerfilPage() {
       {sheet === 'base' || shopOpen ? null : (
         <button type="button" className="xek-perfil-dismiss" aria-label="Cerrar" onClick={() => openSheet('base')} />
       )}
-      {shopOpen ? <ShopSheet variant="character" /> : null}
+      {shopOpen ? <ShopSheet variant="character" onPurchaseComplete={refreshPlayer} /> : null}
       {sheet === 'inventory' ? (
         <InventarioSheet
           onDashboard={() => openSheet('dashboard')}

@@ -384,6 +384,45 @@
   cursor: pointer;
 }
 
+.character-figma-item-info {
+  position: absolute;
+  top: 5px;
+  left: 8px;
+  right: 8px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: #060071;
+  pointer-events: none;
+  text-align: center;
+}
+
+.character-figma-item-info p {
+  overflow: hidden;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.character-figma-item-meta {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  color: #4b6dfe;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.character-figma-slot.is-bag .character-figma-art {
+  inset: 34px 12px 40px;
+}
+
 .character-figma-bag {
   display: flex;
   flex-wrap: wrap;
@@ -430,6 +469,14 @@
   text-align: left;
 }
 
+.character-figma-slot.is-bag.has-actions .character-figma-stats {
+  bottom: 32px;
+}
+
+.character-figma-slot.is-bag.has-actions .character-figma-art {
+  bottom: 65px;
+}
+
 .character-figma-stats p {
   display: flex;
   gap: 4px;
@@ -469,9 +516,44 @@
   height: auto;
 }
 
+.character-figma-art.is-potion .character-figma-art-body {
+  inset: 9% 21% 7% 20%;
+}
+
 .xek-inventario-art .character-figma-art-liquid ,
 .xek-perfil-art .character-figma-art-liquid {
   inset: 42% 18% 8%;
+}
+
+.character-figma-art.is-potion .character-figma-art-liquid {
+  inset: 56% 33% 22% 20%;
+}
+
+.character-figma-art.is-stamina .character-figma-art-stamina-cap {
+  position: absolute;
+  left: 35%;
+  top: 0;
+  width: 25%;
+  height: 51%;
+  transform: rotate(-149deg) scaleY(-1);
+}
+
+.character-figma-art.is-stamina .character-figma-art-stamina-body {
+  position: absolute;
+  left: 8%;
+  top: 22%;
+  width: 67%;
+  height: 66%;
+  transform: rotate(31deg) scaleY(-1);
+}
+
+.character-figma-art.is-stamina .character-figma-art-stamina-fill {
+  position: absolute;
+  left: 22%;
+  top: 44%;
+  width: 49%;
+  height: 35%;
+  transform: rotate(31deg) scaleY(-1);
 }
 
 .xek-inventario-art .character-figma-slot.is-equipped .character-figma-art ,

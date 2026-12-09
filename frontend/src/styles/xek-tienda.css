@@ -116,6 +116,7 @@
   width: 51px;
   height: 55px;
   overflow: hidden;
+  transform: rotate(18deg);
 }
 
 .xek-shop-art .character-figma-potion .character-figma-art img {
@@ -124,43 +125,17 @@
 }
 
 .xek-shop-art .character-figma-potion .character-figma-art-body {
-  left: 10px;
-  top: 5px;
-  width: 30px;
-  height: 46px;
-  transform: rotate(34.56deg);
+  left: 20%;
+  top: 9%;
+  width: 59%;
+  height: 84%;
 }
 
 .xek-shop-art .character-figma-potion .character-figma-art-liquid {
-  left: 10px;
-  top: 31px;
-  width: 24px;
-  height: 12px;
-  transform: rotate(34.56deg);
-}
-
-.xek-shop-art .character-figma-potion .character-figma-art-stamina-cap {
-  left: 18px;
-  top: 0;
-  width: 13px;
-  height: 28px;
-  transform: rotate(-149deg) scaleY(-1);
-}
-
-.xek-shop-art .character-figma-potion .character-figma-art-stamina-body {
-  left: 4px;
-  top: 12px;
-  width: 34px;
-  height: 36px;
-  transform: rotate(31deg) scaleY(-1);
-}
-
-.xek-shop-art .character-figma-potion .character-figma-art-stamina-fill {
-  left: 11px;
-  top: 24px;
-  width: 25px;
-  height: 19px;
-  transform: rotate(31deg) scaleY(-1);
+  left: 20%;
+  top: 56%;
+  width: 47%;
+  height: 22%;
 }
 
 .character-figma-potion-copy {
@@ -267,13 +242,16 @@
 .character-figma-weapon .character-figma-art.is-bow img {
   width: 88px;
   height: 114px;
-  transform: rotate(59.59deg);
+}
+
+.character-figma-weapon .character-figma-art.is-axe img {
+  width: 88px;
+  height: 114px;
 }
 
 .character-figma-weapon .character-figma-art.is-sword img {
   width: 122px;
   height: 116px;
-  transform: rotate(-177.37deg) scaleY(-1);
 }
 
 .character-figma-weapon-copy {

@@ -10,18 +10,47 @@ const FILTERS = [
   { id: 'Armadura', width: 97 },
 ]
 
+const RARITY_LABEL = {
+  Common: 'Común',
+  Rare: 'Raro',
+  Epic: 'Épico',
+  Mythic: 'Mítico',
+  Legendary: 'Legendario',
+  Celestial: 'Celestial',
+}
+
 function family(item) {
   const category = String(item.category || '').toLowerCase()
   const id = String(item.catalogId || '')
   if (category.includes('poc') || category.includes('potion') || id.includes('potion')) return 'potion'
   if (
-    category === 'arma' ||
-    ['sword', 'bow', 'wand', 'axe'].includes(category) ||
-    /^(sword|bow|axe|wand)/.test(id)
+    ['arma', 'armas', 'weapon', 'weapons'].includes(category) ||
+    [
+      'sword',
+      'espada',
+      'bow',
+      'arco',
+      'wand',
+      'vara',
+      'axe',
+      'hacha',
+      'crossbow',
+      'ballesta',
+      'staff',
+      'bastón',
+      'baston',
+      'báculo',
+      'baculo',
+    ].includes(category) ||
+    /^(sword|bow|axe|wand|crossbow|staff)/.test(id)
   ) {
     return 'weapon'
   }
   return 'armor'
+}
+
+function isPotion(item) {
+  return family(item) === 'potion'
 }
 
 function matchesFilter(item, filter) {
@@ -67,7 +96,7 @@ export default function FigmaInventoryLive({
 
   function handleCardClick(item) {
     if (!editing || !item) return
-    if (item.category === 'Poción') return
+    if (isPotion(item)) return
     onToggleEquip(item.id)
   }
 
@@ -129,32 +158,57 @@ export default function FigmaInventoryLive({
               <div key={`empty-bag-${index}`} className="character-figma-slot is-bag is-empty" />
             ))
           : null}
-        {bag.map((item) => (
-          <article key={item.id} className="character-figma-slot is-bag">
-            <button
-              type="button"
-              className="character-figma-slot-hit"
-              onClick={() => handleCardClick(item)}
-              disabled={busy}
-              aria-label={item.name}
+        {bag.map((item) => {
+          const rarity = RARITY_LABEL[item.rarity] ?? item.rarity
+          const metadata = [
+            item.level != null ? `Nivel ${item.level}` : null,
+            rarity,
+            item.quantity > 1 ? `x${item.quantity}` : null,
+          ].filter(Boolean)
+
+          return (
+            <article
+              key={item.id}
+              className={`character-figma-slot is-bag${!isPotion(item) || editing ? ' has-actions' : ''}`}
             >
-              <FigmaItemArt item={item} size="inventory" />
-              <StatLines stats={item.stats} />
-            </button>
-            {editing ? (
-              <div className="character-figma-slot-actions">
-                {item.category !== 'Poción' ? (
-                  <button type="button" disabled={busy} onClick={() => onToggleEquip(item.id)}>
-                    {item.equipped ? 'Quitar' : 'Equipar'}
-                  </button>
-                ) : null}
-                <button type="button" disabled={busy || item.equipped} onClick={() => setConfirmSell(item)}>
-                  Vender
-                </button>
-              </div>
-            ) : null}
-          </article>
-        ))}
+              <button
+                type="button"
+                className="character-figma-slot-hit"
+                onClick={() => handleCardClick(item)}
+                disabled={busy}
+                aria-label={[item.name, ...metadata].join(', ')}
+              >
+                <div className="character-figma-item-info" aria-hidden="true">
+                  <p>{item.name}</p>
+                  <div className="character-figma-item-meta">
+                    {metadata.map((value) => <span key={value}>{value}</span>)}
+                  </div>
+                </div>
+                <FigmaItemArt item={item} size="inventory" />
+                <StatLines stats={item.stats} />
+              </button>
+              {!isPotion(item) || editing ? (
+                <div className="character-figma-slot-actions">
+                  {!isPotion(item) ? (
+                    <button
+                      type="button"
+                      aria-pressed={item.equipped}
+                      disabled={busy}
+                      onClick={() => onToggleEquip(item.id)}
+                    >
+                      {item.equipped ? 'Quitar' : 'Equipar'}
+                    </button>
+                  ) : null}
+                  {editing ? (
+                    <button type="button" disabled={busy || item.equipped} onClick={() => setConfirmSell(item)}>
+                      Vender
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+            </article>
+          )
+        })}
       </div>
 
       {confirmSell ? (
