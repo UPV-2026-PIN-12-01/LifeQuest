@@ -167,6 +167,24 @@
 .xek-perfil.is-shop .xek-perfil-scale {
   height: calc(1902 / 402 * var(--phone-width));
 }
+.xek-perfil.is-shop .xek-perfil-scale,
+.xek-perfil.is-shop .xek-perfil-art {
+  overflow: visible;
+}
+.xek-perfil.is-shop .xek-shop-sheet {
+  box-sizing: border-box;
+  height: auto;
+  min-height: 1902px;
+  padding-top: 311px;
+}
+.xek-perfil.is-shop .xek-shop-sheet-card {
+  bottom: 0;
+  height: auto;
+}
+.xek-perfil.is-shop .xek-shop-sheet.xek-shop-art .character-figma-shop {
+  position: relative;
+  top: auto;
+}
 
 .xek-perfil.is-shop [data-name='Deslizables'] {
   visibility: hidden;

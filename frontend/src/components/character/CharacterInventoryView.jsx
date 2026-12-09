@@ -11,6 +11,24 @@ const CATEGORY_FILTERS = [
   "Poción",
 ]
 
+const SHOP_CATEGORY_ORDER = [
+  "Poción",
+  "Arma",
+  "Armadura",
+  "Casco",
+  "Botas",
+  "Accesorio",
+]
+
+const SHOP_GROUP_TITLES = {
+  Poción: "Pociones",
+  Arma: "Armas",
+  Armadura: "Armaduras",
+  Casco: "Cascos",
+  Botas: "Botas",
+  Accesorio: "Accesorios",
+}
+
 function RarityBadge({ rarity }) {
   const meta = RARITY_META[rarity]
   return (
@@ -42,32 +60,71 @@ function getUpgradeBlocker(item, gold, level) {
 }
 
 function getCategory(category) {
-  switch (category) {
-    case "Espada":
+  switch (String(category ?? "").toLowerCase()) {
+    case "todos":
+      return "Todos"
+    case "arma":
+    case "sword":
+    case "espada":
+    case "wand":
+    case "vara":
+    case "bow":
+    case "arco":
+    case "axe":
+    case "hacha":
+    case "staff":
+    case "bastón":
+    case "baston":
+    case "crossbow":
+    case "ballesta":
       return "Arma"
-    case "Arco":
-      return "Arma"
-    case "Vara":
-      return "Arma"
-    case "Hacha":
-      return "Arma"
-    case "Bastón":
-      return "Arma"
-    case "Ballesta":
-      return "Arma"
-    case "Escudo":
+    case "armadura":
+    case "armor":
+    case "body_armor":
+    case "escudo":
       return "Armadura"
-    case "Casco":
+    case "casco":
+    case "helmet":
+    case "helm":
       return "Casco"
-    case "Botas":
+    case "botas":
+    case "boots":
       return "Botas"
-    case "Anillo":
+    case "accesorio":
+    case "anillo":
+    case "charm":
+    case "ring":
+    case "amulet":
       return "Accesorio"
-    case "Poción":
+    case "poción":
+    case "potion":
+    case "health-potion":
       return "Poción"
     default:
       return category
   }
+}
+
+function getCategoryLabel(category) {
+  const labels = {
+    sword: "Espada",
+    wand: "Vara",
+    bow: "Arco",
+    axe: "Hacha",
+    crossbow: "Ballesta",
+    staff: "Bastón",
+    helmet: "Casco",
+    helm: "Casco",
+    body_armor: "Armadura",
+    armor: "Armadura",
+    charm: "Accesorio",
+    ring: "Anillo",
+    amulet: "Amuleto",
+    boots: "Botas",
+    potion: "Poción",
+    "health-potion": "Poción",
+  }
+  return labels[String(category ?? "").toLowerCase()] ?? category
 }
 
 function ItemCard({
@@ -120,7 +177,7 @@ function ItemCard({
           <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
             <RarityBadge rarity={item.rarity} />
             <span className="text-xs text-slate-400">
-              Nv. {item.level} · {item.category} · {item.itemClass}
+              Nv. {item.level} · {mode === "shop" ? getCategoryLabel(item.category) : item.category} · {item.itemClass}
             </span>
           </div>
         </div>
@@ -281,6 +338,59 @@ function ItemCard({
   )
 }
 
+function ShopItemRow({ item, gold, level, onBuy, onSelect, busy }) {
+  const buyBlocker = getBuyBlocker(item, gold, level)
+
+  return (
+    <article
+      className="character-item-card character-shop-item"
+      style={{ "--character-item-border-color": "#bad3ff" }}
+    >
+      <button
+        type="button"
+        className="character-shop-item-details"
+        onClick={() => onSelect(item)}
+        aria-label={`Ver detalles de ${item.name}`}
+      >
+        <span
+          className="character-shop-item-icon"
+          style={{ "--character-item-rarity-bg": RARITY_META[item.rarity].bg }}
+        >
+          {item.icon}
+        </span>
+        <span className="character-shop-item-info">
+          <span className="character-shop-item-name">{item.name}</span>
+          <span className="character-shop-item-meta">
+            <RarityBadge rarity={item.rarity} />
+            <span>Nv. {item.level} · {getCategoryLabel(item.category)}</span>
+          </span>
+          <span className="character-shop-item-stats">
+            {item.stats.slice(0, 2).map((stat) => (
+              <span key={stat}>↑ {stat}</span>
+            ))}
+          </span>
+        </span>
+      </button>
+      <div className="character-shop-item-purchase">
+        <span className="character-shop-item-price">💰 {item.buyPrice}</span>
+        <button
+          type="button"
+          onClick={() => onBuy(item)}
+          disabled={busy || buyBlocker !== null}
+          title={
+            buyBlocker === "Nivel insuficiente"
+              ? `Necesitas nivel ${item.level}`
+              : undefined
+          }
+          className="character-shop-buy-button"
+        >
+          {buyBlocker ?? "Comprar"}
+        </button>
+      </div>
+    </article>
+  )
+}
+
 export default function CharacterInventoryView({
   tab,
   market,
@@ -299,7 +409,13 @@ export default function CharacterInventoryView({
   const equipment = items.filter((item) => item.category !== "Poción")
   const potions = items.filter((item) => item.category === "Poción")
   const [shopFilter, setShopFilter] = useState("Todos")
-  const shopItems = (market?.shopItems ?? []).filter(
+  const [selectedShopItemId, setSelectedShopItemId] = useState(null)
+  const catalogItems = market?.shopItems ?? []
+  const availableShopFilters = Array.from(new Set([
+    ...CATEGORY_FILTERS.map(getCategory),
+    ...catalogItems.map((item) => getCategory(item.category)),
+  ]))
+  const shopItems = catalogItems.filter(
     (item) => shopFilter === "Todos" || getCategory(item.category) === shopFilter,
   )
   const filtered = equipment.filter(
@@ -429,47 +545,45 @@ export default function CharacterInventoryView({
     )
   }
 
-  return (
-    <div className="animate-fade-up">
-      <div className="bg-indigo-950 rounded-3xl p-5 mb-5 text-white flex flex-col sm:flex-row justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
-            Mercado de LifeQuest
-          </p>
-          <h2 className="text-xl font-bold mt-1">
-            Prepárate para tu próxima aventura
-          </h2>
-          <p className="text-sm text-indigo-200 mt-1">
-            El equipamiento comprado aparecerá automáticamente en tu inventario.
-          </p>
-        </div>
-        <div className="bg-white/10 rounded-2xl px-4 py-3 self-start">
-          <p className="text-xs text-indigo-200">Tu saldo</p>
-          <p className="text-xl font-bold text-amber-300">💰 {gold}</p>
-        </div>
-      </div>
-      <div className="flex gap-1.5 overflow-x-auto pb-1 mb-3">
-      {CATEGORY_FILTERS.map((category) => {
-        const normalizedCategory = getCategory(category);
+  const selectedShopItem = shopItems.find(
+    (item) => item.id === selectedShopItemId,
+  )
+  const shopGroups = Array.from(new Set(shopItems.map((item) => getCategory(item.category))))
+    .sort((a, b) => {
+      const aIndex = SHOP_CATEGORY_ORDER.indexOf(a)
+      const bIndex = SHOP_CATEGORY_ORDER.indexOf(b)
+      return (aIndex < 0 ? SHOP_CATEGORY_ORDER.length : aIndex) -
+        (bIndex < 0 ? SHOP_CATEGORY_ORDER.length : bIndex)
+    })
+    .map((category) => ({
+      category,
+      title: SHOP_GROUP_TITLES[category] ?? getCategoryLabel(category),
+    }))
 
-        return (
-          <button
-            key={normalizedCategory}
-            onClick={() => setShopFilter(normalizedCategory)}
-            className={`character-filter-button px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap ${
-              shopFilter === normalizedCategory ? "is-active" : ""
-            }`}
-          >
-            {normalizedCategory}
-          </button>
-        );
-      })}
+  return (
+    <div className="character-shop animate-fade-up">
+      <div className="character-shop-header">
+        <div>
+          <p className="character-shop-eyebrow">Mercado de LifeQuest</p>
+          <h2>Prepárate para tu próxima aventura</h2>
+        </div>
+        <div className="character-shop-balance">
+          <span>Tu saldo</span>
+          <strong>💰 {gold} oro</strong>
+        </div>
       </div>
-      <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
-        {shopItems.map((item) => (
+
+      {selectedShopItem ? (
+        <section className="character-shop-detail">
+          <button
+            type="button"
+            className="character-shop-back"
+            onClick={() => setSelectedShopItemId(null)}
+          >
+            ← Volver a la tienda
+          </button>
           <ItemCard
-            key={item.id}
-            item={item}
+            item={selectedShopItem}
             mode="shop"
             gold={gold}
             level={level}
@@ -479,13 +593,64 @@ export default function CharacterInventoryView({
             onUpgrade={onUpgrade}
             busy={busy}
           />
-        ))}
-        {marketLoading && (
-          <p className="text-sm text-slate-500 sm:col-span-2 xl:col-span-3">
-            Cargando mercado...
-          </p>
-        )}
-      </div>
+        </section>
+      ) : (
+        <>
+          <div className="character-shop-filters" aria-label="Categorías de la tienda">
+            {availableShopFilters.map((normalizedCategory) => (
+                <button
+                  key={normalizedCategory}
+                  type="button"
+                  onClick={() => {
+                    setShopFilter(normalizedCategory)
+                    setSelectedShopItemId(null)
+                  }}
+                  className={`character-filter-button${shopFilter === normalizedCategory ? " is-active" : ""}`}
+                >
+                  {normalizedCategory}
+                </button>
+            ))}
+          </div>
+
+          <div className="character-shop-groups">
+            {shopGroups.map(({ category, title }) => {
+              const groupItems = shopItems.filter(
+                (item) => getCategory(item.category) === category,
+              )
+              if (!groupItems.length) return null
+
+              return (
+                <section key={category} className="character-shop-group">
+                  <h3>{title}</h3>
+                  <div className="character-shop-list">
+                    {groupItems.map((item) => (
+                      <ShopItemRow
+                        key={item.id}
+                        item={item}
+                        gold={gold}
+                        level={level}
+                        onBuy={onBuy}
+                        onSelect={(selectedItem) =>
+                          setSelectedShopItemId(selectedItem.id)
+                        }
+                        busy={busy}
+                      />
+                    ))}
+                  </div>
+                </section>
+              )
+            })}
+            {shopItems.length === 0 && marketLoading && (
+              <p className="character-shop-empty">Cargando mercado...</p>
+            )}
+            {shopItems.length === 0 && !marketLoading && (
+              <p className="character-shop-empty">
+                No hay objetos disponibles en esta categoría.
+              </p>
+            )}
+          </div>
+        </>
+      )}
     </div>
   )
 }

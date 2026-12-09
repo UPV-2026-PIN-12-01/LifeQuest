@@ -97,7 +97,7 @@ export function useMarketBoard() {
   function buy(item) {
     return applyMarketAction(
       () => buyMarketItem(item.catalogId),
-      `¡${item.name} añadido al inventario!`,
+      `¡Has comprado ${item.name}!`,
     )
   }
 

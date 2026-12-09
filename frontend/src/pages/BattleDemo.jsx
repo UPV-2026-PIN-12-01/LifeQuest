@@ -31,7 +31,7 @@ import imgGroup266 from '../assets/xek/battle/group266.svg'
 import '../styles/xek-battle.css'
 
 export default function BattleDemo() {
-  const { player } = useOutletContext()
+  const { player, refreshPlayer } = useOutletContext()
   const [fight, setFight] = useState(false)
   const [stats, setStats] = useState({ hp: 0, wisdom: 0, speed: 0, strength: 0, stamina: 0 })
   useEffect(() => {
@@ -43,7 +43,13 @@ export default function BattleDemo() {
   return fight ? (
     <CombateFight onBack={() => setFight(false)} name={h.name} level={h.level} stamina={stats.stamina} />
   ) : (
-    <CombateLobby onFight={() => setFight(true)} h={h} stats={stats} playerClass={player.playerClass} />
+    <CombateLobby
+      onFight={() => setFight(true)}
+      onPurchaseComplete={refreshPlayer}
+      h={h}
+      stats={stats}
+      playerClass={player.playerClass}
+    />
   )
 }
 
@@ -96,7 +102,7 @@ function BattleStatBars({ stats }) {
   )
 }
 
-function CombateLobby({ onFight, h, stats, playerClass }) {
+function CombateLobby({ onFight, onPurchaseComplete, h, stats, playerClass }) {
   const { shopOpen, toggleShop, closeShop } = useShopOverlay('/battle')
   useEffect(() => {
     if (shopOpen) document.querySelector('.xek-battle')?.scrollTo({ top: 0 })
@@ -437,7 +443,7 @@ function CombateLobby({ onFight, h, stats, playerClass }) {
       {shopOpen ? (
         <button type="button" className="xek-shop-dismiss" aria-label="Cerrar" onClick={closeShop} />
       ) : null}
-      {shopOpen ? <ShopSheet variant="battle" /> : null}
+      {shopOpen ? <ShopSheet variant="battle" onPurchaseComplete={onPurchaseComplete} /> : null}
         </div>
       </div>
     </div>
