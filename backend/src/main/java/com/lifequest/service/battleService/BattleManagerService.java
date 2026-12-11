@@ -1159,7 +1159,7 @@ public class BattleManagerService {
     public static void increaseStamina(int regenerated, PartyMember member) {
         int actualStamina = member.getActualStamina();
         int maxStamina = member.getFighter().getStamina();
-        member.setActualStamina(Math.min(actualStamina + Math.max(0, regenerated), maxStamina));
+        member.setActualStamina(Math.min(actualStamina + Math.max(1, regenerated), maxStamina));
     }
 
     public static void defend(PartyMember defender, List<PartyMember> defenders) {

@@ -228,13 +228,13 @@ class MarketServiceTest {
 	}
 
 	@Test
-	void inventoryShowsTheServerUpgradeCost() {
+	void inventoryShowsTheFirstUpgradeCostForABaseLevelItem() {
 		PlayerInventoryItem item = inventoryItem(102L, "sword", "Arma", false);
 		when(inventoryRepository.findByCharacterIdOrderById(70L)).thenReturn(List.of(item));
 
 		var market = marketService.getMarket(7L);
 
-		assertThat(market.inventory().get(0).upgradeCost()).isEqualTo(124L);
+		assertThat(market.inventory().get(0).upgradeCost()).isEqualTo(55L);
 	}
 
 	@Test
