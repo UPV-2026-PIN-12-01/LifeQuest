@@ -6,10 +6,10 @@ import imgEsqueleto from '../assets/xek/battle/esqueleto.svg'
 import imgIlustracion from '../assets/xek/battle/ilustracion.svg'
 import imgIlustracion1 from '../assets/xek/battle/ilustracion1.svg'
 import imgImage41 from '../assets/xek/battle/image41.svg'
-import imgPradera from '../assets/xek/battle/pradera.svg'
 import { getJson } from '../services/http'
 import { clearCachedData, invalidateCachedData } from '../services/dataCache.js'
-import { classPortrait } from '../utils/playerClasses.js'
+import { classBody, classPortrait } from '../utils/playerClasses.js'
+import SheetOverlay from '../components/xek/SheetOverlay.jsx'
 import {
   claimBattle,
   createBattle,
@@ -23,6 +23,7 @@ import {
   requestBattleJoin,
 } from '../services/battle.js'
 import '../styles/xek-battle.css'
+import '../styles/xek-duel.css'
 
 const ACTIVE_BATTLE_KEY = 'lifequest.active-battle'
 const PENDING_REWARD_KEY = 'lifequest.pending-battle-reward'
@@ -54,10 +55,85 @@ function enemyArt(enemy) {
   return ENEMY_ART.find(({ pattern }) => pattern.test(normalizedName))?.image ?? null
 }
 
-function fighterArt(member) {
+function fighterArt(member, fallbackEnemy = null) {
   if (member.fighterType === 'Player') return playerPortrait(member.playerClass)
+  // Battle members carry their own id, not the catalogue id, so match the monster by name first.
   const enemy = enemyFor(String(member.fighterType ?? '').toLowerCase(), member.memberId)
-  return enemyArt(enemy)
+  return enemyArt({ name: member.name ?? '' }) ?? enemyArt(enemy) ?? enemyArt(fallbackEnemy)
+}
+
+// Where the face sits inside each full-body picture (fractions of width and height).
+const FACE_POINT = { Arquero: [0.37, 0.31], Mago: [0.64, 0.37], Guerrero: [0.65, 0.33] }
+const MONSTER_FACE_POINT = [0.5, 0.22]
+
+function playerClassName(playerClass) {
+  const className = String(playerClass ?? '').toLowerCase()
+  if (className.includes('archer') || className.includes('arquero')) return 'Arquero'
+  if (className.includes('mage') || className.includes('magician') || className.includes('mago')) return 'Mago'
+  return 'Guerrero'
+}
+
+// Full-body art for the arena: the player's class figure, or the monster's illustration.
+function fighterBody(member, fallbackEnemy) {
+  if (member?.fighterType === 'Player') {
+    const className = playerClassName(member.playerClass)
+    return { src: classBody(className).src, face: FACE_POINT[className], player: true }
+  }
+  return { src: fighterArt(member, fallbackEnemy), face: MONSTER_FACE_POINT, player: false }
+}
+
+function ArenaBar({ label, value, max, low }) {
+  const percent = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0
+  return (
+    <div className="xek-duel-bar">
+      <span>{label}</span>
+      <span>{Math.max(0, value ?? 0)}</span>
+      <div className="xek-duel-track">
+        <div className={`xek-duel-fill${low && percent <= 30 ? ' is-low' : ''}`} style={{ width: `${percent}%` }} />
+      </div>
+    </div>
+  )
+}
+
+function ArenaStats({ member, side }) {
+  return (
+    <div className={`xek-duel-stats is-${side}`}>
+      <div className="xek-duel-card" title={member.passive ? `${member.passive}: ${member.passiveDescription ?? ''}` : undefined}>
+        <ArenaBar label="Hp" value={member.actualHp} max={member.maxHp} low />
+        <ArenaBar label="Estamina" value={member.actualStamina} max={member.maxStamina} />
+      </div>
+      <p className="xek-duel-name">
+        <b>{member.name}</b>
+        <span>Nivel {member.level ?? 1}</span>
+      </p>
+    </div>
+  )
+}
+
+function ArenaSprite({ member, side, icon, enemy }) {
+  const body = fighterBody(member, enemy)
+  const down = Number(member.actualHp) <= 0
+  return (
+    <div className={`xek-duel-sprite is-${side}${down ? ' is-down' : ''}${body.player ? '' : ' is-monster'}`}>
+      <span className="xek-duel-shadow" aria-hidden="true" />
+      {body.src
+        ? <img src={body.src} alt={member.name} />
+        : <span className="xek-duel-sprite-icon" role="img" aria-label={member.name}>{icon}</span>}
+    </div>
+  )
+}
+
+function BannerFace({ member, side, icon, enemy }) {
+  const body = fighterBody(member, enemy)
+  const mirrored = side === 'rival' && body.player
+  const [fx, fy] = body.face
+  return (
+    <span className={`xek-duel-banner-head is-${side}${body.player ? '' : ' is-monster'}`}>
+      {body.src
+        ? <img src={body.src} alt="" style={{ '--fx': mirrored ? 1 - fx : fx, '--fy': fy }} />
+        : <span className="xek-duel-banner-icon">{icon}</span>}
+    </span>
+  )
 }
 
 function readSessionValue(key) {
@@ -86,90 +162,6 @@ function getPotionHealing(potion, level) {
   return Math.trunc(baseHeal * (1 + (Number(level) || 1) / 10))
 }
 
-function ProgressBar({ value = 0, max = 0, type, attackCost = 0 }) {
-  const percentage = max > 0 ? Math.min(100, Math.max(0, Math.round((value / max) * 100))) : 0
-  const costPercentage = type === 'stamina' && max > 0
-    ? Math.min(percentage, (Math.min(value, attackCost) / max) * 100)
-    : 0
-  const costStart = percentage - costPercentage
-  return (
-    <div className="xek-progress">
-      <div className="xek-progress-label">
-        <span>{type === 'hp' ? 'Vida' : 'Estamina'}</span>
-        <span>{Math.max(0, value)} / {max}</span>
-      </div>
-      <div className={`xek-progress-track xek-progress-track-${type}`}>
-        <div className={`xek-progress-fill xek-progress-fill-${type}`}
-          style={{ width: `${percentage}%` }} />
-        {costPercentage > 0 && (
-          <div className="xek-progress-cost"
-            style={{ left: `${costStart}%`, width: `${costPercentage}%` }} />
-        )}
-      </div>
-    </div>
-  )
-}
-
-function ActionIcon({ name }) {
-  const paths = {
-    attack: <><path d="m14 7 3-3 4 4-3 3" /><path d="m5 19 9-9" /><path d="m8 6 10 10" /><path d="m3 21 5-5" /></>,
-    defend: <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />,
-    heal: <><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" /><path d="M12 9v6M9 12h6" /></>,
-    pass: <><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></>,
-  }
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      {paths[name]}
-    </svg>
-  )
-}
-
-function FighterCard({ member, active, icon, selectable = false, selected = false, onSelect }) {
-  const image = fighterArt(member)
-  const isAlive = Number(member.actualHp) > 0
-  const Card = selectable ? 'button' : 'article'
-  return (
-    <Card
-      type={selectable ? 'button' : undefined}
-      disabled={selectable ? !isAlive : undefined}
-      aria-pressed={selectable ? selected : undefined}
-      onClick={selectable ? onSelect : undefined}
-      className={`xek-fighter-card${active ? ' is-active' : ''}${selected ? ' is-selected' : ''}${selectable ? ' is-target' : ''}${isAlive ? '' : ' is-defeated'}`}
-    >
-      <div className="xek-fighter-heading">
-        <div className="xek-fighter-art">
-          {image
-            ? <img src={image} alt="" />
-            : <span aria-hidden="true">{icon}</span>}
-        </div>
-        <div className="xek-fighter-title">
-          <div>
-            <span className="xek-fighter-name">{member.name}</span>
-            <span className="xek-fighter-level">Nv. {member.level ?? 1}</span>
-          </div>
-          <p className="xek-fighter-passive"
-              title={member.passiveDescription || 'Este combatiente no tiene una habilidad pasiva.'}>
-            {member.passive || 'Sin habilidad'}
-          </p>
-          <span className="xek-fighter-type">{member.fighterType || 'Combatiente'}</span>
-          {selected && <span className="xek-fighter-target-label">Objetivo</span>}
-        </div>
-      </div>
-      <div className="xek-fighter-bars">
-        <ProgressBar value={member.actualHp} max={member.maxHp} type="hp" />
-        <ProgressBar value={member.actualStamina} max={member.maxStamina} type="stamina"
-          attackCost={member.attackStaminaCost} />
-      </div>
-      <div className="xek-fighter-stats">
-        <span><small>Fuerza</small>{member.strength}</span>
-        <span><small>Velocidad</small>{member.speed}</span>
-        <span><small>Sabiduría</small>{member.wisdom}</span>
-      </div>
-    </Card>
-  )
-}
-
 export default function Battle() {
   const outletContext = useOutletContext() ?? {}
   const { player, refreshPlayer, notifyReward } = outletContext
@@ -184,6 +176,7 @@ export default function Battle() {
   const [battleTrace, setBattleTrace] = useState([])
   const traceRef = useRef([])
   const [showPotions, setShowPotions] = useState(false)
+  const [logOpen, setLogOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [claimNotice, setClaimNotice] = useState('')
@@ -712,70 +705,85 @@ export default function Battle() {
         : ownMember?.commandSubmitted
           ? 'Acción enviada; esperando las acciones del equipo...'
           : 'Esperando las acciones del equipo...'
+    const allies = (ownPartyKey === 'partyB' ? teamB : teamA).filter(
+      (member) => String(member.memberId) !== String(ownMember?.memberId))
+    const shownSelf = ownMember ?? teamA[0]
+    const shownFoe = target ?? opponentParty[0] ?? (ownPartyKey === 'partyB' ? teamA[0] : teamB[0])
+    const foeIcon = enemyMeta?.icon ?? '👾'
+    const potionCount = potions.reduce((sum, item) => sum + item.quantity, 0)
+    const tired = ownMember && ownMember.actualStamina < ownMember.attackStaminaCost
+    const lastLine = battleTrace[battleTrace.length - 1]
+    const chipClass = isFinished ? ' is-done' : canAct ? '' : ' is-waiting'
     return (
-      <main className="xek-battle-fight">
-        <div className="xek-battle-content">
-          <div className="xek-battle-fight-header">
-            <button type="button" className="xek-battle-back" onClick={leaveBattle} aria-label="Volver a la arena">
-              <span aria-hidden="true">‹</span>
-            </button>
-            <div>
-              <p className="xek-battle-eyebrow">
-                {isFriendBattle ? 'Combate contra amigos' : `Combate PvE · ${enemyMeta?.kind === 'boss' ? 'Jefe' : 'Monstruo'}`}
-              </p>
-              <h1>Arena</h1>
-              <p>ID de batalla: {battle.battleId}</p>
-            </div>
-            {canDeleteBattle && !isFinished && (
-              <button type="button" onClick={handleDeleteBattle} className="xek-battle-abandon" disabled={busy}>
-                Salir
-              </button>
+      <main className="xek-duel is-battle">
+        {shownSelf && shownFoe && (
+          <header className="xek-duel-banner" aria-hidden="true">
+            <BannerFace member={shownSelf} side="me" icon="⚔️" />
+            <BannerFace member={shownFoe} side="rival" icon={foeIcon} enemy={enemyMeta} />
+            <span className="xek-duel-banner-stripe" />
+          </header>
+        )}
+
+        <div className="xek-duel-topbar">
+          <button type="button" className="xek-duel-back" onClick={leaveBattle} aria-label="Volver a la arena">‹</button>
+          <span className="xek-duel-turnno">
+            {isFriendBattle ? 'Contra amigos' : enemyMeta?.kind === 'boss' ? 'Jefe' : 'Monstruo'} · Turno {battle.turn}
+          </span>
+          <span className={`xek-duel-chip${chipClass}`}>
+            {turnText}
+            {canAct && autoAttackActionKey && autoAttackSeconds !== null && (
+              <b className={autoAttackSeconds <= 5 ? 'is-urgent' : ''}> · {autoAttackSeconds}s</b>
             )}
-          </div>
+          </span>
+        </div>
 
-          {error && <p role="alert" className="xek-battle-alert">{error}</p>}
-
-          <section className="xek-battle-arena">
-            <img className="xek-battle-arena-landscape" src={imgPradera} alt="" aria-hidden="true" />
-            <div className="xek-battle-turn">
-              <span className={isFinished ? 'is-finished' : canAct ? 'is-own-turn' : ''}>
-                {turnText}
-              </span>
-              <span>Turno {battle.turn}</span>
+        <section className="xek-duel-arena">
+          {shownFoe && <ArenaStats member={shownFoe} side="rival" />}
+          {shownFoe && <ArenaSprite member={shownFoe} side="rival" icon={foeIcon} enemy={enemyMeta} />}
+          {shownSelf && <ArenaSprite member={shownSelf} side="me" icon="⚔️" />}
+          {shownSelf && <ArenaStats member={shownSelf} side="me" />}
+          {opponentParty.length > 1 && (
+            <div className="xek-duel-party is-rival" aria-label="Elige objetivo">
+              {opponentParty.map((member) => {
+                const art = fighterBody(member, enemyMeta)
+                const alive = Number(member.actualHp) > 0
+                return (
+                  <button key={member.memberId} type="button" disabled={!alive}
+                    className={String(member.memberId) === String(targetId) ? 'is-selected' : ''}
+                    aria-pressed={String(member.memberId) === String(targetId)}
+                    title={`${member.name} · ${Math.max(0, member.actualHp)}/${member.maxHp} Hp`}
+                    onClick={() => setSelectedTargetId(member.memberId)}>
+                    {art.src ? <img src={art.src} alt={member.name} /> : <span>{foeIcon}</span>}
+                  </button>
+                )
+              })}
             </div>
-            <div className="xek-battle-teams">
-              <div className="xek-battle-party">
-                {teamA.map((member) => (
-                  <FighterCard key={member.memberId} member={member}
-                    active={canAct && String(member.memberId) === String(ownMember?.memberId)}
-                    selectable={ownPartyKey === 'partyB' && Number(member.actualHp) > 0}
-                    selected={String(member.memberId) === String(targetId)}
-                    onSelect={() => setSelectedTargetId(member.memberId)}
-                    icon="⚔️" />
-                ))}
-              </div>
-              <div className="xek-battle-vs" aria-hidden="true">VS</div>
-              <div className="xek-battle-party">
-                {teamB.map((member) => (
-                  <FighterCard key={member.memberId} member={member}
-                    active={canAct && String(member.memberId) === String(ownMember?.memberId)}
-                    selectable={ownPartyKey === 'partyA' && Number(member.actualHp) > 0}
-                    selected={String(member.memberId) === String(targetId)}
-                    onSelect={() => setSelectedTargetId(member.memberId)}
-                    icon={enemyMeta?.icon ?? '👾'} />
-                ))}
-              </div>
+          )}
+          {allies.length > 0 && (
+            <div className="xek-duel-party is-me" aria-label="Tu equipo">
+              {allies.map((member) => {
+                const art = fighterBody(member)
+                return (
+                  <span key={member.memberId} title={`${member.name} · ${Math.max(0, member.actualHp)}/${member.maxHp} Hp`}
+                    className={Number(member.actualHp) > 0 ? '' : 'is-down'}>
+                    {art.src ? <img src={art.src} alt={member.name} /> : <span>⚔️</span>}
+                  </span>
+                )
+              })}
             </div>
-          </section>
+          )}
+          <div className="xek-duel-hill" aria-hidden="true" />
+        </section>
 
+        <section className="xek-duel-controls">
+          {error && <p className="xek-duel-error" role="alert">{error}</p>}
           {firstTurnSeconds !== null && (
-            <p className="xek-battle-timer">
-              Primer turno: <strong>{firstTurnSeconds}s</strong> restantes. Si no se completa antes, el combate se cancelará.
+            <p className="xek-duel-hint">
+              Primer turno: <b>{firstTurnSeconds}s</b>. Si no se completa antes, el combate se cancelará.
             </p>
           )}
-
           {joinRequests.length > 0 && String(ownMember?.memberId) === String(battle.creatorId) && battle.turn === 0 && (
-            <section className="xek-battle-panel">
+            <section className="xek-battle-panel xek-duel-requests">
               <h2>Solicitudes para unirse</h2>
               <div className="xek-battle-requests">
                 {joinRequests.map((request) => {
@@ -784,10 +792,7 @@ export default function Battle() {
                     <div key={request.memberId} className="xek-battle-request">
                       <div>
                         <strong>{request.playerName}</strong>
-                        <p>
-                          {request.playerClass} · Nivel {request.level} · Vida {request.hp} · Fuerza {request.strength} ·
-                          Velocidad {request.speed} · Estamina {request.stamina} · Sabiduría {request.wisdom}
-                        </p>
+                        <p>{request.playerClass} · Nivel {request.level}</p>
                         <p className="xek-battle-request-side">
                           Se propone como {side === creatorSide ? 'aliado' : 'enemigo'}
                         </p>
@@ -811,60 +816,60 @@ export default function Battle() {
               </div>
             </section>
           )}
-
-          {!isFinished && (
-            <div className="xek-battle-control-layout">
-              <section className="xek-battle-panel xek-battle-actions-panel">
-                <div className="xek-battle-panel-heading">
-                  <h2>Tu acción</h2>
-                  <span>Servidor sincroniza el turno</span>
-                </div>
-                <p className="xek-battle-target-summary">
-                  Objetivo: <strong>{target?.name ?? 'No quedan enemigos con vida'}</strong>
-                  {target && <span> · Toca otro rival vivo para cambiarlo.</span>}
-                </p>
-                {autoAttackActionKey && autoAttackSeconds !== null && (
-                  <p className="xek-battle-timer">
-                    Atacará automáticamente en <strong>{autoAttackSeconds}s</strong> si no eliges.
-                  </p>
-                )}
-                <div className="xek-battle-action-grid">
-                  <button type="button" title={`Atacar gasta ${ownMember?.attackStaminaCost ?? 0} de estamina`}
-                    disabled={!canAct || busy || !target} onClick={() => sendSimpleAction('ATTACK')}
-                    className="xek-battle-action xek-battle-action-attack">
-                    <ActionIcon name="attack" />
-                    <span>Atacar <small>{ownMember?.attackStaminaCost ?? 0} estamina</small></span>
-                    {ownMember && ownMember.actualStamina < ownMember.attackStaminaCost && (
-                      <span className="xek-battle-warning" aria-label="Estamina insuficiente" title="Estamina insuficiente">!</span>
-                    )}
-                  </button>
-                  <button type="button" disabled={!canAct || busy} onClick={() => sendSimpleAction('DEFEND')}
-                    className="xek-battle-action xek-battle-action-defend">
-                    <ActionIcon name="defend" />
-                    <span>Defender</span>
-                  </button>
-                  <button type="button" disabled={!canAct || busy || potions.length === 0} onClick={() => setShowPotions(true)}
-                    className="xek-battle-action xek-battle-action-heal">
-                    <ActionIcon name="heal" />
-                    <span>Curar <small>×{potions.reduce((sum, item) => sum + item.quantity, 0)}</small></span>
-                  </button>
-                  <button type="button" disabled={!canAct || busy} onClick={() => sendSimpleAction('PASS')}
-                    className="xek-battle-action xek-battle-action-pass">
-                    <ActionIcon name="pass" />
-                    <span>Pasar</span>
-                  </button>
-                </div>
-              </section>
-              <section className="xek-battle-panel xek-battle-trace">
-                <h2>Registro de combate</h2>
-                <div>
-                  {battleTrace.map((entry, index) => (
-                    <p key={`${battle.turn}-${index}`}>{entry}</p>
-                  ))}
-                </div>
-              </section>
-            </div>
+          {lastLine && (
+            <button type="button" className="xek-duel-last" onClick={() => setLogOpen(true)}>
+              <b>Turno {battle.turn}</b>
+              <span className="xek-duel-last-line">{lastLine}</span>
+              <span className="xek-duel-last-more">Registro ›</span>
+            </button>
           )}
+          {!isFinished && (
+            <>
+              <div className="xek-duel-row">
+                <button type="button" className="xek-duel-btn is-defend" disabled={!canAct || busy}
+                  onClick={() => sendSimpleAction('DEFEND')}>
+                  Defender
+                </button>
+                <button type="button" className="xek-duel-btn is-heal" disabled={!canAct || busy || potions.length === 0}
+                  onClick={() => setShowPotions(true)}>
+                  Curar x{potionCount}
+                </button>
+              </div>
+              <button type="button" className="xek-duel-btn is-attack" disabled={!canAct || busy || !target}
+                title={`Atacar gasta ${ownMember?.attackStaminaCost ?? 0} de estamina`}
+                onClick={() => sendSimpleAction('ATTACK')}>
+                Atacar{tired ? ' ⚠️' : ''}
+              </button>
+              <div className="xek-duel-subactions">
+                <button type="button" disabled={!canAct || busy} onClick={() => sendSimpleAction('PASS')}>
+                  Pasar turno
+                </button>
+                {canDeleteBattle && (
+                  <button type="button" disabled={busy} onClick={handleDeleteBattle}>
+                    Abandonar
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+        </section>
+
+        {logOpen && (
+          <SheetOverlay titleId="battle-log-title" sheetClassName="is-duel-log" onClose={() => setLogOpen(false)}>
+            <header className="xek-sheet-head">
+              <div>
+                <h2 id="battle-log-title">Registro de combate</h2>
+                <p className="xek-sheet-sub">Turno {battle.turn}</p>
+              </div>
+              <button type="button" className="xek-sheet-close" onClick={() => setLogOpen(false)} aria-label="Cerrar">×</button>
+            </header>
+            <ol className="xek-duel-log">
+              {battleTrace.map((entry, index) => (
+                <li key={`${battle.turn}-${index}`}><p>{entry}</p></li>
+              ))}
+            </ol>
+          </SheetOverlay>
+        )}
 
           {showPotions && (
             <div className="xek-battle-modal" onClick={() => setShowPotions(false)}>
@@ -925,7 +930,6 @@ export default function Battle() {
               </div>
             </div>
           )}
-        </div>
       </main>
     )
   }
