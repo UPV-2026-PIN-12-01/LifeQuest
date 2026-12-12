@@ -1,0 +1,690 @@
+/* Duel between friends: same visual language as the battle mockup (light-blue
+   arena, blue stat cards, pill buttons). Laid out with flex, not a fixed
+   artboard, so it fits any phone height above the tab bar. */
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap');
+
+.xek-duel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #4b6dfe;
+  color: #060071;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+}
+
+.xek-duel button {
+  font-family: inherit;
+}
+
+/* Banner: both players' faces split by a diagonal stripe. */
+.xek-duel-banner {
+  position: relative;
+  flex: 0 0 auto;
+  height: clamp(64px, 12vh, 116px);
+  overflow: hidden;
+  background: #bad3ff;
+}
+
+.xek-duel-banner-head {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.xek-duel-banner-head.is-me {
+  background: #fff38f;
+  clip-path: polygon(0 0, 54% 0, 44% 100%, 0 100%);
+}
+
+.xek-duel-banner-head.is-rival {
+  background: #4b6dfe;
+  clip-path: polygon(54% 0, 100% 0, 100% 100%, 44% 100%);
+}
+
+/* Zoom on the face: the picture is scaled up and its face point is centred
+   in its half of the banner. */
+.xek-duel-banner-head img {
+  position: absolute;
+  top: 58%;
+  height: 260%;
+  width: auto;
+  max-width: none;
+  transform: translate(calc(var(--fx, 0.5) * -100%), calc(var(--fy, 0.3) * -100%));
+}
+
+.xek-duel-banner-head.is-me img {
+  left: 24%;
+}
+
+.xek-duel-banner-head.is-rival img {
+  left: 77%;
+  transform: translate(calc(var(--fx, 0.5) * -100%), calc(var(--fy, 0.3) * -100%)) scaleX(-1);
+}
+
+.xek-duel-banner-stripe {
+  position: absolute;
+  inset: 0;
+  background: #ff9924;
+  clip-path: polygon(52% 0, 57% 0, 47% 100%, 42% 100%);
+}
+
+/* Back button, turn counter and the "Tu turno" chip. */
+.xek-duel-topbar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px 6px;
+  background: #bad3ff;
+}
+
+.xek-duel-back {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #060071;
+  font-size: 34px;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.xek-duel-turnno {
+  font-size: 13px;
+  font-weight: 600;
+  color: #4b6dfe;
+}
+
+.xek-duel-chip {
+  margin-left: auto;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: #fff38f;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 62%;
+}
+
+.xek-duel-chip.is-waiting {
+  background: #fff;
+}
+
+.xek-duel-chip.is-done {
+  background: #060071;
+  color: #fff;
+}
+
+.xek-duel-chip b {
+  font-weight: 600;
+  color: #4b6dfe;
+}
+
+.xek-duel-chip b.is-urgent {
+  color: #e2471b;
+}
+
+/* Arena: rival top-right, you bottom-left, stat cards hugging the edges. */
+.xek-duel-arena {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 250px;
+  overflow: hidden;
+  background: #bad3ff;
+}
+
+.xek-duel-hill {
+  position: absolute;
+  left: -15%;
+  bottom: -40px;
+  z-index: 0;
+  width: 130%;
+  height: 76px;
+  border-radius: 50% 50% 0 0;
+  background: #4b6dfe;
+}
+
+.xek-duel-stats {
+  position: absolute;
+  z-index: 2;
+  width: 56%;
+}
+
+.xek-duel-stats.is-rival {
+  left: 0;
+  top: 4%;
+}
+
+.xek-duel-stats.is-me {
+  right: 0;
+  bottom: 17%;
+}
+
+.xek-duel-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 18px 14px 16px;
+  background: #4b6dfe;
+  color: #fff;
+  box-shadow: 0 6px 16px rgb(6 0 113 / 18%);
+}
+
+.is-rival .xek-duel-card {
+  border-radius: 0 28px 28px 0;
+}
+
+.is-me .xek-duel-card {
+  padding: 12px 16px 14px 18px;
+  border-radius: 28px 0 0 28px;
+}
+
+.xek-duel-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.xek-duel-track {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 999px;
+  background: #bad3ff;
+  overflow: hidden;
+}
+
+.xek-duel-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: #060071;
+  transition: width 0.4s ease;
+}
+
+.xek-duel-fill.is-low {
+  background: #ff9924;
+}
+
+.xek-duel-name {
+  display: grid;
+  margin: 8px 0 0;
+  padding: 0 16px;
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.xek-duel-name span {
+  font-size: 13px;
+  color: #4b6dfe;
+}
+
+.is-me .xek-duel-name {
+  text-align: right;
+}
+
+.xek-duel-sprite {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.xek-duel-sprite img {
+  position: relative;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  transition: opacity 0.3s ease, filter 0.3s ease;
+}
+
+.xek-duel-sprite.is-rival {
+  right: 4%;
+  top: 6%;
+  width: 40%;
+  height: 40%;
+}
+
+/* Friends face each other: the rival's art looks left. */
+.xek-duel-sprite.is-rival img {
+  transform: scaleX(-1);
+}
+
+.xek-duel-sprite.is-me {
+  left: 2%;
+  bottom: 5%;
+  width: 46%;
+  height: 50%;
+}
+
+.xek-duel-sprite.is-down img {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+.xek-duel-shadow {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -8%;
+  height: 22%;
+  border-radius: 50%;
+  background: #060071;
+}
+
+.is-me .xek-duel-shadow {
+  display: none;
+}
+
+.xek-duel-ready {
+  position: absolute;
+  top: -6px;
+  left: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Bottom controls on the blue band. */
+.xek-duel-controls {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 10px;
+  padding: 4px 16px calc(var(--phone-tab-reserve) + 6px);
+  background: #4b6dfe;
+}
+
+.xek-duel-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.xek-duel-btn {
+  height: 52px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.xek-duel-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.xek-duel-btn:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.xek-duel-btn.is-chosen {
+  opacity: 1;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+.xek-duel-btn:focus-visible {
+  outline: 3px solid #060071;
+  outline-offset: 2px;
+}
+
+.xek-duel-btn.is-defend {
+  background: #fff38f;
+  color: #060071;
+}
+
+.xek-duel-btn.is-heal {
+  background: #e3ecff;
+  color: #060071;
+}
+
+.xek-duel-btn.is-attack {
+  height: 62px;
+  background: #ff9924;
+  color: #fff;
+  font-size: 22px;
+}
+
+.xek-duel-hint {
+  margin: 0;
+  color: #fff;
+  font-size: 13px;
+  text-align: center;
+}
+
+.xek-duel-last {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(6 0 113 / 28%);
+  color: #fff;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.xek-duel-last b {
+  flex: 0 0 auto;
+}
+
+.xek-duel-last-line {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xek-duel-last-more {
+  flex: 0 0 auto;
+  color: #fff38f;
+  font-weight: 600;
+}
+
+.xek-duel-error {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fff;
+  color: #c2260f;
+  font-size: 14px;
+}
+
+.xek-duel-result {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px 12px;
+  color: #fff;
+}
+
+.xek-duel-result-icon {
+  font-size: 40px;
+}
+
+.xek-duel-result h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.xek-duel-result p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.xek-duel-result .xek-duel-row {
+  grid-column: 1 / -1;
+}
+
+/* Loading, error and pending (not yet accepted) states. */
+.xek-duel.is-plain {
+  padding: 16px 16px calc(var(--phone-tab-reserve) + 16px);
+  background: #bad3ff;
+}
+
+.xek-duel-note {
+  margin: 24px 0;
+  text-align: center;
+  font-size: 15px;
+}
+
+.xek-duel-pending {
+  display: grid;
+  gap: 12px;
+  margin: auto 0;
+  padding: 24px 20px;
+  border-radius: 28px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 10px 24px rgb(6 0 113 / 12%);
+}
+
+.xek-duel-pending-icon {
+  font-size: 44px;
+}
+
+.xek-duel-pending h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.xek-duel-pending p {
+  margin: 0;
+  color: #697cbd;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.xek-duel-pending-actions {
+  display: grid;
+  gap: 10px;
+}
+
+/* Turn log sheet. */
+.xek-sheet.is-duel-log {
+  top: 140px;
+}
+
+.xek-duel-log {
+  display: grid;
+  gap: 10px;
+  max-height: 100%;
+  margin: 0;
+  padding: 0 0 24px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.xek-duel-log li {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #eef3ff;
+}
+
+.xek-duel-log b {
+  font-size: 14px;
+}
+
+.xek-duel-log p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #3a4a8c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xek-duel-btn,
+  .xek-duel-fill,
+  .xek-duel-sprite img {
+    transition: none;
+  }
+}
+
+/* The shell already reserves room for the tab bar in .xek-duel-controls. */
+.phone-app-body > .xek-duel {
+  padding-bottom: 0;
+}
+
+.phone-app-body > .xek-duel.is-plain {
+  padding-bottom: calc(var(--phone-tab-reserve) + 16px);
+}
+
+/* Short phones (iPhone SE and similar): drop the banner and tighten the
+   cards so both fighters keep their own space. */
+@media (max-height: 760px) {
+  .xek-duel-banner {
+    display: none;
+  }
+
+  .xek-duel-topbar {
+    padding-top: 8px;
+  }
+
+  .xek-duel-card {
+    gap: 5px;
+    padding-top: 9px;
+    padding-bottom: 10px;
+  }
+
+  .is-me .xek-duel-card {
+    padding-top: 9px;
+    padding-bottom: 10px;
+  }
+
+  .xek-duel-name {
+    margin-top: 4px;
+    font-size: 14px;
+  }
+
+  .xek-duel-stats {
+    width: 54%;
+  }
+
+  .xek-duel-stats.is-me {
+    bottom: 15%;
+  }
+
+  .xek-duel-btn {
+    height: 46px;
+  }
+
+  .xek-duel-btn.is-attack {
+    height: 54px;
+  }
+
+  .xek-duel-controls {
+    gap: 8px;
+  }
+}
+
+/* Monster battles reuse the duel layout. The tab bar stays hidden there. */
+.phone-app:has(.xek-duel.is-battle) .phone-tab-bar {
+  display: none;
+}
+
+.phone-app-body > .xek-duel.is-battle {
+  padding-bottom: 0;
+}
+
+.xek-duel.is-battle .xek-duel-controls {
+  padding-bottom: calc(var(--phone-tab-bottom) + 10px);
+}
+
+.xek-duel-sprite.is-rival.is-monster img {
+  transform: none;
+}
+
+.xek-duel-banner-head.is-rival.is-monster img {
+  transform: translate(calc(var(--fx, 0.5) * -100%), calc(var(--fy, 0.3) * -100%));
+}
+
+.xek-duel-sprite-icon {
+  font-size: 72px;
+  line-height: 1;
+}
+
+.xek-duel-banner-icon {
+  position: absolute;
+  right: 14%;
+  top: 50%;
+  font-size: 48px;
+  transform: translateY(-50%);
+}
+
+/* Extra fighters in party battles: small portraits; tap a rival to target it. */
+.xek-duel-party {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  gap: 6px;
+}
+
+.xek-duel-party.is-rival {
+  right: 4%;
+  top: 48%;
+}
+
+.xek-duel-party.is-me {
+  left: 4%;
+  top: 46%;
+}
+
+.xek-duel-party > * {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #fff38f;
+}
+
+.xek-duel-party img {
+  width: 100%;
+  height: 130%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+.xek-duel-party button {
+  cursor: pointer;
+}
+
+.xek-duel-party button.is-selected {
+  border-color: #ff9924;
+  box-shadow: 0 0 0 3px #ff9924;
+}
+
+.xek-duel-party > :disabled,
+.xek-duel-party > .is-down {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+.xek-duel-subactions {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
+.xek-duel-subactions button {
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.xek-duel-subactions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.xek-duel-requests {
+  margin: 0;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.xek-duel-hint b {
+  color: #fff38f;
+}

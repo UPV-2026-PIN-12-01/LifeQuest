@@ -1,26 +1,31 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import warriorImg from '../assets/warrior1.png'
-import archerImg from '../assets/archer1.png'
-import magicianImg from '../assets/magician1.png'
+import SheetOverlay from '../components/xek/SheetOverlay.jsx'
 import { acceptDuel, challengeFriend, deleteDuel, getDuel, sendDuelAction } from '../services/duels.js'
-import '../styles/challenges.css'
-import '../styles/friends.css'
-import '../styles/duel.css'
+import { classBody } from '../utils/playerClasses.js'
+import '../styles/xek-duel.css'
 
-const PLAYER_IMAGES = { knight: warriorImg, archer: archerImg, magician: magicianImg }
+// The duel API speaks in battle-engine class ids; the art is keyed by the Spanish class names.
+const CLASS_NAMES = { knight: 'Guerrero', archer: 'Arquero', magician: 'Mago' }
 const POLL_MS = 2000
-const ACTION_LABELS = { ATTACK: '⚔️ Atacar', DEFEND: '🛡️ Defender', HEAL: '🧪 Poción' }
-const ACTION_NAMES = { ATTACK: 'atacar', DEFEND: 'defender', HEAL: 'usar una poción' }
+const ACTION_NAMES = { ATTACK: 'atacar', DEFEND: 'defender', HEAL: 'curarte' }
 
 const RESULT = {
-  WON: { icon: '🏆', title: '¡Has ganado el duelo!', text: 'Buen combate. Sigue completando tareas para mantener la ventaja.' },
-  LOST: { icon: '🤝', title: 'Esta vez ganó {rival}', text: 'No has perdido nada: estudia, sube de nivel y pide la revancha.' },
+  WON: { icon: '🏆', title: '¡Has ganado!', text: 'Buen combate. Sigue completando tareas para mantener la ventaja.' },
+  LOST: { icon: '🤝', title: 'Ha ganado {rival}', text: 'No has perdido nada: estudia, sube de nivel y pide la revancha.' },
   DRAW: { icon: '⚖️', title: '¡Empate!', text: 'Ninguno se rindió. ¿Desempate?' },
+}
+
+// Where the face sits inside each full-body picture (fractions of width and height).
+const FACE_POINT = { Arquero: [0.37, 0.31], Mago: [0.64, 0.37], Guerrero: [0.65, 0.33] }
+
+function bodyOf(fighter) {
+  return classBody(CLASS_NAMES[fighter?.playerClass] ?? fighter?.playerClass)
 }
 
 // A duel between two friends, played on the server. While it is running this page polls it; the server plays
 // a turn as soon as both have chosen or when the 15 seconds run out (whoever did not choose attacks).
+// Each player sees themselves bottom-left and their friend top-right, drawn with their own class art.
 export default function DuelPage() {
   const { duelId } = useParams()
   const navigate = useNavigate()
@@ -30,6 +35,7 @@ export default function DuelPage() {
   const [busy, setBusy] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   const [clockOffset, setClockOffset] = useState(0)
+  const [logOpen, setLogOpen] = useState(false)
   const logEnd = useRef(null)
 
   const receive = useCallback((result) => {
@@ -58,9 +64,9 @@ export default function DuelPage() {
 
   const turnCount = duel?.turns.length ?? 0
   useEffect(() => {
-    // Scroll only the log box, not the page, so the action buttons stay in view.
+    // Keep the newest turn in view inside the log sheet.
     if (logEnd.current) logEnd.current.scrollTop = logEnd.current.scrollHeight
-  }, [turnCount])
+  }, [turnCount, logOpen])
 
   async function act(action) {
     setBusy(true)
@@ -108,186 +114,225 @@ export default function DuelPage() {
     }
   }
 
-  if (loadError && !duel) {
+  const rivalName = duel?.rival?.playerName ?? duel?.rivalFighter?.name ?? 'tu rival'
+
+  if (!duel) {
     return (
-      <main className="challenges-page duel-page">
-        <Link to="/friends" className="friends-back">← Amigos</Link>
-        <p className="challenges-error" role="alert">
-          {loadError.status === 404 ? 'Este duelo no existe o no es tuyo.' : 'No se pudo cargar el duelo.'}
+      <main className="xek-duel is-plain">
+        <Link to="/friends" className="xek-duel-back" aria-label="Volver a amigos">‹</Link>
+        <p className="xek-duel-note" role={loadError ? 'alert' : undefined}>
+          {loadError
+            ? loadError.status === 404 ? 'Este duelo no existe o no es tuyo.' : 'No se pudo cargar el duelo.'
+            : 'Cargando duelo…'}
         </p>
       </main>
     )
   }
 
-  if (!duel) {
-    return <main className="challenges-page duel-page"><p className="friends-muted">Cargando duelo…</p></main>
+  if (duel.status === 'PENDING' || !duel.me || !duel.rivalFighter) {
+    return (
+      <main className="xek-duel is-plain">
+        <Link to="/friends" className="xek-duel-back" aria-label="Volver a amigos">‹</Link>
+        <section className="xek-duel-pending">
+          <span className="xek-duel-pending-icon" aria-hidden="true">⚔️</span>
+          <h1>{duel.incoming ? `${rivalName} te ha retado` : `Reto enviado a ${rivalName}`}</h1>
+          <p>
+            {duel.incoming
+              ? 'Se usarán vuestras estadísticas y equipo de este momento. Cada uno tiene 3 pociones de duelo y no se apuesta nada.'
+              : 'Cuando acepte, empezará el duelo. No hace falta que estés conectado: verás el resultado y los turnos al volver.'}
+          </p>
+          {actionError && <p className="xek-duel-error" role="alert">{actionError}</p>}
+          <div className="xek-duel-pending-actions">
+            {duel.incoming && (
+              <button type="button" className="xek-duel-btn is-attack" disabled={busy} onClick={() => answer(true)}>
+                Aceptar duelo
+              </button>
+            )}
+            <button type="button" className="xek-duel-btn is-heal" disabled={busy} onClick={() => answer(false)}>
+              {duel.incoming ? 'Rechazar' : 'Cancelar reto'}
+            </button>
+          </div>
+        </section>
+      </main>
+    )
   }
 
-  const rivalName = duel.rival?.playerName ?? 'tu rival'
+  const me = duel.me
+  const rival = duel.rivalFighter
+  const active = duel.status === 'ACTIVE'
+  const left = active ? Math.max(0, Math.ceil((Date.parse(duel.turnDeadline) - (now + clockOffset)) / 1000)) : 0
+  const chosen = duel.myAction != null
+  const lastTurn = duel.turns[duel.turns.length - 1]
+  const tired = me.stamina < me.attackStaminaCost
+
+  let chip = `Tu turno, ${me.name}`
+  if (!active) chip = 'Duelo terminado'
+  else if (chosen) chip = rival.actionChosen ? 'Resolviendo turno…' : `Esperando a ${rivalName}`
 
   return (
-    <main className="challenges-page duel-page">
-      <Link to="/friends" className="friends-back">← Amigos</Link>
-      <header className="challenges-header duel-header">
-        <div>
-          <h1>Duelo contra {rivalName}</h1>
-          <p>Mismas reglas que contra monstruos · 3 pociones de duelo cada uno · sin apuestas.</p>
-        </div>
+    <main className="xek-duel">
+      <header className="xek-duel-banner" aria-hidden="true">
+        <BannerHead fighter={me} side="me" />
+        <BannerHead fighter={rival} side="rival" />
+        <span className="xek-duel-banner-stripe" />
       </header>
 
-      {actionError && <p className="challenges-error duel-error" role="alert">{actionError}</p>}
+      <div className="xek-duel-topbar">
+        <Link to="/friends" className="xek-duel-back" aria-label="Volver a amigos">‹</Link>
+        <span className="xek-duel-turnno">Turno {Math.min(duel.turn + (active ? 1 : 0), duel.maxTurns)}/{duel.maxTurns}</span>
+        <span className={`xek-duel-chip${!active ? ' is-done' : chosen ? ' is-waiting' : ''}`}>
+          {chip}
+          {active && <b className={left <= 5 ? 'is-urgent' : ''}> · {left}s</b>}
+        </span>
+      </div>
 
-      {duel.status === 'PENDING' && (
-        <section className="duel-panel duel-pending">
-          {duel.incoming ? (
-            <>
-              <p><b>{rivalName}</b> te ha retado a un duelo. Se usarán vuestras estadísticas y equipo de este momento.</p>
-              <div className="duel-pending-actions">
-                <button type="button" className="challenges-primary-button" disabled={busy} onClick={() => answer(true)}>Aceptar duelo</button>
-                <button type="button" className="friends-secondary-button" disabled={busy} onClick={() => answer(false)}>Rechazar</button>
-              </div>
-            </>
-          ) : (
-            <>
-              <p>Esperando a que <b>{rivalName}</b> acepte el reto. No hace falta que estés conectado: podrás ver el resultado y el registro de turnos cuando termine.</p>
-              <div className="duel-pending-actions">
-                <button type="button" className="friends-secondary-button" disabled={busy} onClick={() => answer(false)}>Cancelar reto</button>
-              </div>
-            </>
-          )}
-        </section>
-      )}
+      <section className="xek-duel-arena">
+        <StatCard fighter={rival} side="rival" />
+        <Sprite fighter={rival} side="rival" />
+        <Sprite fighter={me} side="me" />
+        <StatCard fighter={me} side="me" />
+        <div className="xek-duel-hill" aria-hidden="true" />
+      </section>
 
-      {duel.me && duel.rivalFighter && (
-        <>
-          <section className="duel-arena">
-            <TurnBanner duel={duel} now={now} offset={clockOffset} rivalName={rivalName} />
-            <div className="duel-fighters">
-              <FighterCard fighter={duel.me} label="Tú" />
-              <div className="duel-vs">VS</div>
-              <FighterCard fighter={duel.rivalFighter} label="Rival" />
+      <section className="xek-duel-controls">
+        {actionError && <p className="xek-duel-error" role="alert">{actionError}</p>}
+        {lastTurn && (
+          <button type="button" className="xek-duel-last" onClick={() => setLogOpen(true)}>
+            <b>Turno {lastTurn.turn}</b>
+            <span className="xek-duel-last-line">{lastTurn.lines[0]}</span>
+            <span className="xek-duel-last-more">Registro ›</span>
+          </button>
+        )}
+        {active ? (
+          <>
+            <div className="xek-duel-row">
+              <button
+                type="button"
+                className={`xek-duel-btn is-defend${duel.myAction === 'DEFEND' ? ' is-chosen' : ''}`}
+                disabled={busy || chosen}
+                onClick={() => act('DEFEND')}
+              >
+                Defender
+              </button>
+              <button
+                type="button"
+                className={`xek-duel-btn is-heal${duel.myAction === 'HEAL' ? ' is-chosen' : ''}`}
+                disabled={busy || chosen || me.potionsLeft < 1}
+                onClick={() => act('HEAL')}
+              >
+                Curar x{me.potionsLeft}
+              </button>
             </div>
-          </section>
-
-          <div className="duel-bottom">
-            {duel.status === 'ACTIVE' && (
-              <section className="duel-panel">
-                <h2>Elige tu acción</h2>
-                <div className="duel-actions">
-                  {['ATTACK', 'DEFEND', 'HEAL'].map((action) => {
-                    const noPotions = action === 'HEAL' && duel.me.potionsLeft < 1
-                    const tired = action === 'ATTACK' && duel.me.stamina < duel.me.attackStaminaCost
-                    return (
-                      <button
-                        key={action}
-                        type="button"
-                        className={`duel-action is-${action.toLowerCase()}${duel.myAction === action ? ' is-chosen' : ''}`}
-                        disabled={busy || duel.myAction != null || noPotions}
-                        onClick={() => act(action)}
-                        title={tired ? 'Estamina insuficiente: el ataque fallará' : undefined}
-                      >
-                        {ACTION_LABELS[action]}
-                        {action === 'HEAL' && <small> {duel.me.potionsLeft}/3</small>}
-                        {tired && <small> ⚠️</small>}
-                      </button>
-                    )
-                  })}
-                </div>
-                <p className="friends-muted duel-hint">
-                  {duel.myAction
-                    ? `Has elegido ${ACTION_NAMES[duel.myAction]}. ${duel.rivalFighter.actionChosen ? 'Resolviendo el turno…' : `Esperando a ${rivalName}…`}`
-                    : 'Si no eliges antes de que acabe el tiempo, atacarás automáticamente.'}
-                </p>
-              </section>
-            )}
-
-            {duel.status === 'FINISHED' && (
-              <section className="duel-panel duel-result">
-                <div className="duel-result-icon">{RESULT[duel.outcome].icon}</div>
-                <h2>{RESULT[duel.outcome].title.replace('{rival}', rivalName)}</h2>
-                <p>{RESULT[duel.outcome].text}</p>
-                <p className="friends-muted">Duelo de {duel.turn} {duel.turn === 1 ? 'turno' : 'turnos'}. No se ha apostado oro ni objetos.</p>
-                {duel.rival && (
-                  <button type="button" className="challenges-primary-button" disabled={busy} onClick={rematch}>
-                    {duel.outcome === 'LOST' ? 'Pedir revancha' : 'Volver a retar'}
-                  </button>
-                )}
-              </section>
-            )}
-
-            <section className="duel-panel duel-log">
-              <h2>Registro de turnos</h2>
-              {duel.turns.length === 0 ? (
-                <p className="friends-muted">Aún no se ha jugado ningún turno.</p>
-              ) : (
-                <ol ref={logEnd}>
-                  {duel.turns.map((turn) => (
-                    <li key={turn.turn}>
-                      <b>Turno {turn.turn}</b>
-                      {turn.lines.map((line, index) => (
-                        <p key={index}>{line}</p>
-                      ))}
-                    </li>
-                  ))}
-                </ol>
+            <button
+              type="button"
+              className={`xek-duel-btn is-attack${duel.myAction === 'ATTACK' ? ' is-chosen' : ''}`}
+              disabled={busy || chosen}
+              onClick={() => act('ATTACK')}
+              title={tired ? 'Estamina insuficiente: el ataque fallará' : undefined}
+            >
+              Atacar{tired ? ' ⚠️' : ''}
+            </button>
+            <p className="xek-duel-hint">
+              {chosen
+                ? `Has elegido ${ACTION_NAMES[duel.myAction]}.`
+                : `Si no eliges en ${left}s, atacarás automáticamente.`}
+            </p>
+          </>
+        ) : (
+          <div className="xek-duel-result">
+            <span className="xek-duel-result-icon" aria-hidden="true">{RESULT[duel.outcome]?.icon}</span>
+            <div>
+              <h2>{RESULT[duel.outcome]?.title.replace('{rival}', rivalName)}</h2>
+              <p>{RESULT[duel.outcome]?.text}</p>
+            </div>
+            <div className="xek-duel-row">
+              <button type="button" className="xek-duel-btn is-heal" onClick={() => setLogOpen(true)}>
+                Ver registro
+              </button>
+              {duel.rival && (
+                <button type="button" className="xek-duel-btn is-defend" disabled={busy} onClick={rematch}>
+                  {duel.outcome === 'LOST' ? 'Revancha' : 'Volver a retar'}
+                </button>
               )}
-            </section>
+            </div>
           </div>
-        </>
+        )}
+      </section>
+
+      {logOpen && (
+        <SheetOverlay titleId="duel-log-title" sheetClassName="is-duel-log" onClose={() => setLogOpen(false)}>
+          <header className="xek-sheet-head">
+            <div>
+              <h2 id="duel-log-title">Registro de turnos</h2>
+              <p className="xek-sheet-sub">{me.name} contra {rival.name}</p>
+            </div>
+            <button type="button" className="xek-sheet-close" onClick={() => setLogOpen(false)} aria-label="Cerrar">×</button>
+          </header>
+          {duel.turns.length === 0 ? (
+            <p className="xek-duel-note">Aún no se ha jugado ningún turno.</p>
+          ) : (
+            <ol className="xek-duel-log" ref={logEnd}>
+              {duel.turns.map((turn) => (
+                <li key={turn.turn}>
+                  <b>Turno {turn.turn}</b>
+                  {turn.lines.map((line, index) => (
+                    <p key={index}>{line}</p>
+                  ))}
+                </li>
+              ))}
+            </ol>
+          )}
+        </SheetOverlay>
       )}
     </main>
   )
 }
 
-function TurnBanner({ duel, now, offset, rivalName }) {
-  if (duel.status === 'FINISHED') {
-    return <div className="duel-turn is-finished">Duelo terminado</div>
-  }
-  const left = Math.max(0, Math.ceil((Date.parse(duel.turnDeadline) - (now + offset)) / 1000))
+function BannerHead({ fighter, side }) {
+  const body = bodyOf(fighter)
+  const [fx, fy] = FACE_POINT[body.name] ?? [0.5, 0.3]
   return (
-    <div className="duel-turn">
-      <span>Turno {duel.turn + 1} de {duel.maxTurns}</span>
-      <span className={`duel-countdown${left <= 5 ? ' is-urgent' : ''}`} aria-live="off">⏱ {left}s</span>
-      <span>{duel.rivalFighter.actionChosen ? `${rivalName} ya ha elegido` : `${rivalName} está eligiendo…`}</span>
+    <span className={`xek-duel-banner-head is-${side}`}>
+      <img src={body.src} alt="" style={{ '--fx': side === 'rival' ? 1 - fx : fx, '--fy': fy }} />
+    </span>
+  )
+}
+
+function Sprite({ fighter, side }) {
+  const body = bodyOf(fighter)
+  return (
+    <div className={`xek-duel-sprite is-${side}${fighter.hp <= 0 ? ' is-down' : ''}${fighter.actionChosen && side === 'rival' ? ' is-ready' : ''}`}>
+      <span className="xek-duel-shadow" aria-hidden="true" />
+      <img src={body.src} alt={`${fighter.name}, ${body.name}`} />
+      {side === 'rival' && fighter.actionChosen && <span className="xek-duel-ready">¡Listo!</span>}
     </div>
   )
 }
 
-function Bar({ value, max, kind }) {
+function Bar({ label, value, max, low }) {
   const percent = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0
   return (
-    <div className="duel-bar">
-      <div className="duel-bar-label">
-        <span>{kind === 'hp' ? 'Vida' : 'Estamina'}</span>
-        <span>{Math.max(0, value)} / {max}</span>
-      </div>
-      <div className="duel-bar-track">
-        <div className={`duel-bar-fill is-${kind}`} style={{ width: `${percent}%` }} />
+    <div className="xek-duel-bar">
+      <span>{label}</span>
+      <span>{Math.max(0, value)}</span>
+      <div className="xek-duel-track">
+        <div className={`xek-duel-fill${low && percent <= 30 ? ' is-low' : ''}`} style={{ width: `${percent}%` }} />
       </div>
     </div>
   )
 }
 
-function FighterCard({ fighter, label }) {
+function StatCard({ fighter, side }) {
   return (
-    <div className={`duel-fighter${fighter.hp <= 0 ? ' is-down' : ''}`}>
-      <div className="duel-fighter-head">
-        <img src={PLAYER_IMAGES[fighter.playerClass] ?? warriorImg} alt="" />
-        <div>
-          <span className="duel-fighter-label">{label}</span>
-          <strong>{fighter.name}</strong>
-          <span className="friends-muted">Nivel {fighter.level}</span>
-          <span className="duel-passive" title={fighter.passiveDescription}>✨ {fighter.passive}</span>
-        </div>
+    <div className={`xek-duel-stats is-${side}`}>
+      <div className="xek-duel-card" title={`${fighter.passive}: ${fighter.passiveDescription}`}>
+        <Bar label="Hp" value={fighter.hp} max={fighter.maxHp} low />
+        <Bar label="Estamina" value={fighter.stamina} max={fighter.maxStamina} />
       </div>
-      <Bar value={fighter.hp} max={fighter.maxHp} kind="hp" />
-      <Bar value={fighter.stamina} max={fighter.maxStamina} kind="stamina" />
-      <div className="duel-stats">
-        <span>💪 {fighter.strength}</span>
-        <span>⚡ {fighter.speed}</span>
-        <span>📖 {fighter.wisdom}</span>
-        <span>🧪 {fighter.potionsLeft}/3</span>
-      </div>
+      <p className="xek-duel-name">
+        <b>{fighter.name}</b>
+        <span>Nivel {fighter.level} · 🧪 {fighter.potionsLeft}</span>
+      </p>
     </div>
   )
 }
