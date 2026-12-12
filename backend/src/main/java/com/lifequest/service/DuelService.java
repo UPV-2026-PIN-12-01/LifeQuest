@@ -334,7 +334,16 @@ public class DuelService {
 
 	private static DuelSummaryDto summary(Duel duel, Long userId, FriendSummaryDto rival) {
 		return new DuelSummaryDto(duel.getId(), duel.getStatus().name(), rival, isIncoming(duel, userId),
-				outcome(duel, userId), duel.getTurn(), text(duel.getCreatedAt()), text(duel.getFinishedAt()));
+				outcome(duel, userId), duel.getTurn(), text(duel.getCreatedAt()), text(duel.getFinishedAt()),
+				isAwaiting(duel, userId));
+	}
+
+	private static boolean isAwaiting(Duel duel, Long userId) {
+		if (duel.getStatus() != DuelStatus.ACTIVE || duel.getState() == null) {
+			return false;
+		}
+		DuelFighter me = duel.getState().fighter(userId);
+		return me != null && me.getPendingAction() == null;
 	}
 
 	private static boolean isIncoming(Duel duel, Long userId) {

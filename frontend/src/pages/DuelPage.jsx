@@ -58,7 +58,8 @@ export default function DuelPage() {
 
   const turnCount = duel?.turns.length ?? 0
   useEffect(() => {
-    logEnd.current?.scrollIntoView({ block: 'nearest' })
+    // Scroll only the log box, not the page, so the action buttons stay in view.
+    if (logEnd.current) logEnd.current.scrollTop = logEnd.current.scrollHeight
   }, [turnCount])
 
   async function act(action) {
@@ -82,7 +83,7 @@ export default function DuelPage() {
         receive(await acceptDuel(duelId))
       } else {
         await deleteDuel(duelId)
-        navigate('/social?tab=friends')
+        navigate('/friends')
       }
     } catch {
       setActionError('Este reto ya no está disponible.')
@@ -110,7 +111,7 @@ export default function DuelPage() {
   if (loadError && !duel) {
     return (
       <main className="challenges-page duel-page">
-        <Link to="/social?tab=friends" className="friends-back">← Amigos</Link>
+        <Link to="/friends" className="friends-back">← Amigos</Link>
         <p className="challenges-error" role="alert">
           {loadError.status === 404 ? 'Este duelo no existe o no es tuyo.' : 'No se pudo cargar el duelo.'}
         </p>
@@ -126,7 +127,7 @@ export default function DuelPage() {
 
   return (
     <main className="challenges-page duel-page">
-      <Link to="/social?tab=friends" className="friends-back">← Amigos</Link>
+      <Link to="/friends" className="friends-back">← Amigos</Link>
       <header className="challenges-header duel-header">
         <div>
           <h1>Duelo contra {rivalName}</h1>
@@ -219,7 +220,7 @@ export default function DuelPage() {
               {duel.turns.length === 0 ? (
                 <p className="friends-muted">Aún no se ha jugado ningún turno.</p>
               ) : (
-                <ol>
+                <ol ref={logEnd}>
                   {duel.turns.map((turn) => (
                     <li key={turn.turn}>
                       <b>Turno {turn.turn}</b>
@@ -230,7 +231,6 @@ export default function DuelPage() {
                   ))}
                 </ol>
               )}
-              <div ref={logEnd} />
             </section>
           </div>
         </>

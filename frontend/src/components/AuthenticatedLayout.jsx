@@ -6,6 +6,8 @@ import { clearSession } from '../services/session.js'
 import { getPlayerProfile } from '../services/player.js'
 import { DEFAULT_PLAYER_CLASS } from '../utils/playerClasses.js'
 import { getActiveBattles } from '../services/battle.js'
+import useDuelNotifications from '../hooks/useDuelNotifications.js'
+import DuelToasts from './DuelToasts.jsx'
 
 const EMPTY_PLAYER = {
   username: '',
@@ -29,6 +31,7 @@ export default function AuthenticatedLayout() {
   const [hasActiveBattles, setHasActiveBattles] = useState(false)
   const [profileError, setProfileError] = useState(null)
   const [rewardToast, setRewardToast] = useState(null)
+  const duelAlerts = useDuelNotifications(player.username || null)
 
   const notifyReward = useCallback((reward) => {
     const xp = reward?.xp
@@ -114,6 +117,7 @@ export default function AuthenticatedLayout() {
           <Outlet context={{ player, refreshPlayer, onLogout: handleLogout, notifyReward, hasActiveBattles }} />
         </div>
         <PhoneTabBar />
+        <DuelToasts toasts={duelAlerts.toasts} onOpen={duelAlerts.open} onDismiss={duelAlerts.dismiss} />
       </div>
       {rewardToast && (
         <div

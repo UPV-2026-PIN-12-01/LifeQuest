@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import AvatarDisplay from '../components/AvatarDisplay.jsx'
 import {
   acceptFriendRequest,
@@ -8,7 +8,9 @@ import {
   searchPlayers,
   sendFriendRequest,
 } from '../services/friends.js'
+import { acceptDuel, challengeFriend, deleteDuel, getDuels } from '../services/duels.js'
 import { playerAvatar } from '../utils/playerClasses.js'
+import FriendsInboxSheet from '../components/social/FriendsInboxSheet.jsx'
 import atras from '../assets/xek/ranking/atras.svg'
 import ellipse31 from '../assets/xek/ranking/ellipse31.png'
 import ellipse32 from '../assets/xek/ranking/ellipse32.png'
@@ -51,6 +53,8 @@ const BOARD_FRIENDS = [
   },
 ]
 
+const NO_DUELS = { incoming: [], outgoing: [], active: [], recent: [] }
+
 function friendDetail(player) {
   return `Nivel ${player.level} · ${player.playerClass}`
 }
@@ -60,8 +64,58 @@ export default function FriendsPage() {
   const [overview, setOverview] = useState({ friends: [], incoming: [], outgoing: [] })
   const [query, setQuery] = useState('')
   const [hits, setHits] = useState([])
-  const [inboxOpen, setInboxOpen] = useState(false)
+  // null, 'duels' or 'requests': which tab of the bottom sheet is open. ?panel=duels opens it (duel alerts link here).
+  const [searchParams] = useSearchParams()
+  const [sheetTab, setSheetTab] = useState(() =>
+    ['duels', 'requests'].includes(searchParams.get('panel')) ? searchParams.get('panel') : null)
+  const [duels, setDuels] = useState(NO_DUELS)
+  const [duelBusyId, setDuelBusyId] = useState(null)
+  const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
+
+  // Duels load on their own so a duel error never hides the friends list.
+  function reloadDuels() {
+    return getDuels().then(setDuels).catch(() => setDuels(NO_DUELS))
+  }
+
+  useEffect(() => {
+    reloadDuels()
+  }, [])
+
+  async function challenge(friend) {
+    setDuelBusyId(`friend-${friend.userId}`)
+    setError('')
+    setNotice('')
+    try {
+      await challengeFriend(friend.userId)
+      setNotice(`Has retado a ${friend.playerName}. El duelo empieza cuando acepte.`)
+    } catch (requestError) {
+      setError(requestError.status === 409
+        ? `Ya tienes un duelo pendiente o en curso con ${friend.playerName}.`
+        : 'No se pudo enviar el reto.')
+    } finally {
+      setDuelBusyId(null)
+      reloadDuels()
+    }
+  }
+
+  async function answerDuel(duelId, action) {
+    setDuelBusyId(duelId)
+    setError('')
+    try {
+      if (action === 'accept') {
+        await acceptDuel(duelId)
+        navigate(`/duels/${duelId}`)
+        return
+      }
+      await deleteDuel(duelId)
+    } catch {
+      setError('Ese reto ya no está disponible.')
+    } finally {
+      setDuelBusyId(null)
+      reloadDuels()
+    }
+  }
 
   async function reload() {
     const data = await getFriends()
@@ -118,15 +172,23 @@ export default function FriendsPage() {
     }
   }
 
-  async function accept(id) {
-    await acceptFriendRequest(id)
-    await reload()
+  async function answerRequest(id, accept) {
+    setDuelBusyId(`req-${id}`)
+    try {
+      await (accept ? acceptFriendRequest(id) : deleteFriendRequest(id))
+      await reload()
+    } catch {
+      setError('Esa solicitud ya no está disponible.')
+    } finally {
+      setDuelBusyId(null)
+    }
   }
 
-  async function reject(id) {
-    await deleteFriendRequest(id)
-    await reload()
-  }
+  // Friends with a pending or running duel cannot be challenged again until it ends.
+  const openDuelRivals = new Set(
+    [...duels.incoming, ...duels.outgoing, ...duels.active].map((duel) => duel.rival?.userId),
+  )
+  const pendingDuels = duels.incoming.length + duels.active.length
 
   const friends = overview.friends
   const incoming = overview.incoming
@@ -141,14 +203,19 @@ export default function FriendsPage() {
           avatar: playerAvatar(friend),
           online: false,
           href: `/friends/${friend.userId}`,
+          friend,
         }))
       : BOARD_FRIENDS
 
+  const listRows = showingHits ? hits.length : boardRows.length
+  // Artboard height in Figma px: just tall enough for the list, so the dock
+  // below never leaves an empty gap or hides the last friend.
+  const artHeight = Math.max(560, 212 + listRows * 91 + 8)
+
   return (
     <div className="xek-friends">
-      <div className="xek-friends-scale">
+      <div className="xek-friends-scale" style={{ '--art-h': artHeight }}>
         <div className="xek-friends-art">
-          <div className="xek-friends-wave" aria-hidden="true" />
           <button
             type="button"
             className="xek-friends-back"
@@ -175,6 +242,7 @@ export default function FriendsPage() {
             <button type="submit">Buscar</button>
           </form>
           {error ? <p className="xek-friends-error">{error}</p> : null}
+          {!error && notice ? <p className="xek-friends-error is-notice" role="status">{notice}</p> : null}
           <div className="xek-friends-heading">
             <p>Amigos</p>
             <p>
@@ -220,43 +288,58 @@ export default function FriendsPage() {
                     {row.pts ? <span className="xek-friends-pts">{row.pts}</span> : null}
                   </>
                 )
+                const inDuel = row.friend && openDuelRivals.has(row.userId)
                 return (
                   <li key={row.userId}>
                     {row.href ? <Link to={row.href}>{body}</Link> : body}
+                    {row.friend ? (
+                      <button
+                        type="button"
+                        className="xek-friends-add xek-friends-duel"
+                        disabled={inDuel || duelBusyId === `friend-${row.userId}`}
+                        title={inDuel ? 'Ya tenéis un duelo pendiente o en curso' : `Retar a ${row.playerName} a un duelo`}
+                        onClick={() => challenge(row.friend)}
+                      >
+                        {inDuel ? '⚔️ En duelo' : '⚔️ Retar'}
+                      </button>
+                    ) : null}
                   </li>
                 )
               })}
             </ul>
           )}
-          <button
-            type="button"
-            className="xek-friends-requests"
-            onClick={() => setInboxOpen((open) => !open)}
-          >
-            <p>Solicitudes de amistad</p>
-            <p>
-              {incoming.length} {incoming.length === 1 ? 'pendiente' : 'pendientes'}
-            </p>
-          </button>
-          {inboxOpen ? (
-            <div className="xek-friends-inbox">
-              {incoming.length === 0 ? (
-                <p>No hay solicitudes nuevas.</p>
-              ) : (
-                incoming.map((request) => (
-                  <p key={request.id}>
-                    {request.player?.playerName}
-                    <button type="button" onClick={() => accept(request.id)}>
-                      Aceptar
-                    </button>
-                    <button type="button" onClick={() => reject(request.id)}>
-                      Rechazar
-                    </button>
-                  </p>
-                ))
-              )}
-            </div>
+          {sheetTab ? (
+            <FriendsInboxSheet
+              tab={sheetTab}
+              onTab={setSheetTab}
+              onClose={() => setSheetTab(null)}
+              duels={duels}
+              requests={{ incoming, outgoing: overview.outgoing }}
+              busyId={duelBusyId}
+              onDuel={answerDuel}
+              onRequest={answerRequest}
+            />
           ) : null}
+        </div>
+      </div>
+      <div className="xek-friends-dock">
+        <div className="xek-friends-tiles">
+          <button type="button" className="xek-friends-tile" onClick={() => setSheetTab('duels')}>
+            <span className="xek-friends-tile-icon" aria-hidden="true">⚔️</span>
+            <span className="xek-friends-tile-title">Duelos</span>
+            <span className="xek-friends-tile-sub">
+              {pendingDuels > 0 ? `${pendingDuels} por jugar` : 'Reta a un amigo'}
+            </span>
+            {pendingDuels > 0 ? <span className="xek-friends-tile-badge">{pendingDuels}</span> : null}
+          </button>
+          <button type="button" className="xek-friends-tile" onClick={() => setSheetTab('requests')}>
+            <span className="xek-friends-tile-icon" aria-hidden="true">✉️</span>
+            <span className="xek-friends-tile-title">Solicitudes</span>
+            <span className="xek-friends-tile-sub">
+              {incoming.length} {incoming.length === 1 ? 'pendiente' : 'pendientes'}
+            </span>
+            {incoming.length > 0 ? <span className="xek-friends-tile-badge">{incoming.length}</span> : null}
+          </button>
         </div>
       </div>
     </div>
