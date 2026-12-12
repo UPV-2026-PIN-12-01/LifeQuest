@@ -5,6 +5,8 @@
   height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
   background: #fff;
   font-family: 'Instrument Sans', system-ui, sans-serif;
   font-variation-settings: 'wdth' 100;
@@ -12,8 +14,9 @@
 }
 
 .xek-friends-scale {
+  flex: 0 0 auto;
   width: var(--phone-width);
-  height: calc(887 / 402 * var(--phone-width));
+  height: calc(var(--art-h, 887) / 402 * var(--phone-width));
   overflow: hidden;
   background: #fff;
 }
@@ -26,28 +29,6 @@
   background: #fff;
   transform: scale(calc(var(--phone-width) / 402px));
   transform-origin: top left;
-}
-
-.xek-friends-wave {
-  position: absolute;
-  left: -70px;
-  top: 490px;
-  z-index: 1;
-  width: 640px;
-  height: 640px;
-  pointer-events: none;
-  background: #4b6dfe;
-  border-radius: 50%;
-}
-
-.xek-friends-wave::after {
-  content: '';
-  position: absolute;
-  left: 70px;
-  top: 250px;
-  width: 402px;
-  height: 220px;
-  background: #4b6dfe;
 }
 
 .xek-friends-back {
@@ -276,75 +257,112 @@
   cursor: pointer;
 }
 
-.xek-friends-requests {
-  position: absolute;
-  left: 195px;
-  top: 656px;
-  z-index: 3;
-  width: 188px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #fff;
-  text-align: right;
-  cursor: pointer;
+/* Friend duels: "Retar" pill on each friend row. */
+.xek-friends-duel {
+  z-index: 2;
 }
 
-.xek-friends-requests p {
-  margin: 0;
+.xek-friends-duel:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
 
-.xek-friends-requests p:first-child {
-  font-size: 20px;
-  font-weight: 600;
-  line-height: normal;
-  text-align: right;
-}
-
-.xek-friends-requests p:last-child {
-  position: absolute;
-  left: 94px;
-  top: 52px;
-  width: 100px;
-  font-size: 16px;
-  font-weight: 400;
-  line-height: normal;
-  text-align: left;
-}
-
-.xek-friends-inbox {
-  position: absolute;
-  left: 16px;
-  top: 520px;
-  z-index: 5;
-  width: 370px;
-  padding: 16px 18px;
-  border-radius: 20px;
-  background: #060071;
-  color: #fff;
-  font-size: 14px;
-}
-
-.xek-friends-inbox p {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 0 0 8px;
-}
-
-.xek-friends-inbox p:last-child {
-  margin-bottom: 0;
-}
-
-.xek-friends-inbox button {
-  padding: 4px 10px;
-  border: 0;
-  border-radius: 16px;
-  background: #fff38c;
+.xek-friends-error.is-notice {
   color: #060071;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
+}
+
+
+/* Duelos / Solicitudes: two equal tiles on the blue wave (Figma colors: #060071 ink, #bad3ff, #ff9924 accent). */
+/* Blue dock with the two tiles: always pinned to the real bottom of the
+   screen, just above the tab bar, whatever the phone height. */
+.xek-friends-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding: 20px 16px calc(var(--phone-tab-reserve) + 10px);
+  background: #4b6dfe;
+  border-radius: 32px 32px 0 0;
+}
+
+.xek-friends-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.xek-friends-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 112px;
+  padding: 16px;
+  border: 0;
+  border-radius: 24px;
+  background: #fff;
+  color: #060071;
+  font-family: inherit;
+  text-align: left;
+  box-shadow: 0 8px 20px rgba(6, 0, 113, 0.18);
   cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.xek-friends-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(6, 0, 113, 0.24);
+}
+
+.xek-friends-tile:focus-visible {
+  outline: 3px solid #fff38c;
+  outline-offset: 3px;
+}
+
+.xek-friends-tile-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: #bad3ff;
+  font-size: 20px;
+}
+
+.xek-friends-tile-title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.xek-friends-tile-sub {
+  color: #697cbd;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.xek-friends-tile-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 12px;
+  background: #ff9924;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 24px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xek-friends-tile {
+    transition: none;
+  }
 }

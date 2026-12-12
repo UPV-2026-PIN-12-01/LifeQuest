@@ -259,6 +259,18 @@ class DuelServiceTest {
 		assertThat(forAna.incoming()).isEmpty();
 	}
 
+	@Test
+	void overviewSaysWhenTheActiveDuelIsWaitingForYou() {
+		activeDuel();
+		Duel duel = duelRepository.findByIdForUpdate(10L).orElseThrow();
+		when(duelRepository.findByUserAndStatusIn(any(), any())).thenReturn(List.of(duel));
+		when(duelRepository.findFinishedByUser(any(), any())).thenReturn(List.of());
+		service.act(ANA, 10L, "DEFEND");
+
+		assertThat(service.overview(ANA).active().get(0).awaitingMe()).isFalse();
+		assertThat(service.overview(BRUNO).active().get(0).awaitingMe()).isTrue();
+	}
+
 	private Duel pendingDuel() {
 		Duel duel = new Duel();
 		duel.setId(10L);

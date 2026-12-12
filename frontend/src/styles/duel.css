@@ -1,4 +1,15 @@
-/* Friend duel page (/duels/:id). */
+/* Friend duel page (/duels/:id). Always one column: the app now renders inside the phone frame. */
+.duel-page {
+  height: 100%;
+  overflow-y: auto;
+  padding: 16px 14px 120px;
+  box-sizing: border-box;
+}
+
+.duel-page .challenges-header h1 {
+  font-size: 1.6rem;
+}
+
 .duel-page .challenges-header,
 .duel-arena,
 .duel-bottom,
@@ -52,12 +63,13 @@
 
 .duel-fighters {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 16px;
+  gap: 10px;
 }
 
 .duel-vs {
+  text-align: center;
   color: white;
   font-size: 1.5rem;
   font-weight: 900;
@@ -163,9 +175,9 @@
 
 .duel-bottom {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: 20px;
+  gap: 16px;
 }
 
 .duel-panel {
@@ -250,9 +262,7 @@
   margin: 0 0 12px;
 }
 
-.duel-log {
-  grid-row: span 2;
-}
+
 
 .duel-log ol {
   display: grid;
@@ -278,19 +288,4 @@
   margin: 4px 0 0;
   color: var(--lq-ink);
   font-size: 0.85rem;
-}
-
-@media (max-width: 760px) {
-  .duel-fighters,
-  .duel-bottom {
-    grid-template-columns: 1fr;
-  }
-
-  .duel-vs {
-    text-align: center;
-  }
-
-  .duel-log {
-    grid-row: auto;
-  }
 }
