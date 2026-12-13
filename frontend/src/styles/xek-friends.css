@@ -98,7 +98,7 @@
   left: 16px;
   top: 148px;
   z-index: 3;
-  width: 170px;
+  width: 180px;
 }
 
 .xek-friends-heading p {
@@ -131,17 +131,41 @@
 
 .xek-friends-search {
   position: absolute;
-  left: 16px;
-  top: 900px;
-  z-index: 1;
-  display: flex;
-  gap: 8px;
-  width: 370px;
+  left: 200px;
+  top: 152px;
+  z-index: 3;
+  width: 186px;
+  margin: 0;
 }
 
-.xek-friends-search input,
-.xek-friends-search button {
+/* Same outlined pill as the search on the Ranking screen, in navy on white. */
+.xek-friends-search input {
+  display: block;
+  width: 100%;
+  height: 33px;
+  margin: 0;
+  padding: 8px 16px 9px;
+  border: 1px solid #060071;
+  border-radius: 30px;
+  background: transparent;
+  color: #060071;
   font: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.xek-friends-search input::placeholder {
+  color: #060071;
+  opacity: 0.7;
+}
+
+.xek-friends-search button {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
 }
 
 .xek-friends-empty {
@@ -213,9 +237,22 @@
 .xek-friends-copy {
   position: absolute;
   left: 82px;
+  right: 110px;
   top: 20px;
   display: flex;
   flex-direction: column;
+}
+
+.xek-friends-name,
+.xek-friends-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xek-friends-add:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
 
 .xek-friends-name {
@@ -257,9 +294,42 @@
   cursor: pointer;
 }
 
-/* Friend duels: "Retar" pill on each friend row. */
+/* Friends board: same rows as the global ranking (xek-ranking.css), ordered by XP.
+   Friend rows stack the XP over a small "Retar" pill on the right. */
+.xek-ranking-list.xek-friends-board {
+  left: 16px;
+  top: 212px;
+}
+
+.xek-friends-board a {
+  display: block;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.xek-friends-board li.has-duel .xek-ranking-list-pts {
+  top: 10px;
+  font-size: 15px;
+}
+
 .xek-friends-duel {
+  position: absolute;
+  right: 14px;
+  top: 37px;
   z-index: 2;
+  height: 27px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 20px;
+  background: #060071;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 27px;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
 .xek-friends-duel:disabled {

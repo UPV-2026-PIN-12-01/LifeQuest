@@ -13,7 +13,8 @@
 
 .xek-ranking-scale {
   width: var(--phone-width);
-  height: calc(1531 / 402 * var(--phone-width));
+  /* --art-h: artboard height in Figma px, set by the page so the list always fits. */
+  height: calc(var(--art-h, 1531) / 402 * var(--phone-width));
   overflow: hidden;
   background: #4b6dfe;
 }
@@ -21,7 +22,7 @@
 .xek-ranking-art {
   position: relative;
   width: 402px;
-  height: 1531px;
+  height: calc(var(--art-h, 1531) * 1px);
   overflow: hidden;
   background: #fff;
   transform: scale(calc(var(--phone-width) / 402px));
@@ -33,7 +34,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 870px;
+  top: 830px;
   bottom: 0;
   background: #4b6dfe;
 }
@@ -41,7 +42,7 @@
 .xek-ranking-pradera {
   position: absolute;
   left: -10px;
-  top: 745px;
+  top: 705px;
   z-index: 1;
   display: block;
   width: 424px;
@@ -192,9 +193,11 @@
 .xek-podium-level,
 .xek-podium-pts {
   position: absolute;
-  left: 4px;
-  right: 4px;
+  left: 6px;
+  right: 6px;
   margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -258,22 +261,29 @@
 
 .xek-ranking-you-name {
   left: 19px;
-  top: 17px;
-  width: 180px;
+  top: 14px;
+  width: 250px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 20px;
   font-weight: 600;
 }
 
 .xek-ranking-you-meta {
   left: 19px;
-  top: 41px;
+  top: 42px;
   font-size: 13px;
 }
 
 .xek-ranking-you-top {
-  left: 308px;
-  top: 10px;
+  right: 12px;
+  top: 14px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: rgba(6, 0, 113, 0.18);
   font-size: 13px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -290,23 +300,27 @@
 
 .xek-ranking-you-bar span {
   display: block;
-  width: 312px;
+  width: 0;
   height: 12px;
   border-radius: 34px;
   background: #060071;
+  transition: width 0.4s ease;
 }
 
 .xek-ranking-you-hint {
   left: 19px;
   top: 90px;
+  width: 240px;
+  overflow: hidden;
   font-size: 13px;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .xek-ranking-you-label {
-  left: 270px;
+  right: 12px;
   top: 97px;
-  width: 86px;
+  width: 100px;
   color: #fff38c;
   font-size: 16px;
   font-weight: 600;
@@ -316,9 +330,9 @@
 }
 
 .xek-ranking-you-rank {
-  left: 270px;
+  right: 12px;
   top: 121px;
-  width: 86px;
+  width: 140px;
   color: #fff38c;
   font-size: 40px;
   font-weight: 600;
@@ -330,7 +344,7 @@
 .xek-ranking-search {
   position: absolute;
   left: 178px;
-  top: 801px;
+  top: 761px;
   z-index: 3;
   display: flex;
   align-items: center;
@@ -357,9 +371,9 @@
 .xek-ranking-found {
   position: absolute;
   left: 29px;
-  top: 866px;
+  top: 826px;
   z-index: 3;
-  width: 188px;
+  width: 340px;
   color: #fff;
 }
 
@@ -379,7 +393,7 @@
 .xek-ranking-list {
   position: absolute;
   left: 17px;
-  top: 934px;
+  top: 894px;
   z-index: 3;
   display: flex;
   flex-direction: column;
@@ -397,12 +411,22 @@
   background: #fff38c;
 }
 
+.xek-ranking-list li.is-me {
+  background: #ff9924;
+  color: #fff;
+}
+
+.xek-ranking-list li.is-me .xek-ranking-list-detail {
+  color: #fff38c;
+}
+
 .xek-ranking-list-rank {
   position: absolute;
-  left: 17px;
+  left: 8px;
   top: 26px;
   z-index: 1;
-  width: 28px;
+  width: 42px;
+  text-align: center;
   font-size: 16px;
   font-weight: 500;
   line-height: 1.4;
@@ -410,7 +434,7 @@
 
 .xek-ranking-list img {
   position: absolute;
-  left: 41px;
+  left: 50px;
   top: 9px;
   width: 56px;
   height: 56px;
@@ -420,10 +444,19 @@
 
 .xek-ranking-list-copy {
   position: absolute;
-  left: 105px;
-  top: 20px;
+  left: 116px;
+  right: 108px;
+  top: 19px;
   display: flex;
   flex-direction: column;
+  min-width: 0;
+}
+
+.xek-ranking-list-name,
+.xek-ranking-list-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .xek-ranking-list-name {
@@ -442,8 +475,10 @@
 
 .xek-ranking-list-pts {
   position: absolute;
-  left: 260px;
+  right: 18px;
   top: 26px;
+  width: 86px;
+  text-align: right;
   font-size: 16px;
   font-weight: 500;
   white-space: nowrap;

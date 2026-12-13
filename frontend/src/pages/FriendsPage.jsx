@@ -9,6 +9,8 @@ import {
   sendFriendRequest,
 } from '../services/friends.js'
 import { acceptDuel, challengeFriend, deleteDuel, getDuels } from '../services/duels.js'
+import { getFriendsRanking } from '../services/rankings.js'
+import XekRankingRow from '../components/social/XekRankingRow.jsx'
 import { playerAvatar } from '../utils/playerClasses.js'
 import FriendsInboxSheet from '../components/social/FriendsInboxSheet.jsx'
 import atras from '../assets/xek/ranking/atras.svg'
@@ -16,42 +18,30 @@ import ellipse31 from '../assets/xek/ranking/ellipse31.png'
 import ellipse32 from '../assets/xek/ranking/ellipse32.png'
 import ellipse33 from '../assets/xek/ranking/ellipse33.png'
 import ellipse34 from '../assets/xek/ranking/ellipse34.png'
+import '../styles/xek-ranking.css'
 import '../styles/xek-friends.css'
 
+// Shown only while the user has no friends yet, as a preview of the board.
 const BOARD_FRIENDS = [
-  {
-    userId: 'board-kaelstorm',
-    playerName: 'Kaelstorm',
-    detail: 'Nivel 27 · Desconectado',
-    pts: '18.420 pts',
-    avatar: ellipse31,
-    online: false,
+  { name: 'Kaelstorm', level: 27, playerClass: 'Guerrero', xpTotal: 18420, avatar: ellipse31 },
+  { name: 'Elara', level: 20, playerClass: 'Mago', xpTotal: 12370, avatar: ellipse32 },
+  { name: 'IrisRune', level: 16, playerClass: 'Arquero', xpTotal: 9810, avatar: ellipse33 },
+  { name: 'Atlas', level: 13, playerClass: 'Guerrero', xpTotal: 6540, avatar: ellipse34 },
+].map((row, index) => ({
+  position: index + 1,
+  xpTotal: row.xpTotal,
+  me: false,
+  player: {
+    userId: `board-${row.name}`,
+    playerName: row.name,
+    level: row.level,
+    playerClass: row.playerClass,
+    profileUrl: row.avatar,
   },
-  {
-    userId: 'board-elara',
-    playerName: 'Elara',
-    detail: 'Nivel 20 · En combate',
-    pts: '12.370 pts',
-    avatar: ellipse32,
-    online: true,
-  },
-  {
-    userId: 'board-iris',
-    playerName: 'IrisRune',
-    detail: 'Nivel 16 · En tareas',
-    pts: '12.370 pts',
-    avatar: ellipse33,
-    online: true,
-  },
-  {
-    userId: 'board-atlas',
-    playerName: 'Atlas',
-    detail: 'Nivel 13 · Ayer',
-    pts: '12.370 pts',
-    avatar: ellipse34,
-    online: true,
-  },
-]
+}))
+
+// Search results you can't send a request to again, by relation.
+const HIT_LABELS = { FRIEND: 'Amigo', OUTGOING: 'Enviada', INCOMING: 'Te invitó', ME: 'Tú' }
 
 const NO_DUELS = { incoming: [], outgoing: [], active: [], recent: [] }
 
@@ -62,6 +52,8 @@ function friendDetail(player) {
 export default function FriendsPage() {
   const navigate = useNavigate()
   const [overview, setOverview] = useState({ friends: [], incoming: [], outgoing: [] })
+  // Friends + the user ordered by total XP, like the global ranking. null until loaded or if it fails.
+  const [board, setBoard] = useState(null)
   const [query, setQuery] = useState('')
   const [hits, setHits] = useState([])
   // null, 'duels' or 'requests': which tab of the bottom sheet is open. ?panel=duels opens it (duel alerts link here).
@@ -117,7 +109,16 @@ export default function FriendsPage() {
     }
   }
 
+  function reloadBoard() {
+    return getFriendsRanking().then(setBoard).catch(() => setBoard(null))
+  }
+
+  useEffect(() => {
+    reloadBoard()
+  }, [])
+
   async function reload() {
+    reloadBoard()
     const data = await getFriends()
     setOverview({
       friends: data.friends ?? [],
@@ -193,20 +194,18 @@ export default function FriendsPage() {
   const friends = overview.friends
   const incoming = overview.incoming
   const showingHits = hits.length > 0
-  const boardRows =
-    friends.length > 0
-      ? friends.map((friend) => ({
-          userId: friend.userId,
-          playerName: friend.playerName,
-          detail: friendDetail(friend),
-          pts: '',
-          avatar: playerAvatar(friend),
-          online: false,
-          href: `/friends/${friend.userId}`,
-          friend,
-        }))
-      : BOARD_FRIENDS
-
+  // Ordered by total XP from the friends ranking; if that call fails, by level.
+  let boardRows
+  if (friends.length === 0) {
+    boardRows = BOARD_FRIENDS
+  } else if (board?.entries?.length) {
+    boardRows = board.entries
+  } else {
+    boardRows = [...friends]
+      .sort((a, b) => b.level - a.level)
+      .map((friend, index) => ({ position: index + 1, player: friend, xpTotal: null, me: false }))
+  }
+  const myPosition = friends.length > 0 ? board?.me?.position : null
   const listRows = showingHits ? hits.length : boardRows.length
   // Artboard height in Figma px: just tall enough for the list, so the dock
   // below never leaves an empty gap or hides the last friend.
@@ -235,7 +234,12 @@ export default function FriendsPage() {
           <form className="xek-friends-search" onSubmit={handleSearch}>
             <input
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                setQuery(event.target.value)
+                if (!event.target.value.trim()) setHits([])
+              }}
+              type="search"
+              enterKeyHint="search"
               placeholder="Buscar jugador"
               aria-label="Buscar jugador"
             />
@@ -244,17 +248,20 @@ export default function FriendsPage() {
           {error ? <p className="xek-friends-error">{error}</p> : null}
           {!error && notice ? <p className="xek-friends-error is-notice" role="status">{notice}</p> : null}
           <div className="xek-friends-heading">
-            <p>Amigos</p>
+            <p>{showingHits ? 'Resultados' : 'Amigos'}</p>
             <p>
-              {friends.length > 0
-                ? `${friends.length} en tu lista`
-                : '2 de 4 en línea'}
+              {showingHits
+                ? `${hits.length} ${hits.length === 1 ? 'jugador' : 'jugadores'}`
+                : friends.length > 0
+                ? `${friends.length} en tu lista${myPosition ? ` · vas #${myPosition}` : ''}`
+                : 'Busca y añade amigos'}
             </p>
           </div>
           {showingHits ? (
             <ul className="xek-friends-list">
               {hits.map((hit) => {
                 const player = hit.player ?? hit
+                const taken = HIT_LABELS[hit.relation]
                 return (
                   <li key={player.userId}>
                     <img alt="" src={playerAvatar(player)} />
@@ -266,41 +273,34 @@ export default function FriendsPage() {
                     <button
                       type="button"
                       className="xek-friends-add"
+                      disabled={Boolean(taken)}
                       onClick={() => addFriend(player.playerName)}
                     >
-                      Añadir
+                      {taken ?? 'Añadir'}
                     </button>
                   </li>
                 )
               })}
             </ul>
           ) : (
-            <ul className="xek-friends-list">
-              {boardRows.map((row) => {
-                const body = (
-                  <>
-                    <img alt="" src={row.avatar} />
-                    <span className={`xek-friends-dot${row.online ? ' is-on' : ''}`} />
-                    <span className="xek-friends-copy">
-                      <span className="xek-friends-name">{row.playerName}</span>
-                      <span className="xek-friends-detail">{row.detail}</span>
-                    </span>
-                    {row.pts ? <span className="xek-friends-pts">{row.pts}</span> : null}
-                  </>
-                )
-                const inDuel = row.friend && openDuelRivals.has(row.userId)
+            <ul className="xek-ranking-list xek-friends-board">
+              {boardRows.map((entry) => {
+                const friend = friends.length > 0 && !entry.me ? entry.player : null
+                const inDuel = friend && openDuelRivals.has(friend.userId)
+                const body = <XekRankingRow entry={entry} />
+                const classes = [entry.me ? 'is-me' : '', friend ? 'has-duel' : ''].filter(Boolean).join(' ')
                 return (
-                  <li key={row.userId}>
-                    {row.href ? <Link to={row.href}>{body}</Link> : body}
-                    {row.friend ? (
+                  <li key={entry.player.userId} className={classes || undefined}>
+                    {friend ? <Link to={`/friends/${friend.userId}`}>{body}</Link> : body}
+                    {friend ? (
                       <button
                         type="button"
-                        className="xek-friends-add xek-friends-duel"
-                        disabled={inDuel || duelBusyId === `friend-${row.userId}`}
-                        title={inDuel ? 'Ya tenéis un duelo pendiente o en curso' : `Retar a ${row.playerName} a un duelo`}
-                        onClick={() => challenge(row.friend)}
+                        className="xek-friends-duel"
+                        disabled={inDuel || duelBusyId === `friend-${friend.userId}`}
+                        title={inDuel ? 'Ya tenéis un duelo pendiente o en curso' : `Retar a ${friend.playerName} a un duelo`}
+                        onClick={() => challenge(friend)}
                       >
-                        {inDuel ? '⚔️ En duelo' : '⚔️ Retar'}
+                        {inDuel ? 'En duelo' : '⚔️ Retar'}
                       </button>
                     ) : null}
                   </li>
