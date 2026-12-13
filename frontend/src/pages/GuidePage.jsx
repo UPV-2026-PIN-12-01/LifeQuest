@@ -363,93 +363,95 @@ export default function GuidePage() {
             <p className="xek-chat-empty-title">Consulta con<br />tu escudero</p>
           </>
         )}
-        {!showEmpty && (
-          <div className="xek-chat-messages" ref={messagesRef} aria-live="polite">
-            {threadLoading && (
-              <div className="guide-bubble assistant pending">Cargando…</div>
-            )}
-            {(thread?.messages ?? [])
-              .filter((message) => !(message.role === 'assistant' && message.text === GREETING))
-              .map((message, index) => (
-                <div key={`${message.role}-${index}`}>
-                  <div className={`guide-bubble ${message.role}`}>
-                    {message.role === 'assistant'
-                      ? <MarkdownText text={message.text} />
-                      : message.text}
-                  </div>
-                  {message.role === 'assistant' && (message.proposals ?? []).map((proposal) => (
-                    <ProposalCard
-                      key={proposal.id}
-                      proposal={proposal}
-                      busy={proposalBusyId === proposal.id}
-                      onConfirm={(id) => settleProposal(id, confirmChatProposal)}
-                      onDiscard={(id) => settleProposal(id, discardChatProposal)}
-                    />
-                  ))}
-                </div>
-              ))}
-            {proposalError && (
-              <div className="guide-bubble error">{proposalError}</div>
-            )}
-            {pendingId === thread?.id && (
-              <div className="guide-bubble assistant pending">Pensando…</div>
-            )}
-          </div>
-        )}
-        <form className="xek-chat-composer" onSubmit={sendMessage}>
-          <button
-            className="xek-chat-add"
-            type="button"
-            aria-label="Nuevo chat"
-            disabled={pending || !ready}
-            onClick={startChat}
-          >
-            <span className="xek-chat-add-mark" aria-hidden="true" />
-          </button>
-          <input
-            className="xek-chat-input"
-            value={draft}
-            maxLength={MAX_MESSAGE_LENGTH}
-            disabled={pending || threadLoading || !thread}
-            onChange={(event) => setDraft(event.target.value)}
-            placeholder="Pregunta a tu escudero..."
-            aria-label="Pregunta a tu escudero"
-          />
-          <img className="xek-chat-mic" alt="" src={micArt} />
-          <button
-            className="xek-chat-send"
-            type="submit"
-            aria-label="Enviar"
-            disabled={pending || threadLoading || !thread || !draft.trim()}
-          >
-            <span className="xek-chat-send-face">
-              <img alt="" src={sendArt} />
-            </span>
-          </button>
-        </form>
-        <section className={`guide-panel guide-history${historyOpen ? ' open' : ''}`} aria-label="Historial de chats">
-          <div className="guide-panel-head">
-            <h2>Chats</h2>
-            <span className="guide-reading">{reading}</span>
-          </div>
-          <button className="guide-new-chat" type="button" onClick={startChat} disabled={pending || !ready}>+ Nuevo chat</button>
-          <div className="guide-history-list">
-            {threads.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={`guide-thread${item.id === thread?.id ? ' active' : ''}`}
-                aria-current={item.id === thread?.id ? 'true' : undefined}
-                onClick={() => selectThread(item.id)}
-              >
-                <strong>{item.title}</strong>
-                <span>{plainPreview(item.preview)}</span>
-              </button>
-            ))}
-          </div>
-        </section>
         </div>
       </div>
+      {/* Messages, composer and history live outside the scaled artboard so they
+          follow the real screen height and never slip under the tab bar. */}
+      {!showEmpty && (
+        <div className="xek-chat-messages" ref={messagesRef} aria-live="polite">
+          {threadLoading && (
+            <div className="guide-bubble assistant pending">Cargando…</div>
+          )}
+          {(thread?.messages ?? [])
+            .filter((message) => !(message.role === 'assistant' && message.text === GREETING))
+            .map((message, index) => (
+              <div key={`${message.role}-${index}`}>
+                <div className={`guide-bubble ${message.role}`}>
+                  {message.role === 'assistant'
+                    ? <MarkdownText text={message.text} />
+                    : message.text}
+                </div>
+                {message.role === 'assistant' && (message.proposals ?? []).map((proposal) => (
+                  <ProposalCard
+                    key={proposal.id}
+                    proposal={proposal}
+                    busy={proposalBusyId === proposal.id}
+                    onConfirm={(id) => settleProposal(id, confirmChatProposal)}
+                    onDiscard={(id) => settleProposal(id, discardChatProposal)}
+                  />
+                ))}
+              </div>
+            ))}
+          {proposalError && (
+            <div className="guide-bubble error">{proposalError}</div>
+          )}
+          {pendingId === thread?.id && (
+            <div className="guide-bubble assistant pending">Pensando…</div>
+          )}
+        </div>
+      )}
+      <form className="xek-chat-composer" onSubmit={sendMessage}>
+        <button
+          className="xek-chat-add"
+          type="button"
+          aria-label="Nuevo chat"
+          disabled={pending || !ready}
+          onClick={startChat}
+        >
+          <span className="xek-chat-add-mark" aria-hidden="true" />
+        </button>
+        <input
+          className="xek-chat-input"
+          value={draft}
+          maxLength={MAX_MESSAGE_LENGTH}
+          disabled={pending || threadLoading || !thread}
+          onChange={(event) => setDraft(event.target.value)}
+          placeholder="Pregunta a tu escudero..."
+          aria-label="Pregunta a tu escudero"
+        />
+        <img className="xek-chat-mic" alt="" src={micArt} />
+        <button
+          className="xek-chat-send"
+          type="submit"
+          aria-label="Enviar"
+          disabled={pending || threadLoading || !thread || !draft.trim()}
+        >
+          <span className="xek-chat-send-face">
+            <img alt="" src={sendArt} />
+          </span>
+        </button>
+      </form>
+      <section className={`guide-panel guide-history${historyOpen ? ' open' : ''}`} aria-label="Historial de chats">
+        <div className="guide-panel-head">
+          <h2>Chats</h2>
+          <span className="guide-reading">{reading}</span>
+        </div>
+        <button className="guide-new-chat" type="button" onClick={startChat} disabled={pending || !ready}>+ Nuevo chat</button>
+        <div className="guide-history-list">
+          {threads.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`guide-thread${item.id === thread?.id ? ' active' : ''}`}
+              aria-current={item.id === thread?.id ? 'true' : undefined}
+              onClick={() => selectThread(item.id)}
+            >
+              <strong>{item.title}</strong>
+              <span>{plainPreview(item.preview)}</span>
+            </button>
+          ))}
+        </div>
+      </section>
     </main>
   )
 }

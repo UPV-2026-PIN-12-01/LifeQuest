@@ -15,7 +15,7 @@ test('search another player and send a friend request', async ({ page }) => {
   const b = await signupAndLogin()
   await openAs(page, a.session, '/friends')
   await page.getByLabel('Buscar jugador').fill(b.playerName)
-  await page.getByRole('button', { name: 'Buscar' }).click()
+  await page.getByLabel('Buscar jugador').press('Enter')
   await expect(page.getByText(b.playerName)).toBeVisible()
   await page.getByRole('button', { name: 'Añadir' }).click()
   await expect(page.getByRole('button', { name: 'Añadir' })).toHaveCount(0)

@@ -1,36 +1,75 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import { heather } from '../utils/heather.js'
+import { playerAvatar } from '../utils/playerClasses.js'
+import { getGlobalRanking } from '../services/rankings.js'
+import { formatXp } from '../components/social/format.js'
+import XekRankingRow from '../components/social/XekRankingRow.jsx'
 import '../styles/xek-live.css'
 import atras from '../assets/xek/ranking/atras.svg'
-import ellipse31 from '../assets/xek/ranking/ellipse31.png'
-import ellipse32 from '../assets/xek/ranking/ellipse32.png'
-import ellipse33 from '../assets/xek/ranking/ellipse33.png'
-import ellipse34 from '../assets/xek/ranking/ellipse34.png'
-import fotoArquera from '../assets/xek/ranking/foto-arquera.png'
-import fotoGuerrero from '../assets/xek/ranking/foto-guerrero.png'
-import fotoMago from '../assets/xek/ranking/foto-mago.png'
 import pradera from '../assets/xek/ranking/pradera.svg'
 import '../styles/xek-ranking.css'
 
-const ROWS = [
-  { rank: 1, name: 'LunaArcana', detail: 'Nivel 28 · Desconectado', pts: '18.420 pts', avatar: ellipse31 },
-  { rank: 2, name: 'KaelSto', detail: 'Nivel 27 ·  En línea', pts: '17.980 pts', avatar: ellipse32 },
-  { rank: 3, name: 'Kealstar', detail: 'Nivel 26 · Desconectado', pts: '16.840 pts', avatar: ellipse33 },
-  { rank: 4, name: 'AresPrime', detail: 'Nivel 24 · En línea', pts: '15.320 pts', avatar: ellipse34 },
-  { rank: 5, name: 'MiraSol', detail: 'Nivel 22 · En línea', pts: '14.760 pts', avatar: ellipse32 },
-]
+// Figma px: where the list starts and how tall each row (75) plus gap (16) is.
+const LIST_TOP = 894
+const ROW_STEP = 91
+// Room under the last row so the floating tab bar never covers it.
+const LIST_BOTTOM_ROOM = 120
+
+function PodiumColumn({ entry, place }) {
+  if (!entry) return null
+  return (
+    <div className={`xek-podium xek-podium-${place}`}>
+      <img alt="" src={playerAvatar(entry.player)} />
+      <p className="xek-podium-place">#{entry.position}</p>
+      <p className="xek-podium-name" title={entry.player.playerName}>{entry.player.playerName}</p>
+      <p className="xek-podium-level">Nivel {entry.player.level}</p>
+      <p className="xek-podium-pts">{formatXp(entry.xpTotal)} XP</p>
+    </div>
+  )
+}
 
 export default function RankingPage() {
   const navigate = useNavigate()
   const { player } = useOutletContext()
   const h = heather(player)
+  const [ranking, setRanking] = useState(null)
+  const [error, setError] = useState('')
   const [query, setQuery] = useState('')
-  const rows = ROWS.filter((row) => row.name.toLowerCase().includes(query.trim().toLowerCase()))
+
+  useEffect(() => {
+    let cancelled = false
+    getGlobalRanking()
+      .then((data) => {
+        if (!cancelled) setRanking(data)
+      })
+      .catch(() => {
+        if (!cancelled) setError('No se pudo cargar el ranking.')
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const entries = ranking?.entries ?? []
+  const text = query.trim().toLowerCase()
+  const rows = entries.filter((entry) => entry.player.playerName.toLowerCase().includes(text))
+  const [first, second, third] = entries
+  const me = ranking?.me
+  const totalPlayers = ranking?.totalPlayers ?? 0
+  const topPercent = me && totalPlayers > 0 ? Math.max(1, Math.ceil((me.position / totalPlayers) * 100)) : null
+  const xpToNext = ranking?.xpToNextPosition
+  const progress = !me ? 0 : xpToNext == null ? 100 : Math.round((me.xpTotal / (me.xpTotal + xpToNext)) * 100)
+
+  let foundLabel = 'Cargando…'
+  if (error) foundLabel = error
+  else if (ranking) foundLabel = `${rows.length} ${rows.length === 1 ? 'jugador encontrado' : 'jugadores encontrados'}`
+
+  const artHeight = LIST_TOP + Math.max(1, rows.length) * ROW_STEP + LIST_BOTTOM_ROOM
 
   return (
     <div className="xek-ranking">
-      <div className="xek-ranking-scale">
+      <div className="xek-ranking-scale" style={{ '--art-h': artHeight }}>
         <div className="xek-ranking-art">
           <img className="xek-ranking-pradera" alt="" src={pradera} />
           <button
@@ -50,40 +89,31 @@ export default function RankingPage() {
             </Link>
           </div>
           <div className="xek-ranking-season">
-            <p>Temporada actual</p>
-            <p>Quedan 12 días</p>
+            <p>Ranking global</p>
+            <p>{ranking ? `${formatXp(totalPlayers)} aventureros` : 'Por XP total'}</p>
           </div>
-          <div className="xek-podium xek-podium-2">
-            <img alt="" src={fotoMago} />
-            <p className="xek-podium-place">#2</p>
-            <p className="xek-podium-name">KaelSto</p>
-            <p className="xek-podium-level">Nivel 27</p>
-            <p className="xek-podium-pts">17.980 pts</p>
-          </div>
-          <div className="xek-podium xek-podium-1">
-            <img alt="" src={fotoArquera} />
-            <p className="xek-podium-place">#1</p>
-            <p className="xek-podium-name">LunaArcana</p>
-            <p className="xek-podium-level">Nivel 27</p>
-            <p className="xek-podium-pts">18.420 pts</p>
-          </div>
-          <div className="xek-podium xek-podium-3">
-            <img alt="" src={fotoGuerrero} />
-            <p className="xek-podium-place">#3</p>
-            <p className="xek-podium-name">Kealstar</p>
-            <p className="xek-podium-level">Nivel 27</p>
-            <p className="xek-podium-pts">16.840 pts</p>
-          </div>
+          <PodiumColumn entry={second} place={2} />
+          <PodiumColumn entry={first} place={1} />
+          <PodiumColumn entry={third} place={3} />
           <div className="xek-ranking-you">
-            <p className="xek-ranking-you-name">{h.name}</p>
-            <p className="xek-ranking-you-meta">Nivel {h.level} · 4.820 pts </p>
-            <p className="xek-ranking-you-top">Top 12%</p>
+            <p className="xek-ranking-you-name">{me?.player.playerName ?? h.name}</p>
+            <p className="xek-ranking-you-meta">
+              Nivel {me?.player.level ?? h.level}
+              {me ? ` · ${formatXp(me.xpTotal)} XP` : ''}
+            </p>
+            {topPercent != null ? <p className="xek-ranking-you-top">Top {topPercent}%</p> : null}
             <div className="xek-ranking-you-bar" aria-hidden="true">
-              <span />
+              <span style={{ width: `${progress}%` }} />
             </div>
-            <p className="xek-ranking-you-hint">180 pts para subir 5 posiciones</p>
+            <p className="xek-ranking-you-hint">
+              {!me
+                ? ' '
+                : xpToNext == null
+                  ? '¡Vas en cabeza!'
+                  : `${formatXp(xpToNext)} XP para subir al puesto #${ranking.nextPosition}`}
+            </p>
             <p className="xek-ranking-you-label">Tu posición</p>
-            <p className="xek-ranking-you-rank">#87</p>
+            <p className="xek-ranking-you-rank">{me ? `#${me.position}` : '–'}</p>
           </div>
           <input
             className="xek-ranking-search"
@@ -94,18 +124,12 @@ export default function RankingPage() {
           />
           <div className="xek-ranking-found">
             <p>Aventureros</p>
-            <p>15 jugadores encontrados</p>
+            <p>{foundLabel}</p>
           </div>
           <ul className="xek-ranking-list">
-            {rows.map((row) => (
-              <li key={row.rank}>
-                <span className="xek-ranking-list-rank">#{row.rank}</span>
-                <img alt="" src={row.avatar} />
-                <span className="xek-ranking-list-copy">
-                  <span className="xek-ranking-list-name">{row.name}</span>
-                  <span className="xek-ranking-list-detail">{row.detail}</span>
-                </span>
-                <span className="xek-ranking-list-pts">{row.pts}</span>
+            {rows.map((entry) => (
+              <li key={entry.player.userId} className={entry.me ? 'is-me' : undefined}>
+                <XekRankingRow entry={entry} />
               </li>
             ))}
           </ul>
