@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   completeTask,
   completeTaskInstantly,
@@ -17,6 +18,7 @@ const VERIFICATION_LABELS = {
 
 // Check-in, check-out and the final answer of a task. Calls onChanged with the task the server returns.
 export default function TaskActions({ task, onChanged, testingMode = false }) {
+  const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const now = useNow(task.sessionOpen ? 1000 : 30_000)
@@ -48,6 +50,16 @@ export default function TaskActions({ task, onChanged, testingMode = false }) {
 
   return (
     <div className="task-actions">
+      {task.status === 'in_progress' && (
+        <button
+          className="task-modal-action"
+          type="button"
+          onClick={() => navigate('/focus', { state: { taskTitle: task.title } })}
+        >
+          Modo Pomodoro
+        </button>
+      )}
+
       {task.sessionOpen && (
         <div className="task-session" role="status">
           <strong className="tabular">⏱ {formatDuration(now - Date.parse(task.sessionStartedAt))}</strong>

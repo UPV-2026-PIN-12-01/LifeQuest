@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 
 const TABS = [
-  { to: '/focus', label: 'Focus', icon: HourglassIcon, isActive: isFocusTab },
+  { to: '/focus', label: 'Concentración', icon: HourglassIcon, isActive: isFocusTab },
   { to: '/battle', label: 'Combate', icon: ShieldIcon, isActive: isBattleTab },
   { to: '/home', label: 'Home', icon: HomeIcon, isActive: isHomeTab },
   { to: '/chat', label: 'Chat', icon: ChatBubbleIcon, isActive: isChatTab, extraClass: 'is-chat' },
