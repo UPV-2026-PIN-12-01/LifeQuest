@@ -12,7 +12,7 @@ import {
 } from '../../services/challenges.js'
 import { claimGoal, evaluateGoal, getGoalQuota, getGoals } from '../../services/goals.js'
 import { getDailyQuests } from '../../services/player.js'
-import { getTasksForWeek } from '../../services/tasks.js'
+import { getTaskTestingMode, getTasksForWeek } from '../../services/tasks.js'
 import { activityById } from '../../utils/taskOptions.js'
 import { addDays, startOfWeek, toIsoDate } from '../../utils/week.js'
 import useTaskHeartbeats from '../../hooks/useTaskHeartbeats.js'
@@ -64,9 +64,26 @@ export default function HomeLiveAgenda({
   const [refreshVersion, setRefreshVersion] = useState(0)
   const [toast, setToast] = useState(null)
   const [goalIndex, setGoalIndex] = useState(0)
+  const [testingMode, setTestingMode] = useState(false)
+  const [testingModeError, setTestingModeError] = useState(null)
   const goalRowRef = useRef(null)
   const toastTimerRef = useRef(null)
   useTaskHeartbeats(tasks)
+
+  useEffect(() => {
+    let cancelled = false
+    getTaskTestingMode()
+      .then((mode) => {
+        if (!cancelled) setTestingMode(mode?.enabled === true)
+      })
+      .catch((error) => {
+        if (cancelled || error.status === 404) return
+        setTestingModeError(error)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -259,6 +276,11 @@ export default function HomeLiveAgenda({
       </div>
 
       <div className="xek-home-agenda">
+        {testingModeError ? (
+          <p className="xek-live-error" role="alert">
+            No se pudo comprobar el modo local de pruebas: {testingModeError.message}
+          </p>
+        ) : null}
         <p className="xek-home-pending">
           {pending.length} {pending.length === 1 ? 'tarea pendiente' : 'tareas pendientes'}{' '}
           {calendarView === 'day' ? 'para este día' : 'para este mes'}
@@ -297,8 +319,8 @@ export default function HomeLiveAgenda({
                           {PRIORITY_LABEL[task.priority] ?? 'Media'}
                         </span>
                       </div>
-                      {task.sessionOpen || task.sessionStartedAt || task.status === 'finished' || task.status === 'in_progress' ? (
-                        <TaskActions task={task} onChanged={onTaskChanged} />
+                      {testingMode || task.sessionOpen || task.sessionStartedAt || task.status === 'finished' || task.status === 'in_progress' ? (
+                        <TaskActions task={task} testingMode={testingMode} onChanged={onTaskChanged} />
                       ) : null}
                     </article>
                   </li>
