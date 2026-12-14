@@ -96,11 +96,19 @@ function ArenaBar({ label, value, max, low }) {
 }
 
 function ArenaStats({ member, side }) {
+  const passive = member.passive || 'Sin habilidad'
+  const passiveDescription =
+    member.passiveDescription || 'Este combatiente no tiene una habilidad pasiva.'
+
   return (
     <div className={`xek-duel-stats is-${side}`}>
-      <div className="xek-duel-card" title={member.passive ? `${member.passive}: ${member.passiveDescription ?? ''}` : undefined}>
+      <div className="xek-duel-card">
         <ArenaBar label="Hp" value={member.actualHp} max={member.maxHp} low />
         <ArenaBar label="Estamina" value={member.actualStamina} max={member.maxStamina} />
+        <details className="xek-duel-passive">
+          <summary>Pasiva: {passive}</summary>
+          <p>{passiveDescription}</p>
+        </details>
       </div>
       <p className="xek-duel-name">
         <b>{member.name}</b>
@@ -225,6 +233,7 @@ export default function Battle() {
     ? `${battle.battleId}:${battle.turn}:${currentUserId}`
     : null
   const enemyMeta = enemySelection ?? selected
+  const playerLevel = Math.max(1, Math.trunc(Number(stats?.level ?? player?.level) || 1))
 
   useEffect(() => {
     let cancelled = false
@@ -459,6 +468,11 @@ export default function Battle() {
   async function handleCreateBattle(enemy = selected) {
     if (currentUserId == null) {
       setError('Espera a que se cargue tu personaje antes de iniciar un combate.')
+      return null
+    }
+    const projected = getEnemyStatsAtLevel(enemy, playerLevel)
+    if (enemy.kind === 'monster' && projected.level > playerLevel) {
+      setError(`Necesitas alcanzar el nivel ${projected.level} para enfrentarte a ${enemy.name}.`)
       return null
     }
     setBusy(true)
@@ -736,6 +750,11 @@ export default function Battle() {
             )}
           </span>
         </div>
+        <div className="xek-duel-id" aria-label={`ID de batalla ${battle.battleId}`}>
+          <span>ID de batalla</span>
+          <code>{battle.battleId}</code>
+          <small>Compártelo para que otros puedan solicitar unirse.</small>
+        </div>
 
         <section className="xek-duel-arena">
           {shownFoe && <ArenaStats member={shownFoe} side="rival" />}
@@ -743,20 +762,27 @@ export default function Battle() {
           {shownSelf && <ArenaSprite member={shownSelf} side="me" icon="⚔️" />}
           {shownSelf && <ArenaStats member={shownSelf} side="me" />}
           {opponentParty.length > 1 && (
-            <div className="xek-duel-party is-rival" aria-label="Elige objetivo">
-              {opponentParty.map((member) => {
-                const art = fighterBody(member, enemyMeta)
-                const alive = Number(member.actualHp) > 0
-                return (
-                  <button key={member.memberId} type="button" disabled={!alive}
-                    className={String(member.memberId) === String(targetId) ? 'is-selected' : ''}
-                    aria-pressed={String(member.memberId) === String(targetId)}
-                    title={`${member.name} · ${Math.max(0, member.actualHp)}/${member.maxHp} Hp`}
-                    onClick={() => setSelectedTargetId(member.memberId)}>
-                    {art.src ? <img src={art.src} alt={member.name} /> : <span>{foeIcon}</span>}
-                  </button>
-                )
-              })}
+            <div className="xek-duel-target-picker">
+              <span className="xek-duel-target-current">
+                Objetivo: <b>{target?.name ?? 'Sin objetivos disponibles'}</b>
+              </span>
+              <div className="xek-duel-party is-rival" role="group" aria-label="Seleccionar objetivo">
+                {opponentParty.map((member) => {
+                  const art = fighterBody(member, enemyMeta)
+                  const alive = Number(member.actualHp) > 0
+                  const isSelected = String(member.memberId) === String(targetId)
+                  return (
+                    <button key={member.memberId} type="button" disabled={!alive}
+                      className={isSelected ? 'is-selected' : ''}
+                      aria-pressed={isSelected}
+                      aria-label={`Seleccionar ${member.name} como objetivo${alive ? '' : ', fuera de combate'}`}
+                      title={`${member.name} · ${Math.max(0, member.actualHp)}/${member.maxHp} Hp`}
+                      onClick={() => setSelectedTargetId(member.memberId)}>
+                      {art.src ? <img src={art.src} alt="" /> : <span>{foeIcon}</span>}
+                    </button>
+                  )
+                })}
+              </div>
             </div>
           )}
           {allies.length > 0 && (
@@ -1033,11 +1059,18 @@ export default function Battle() {
           </div>
           <div className="xek-battle-enemy-grid">
             {ENEMIES.filter((enemy) => enemy.kind === kind).map((enemy) => {
-              const projected = getEnemyStatsAtLevel(enemy, stats?.level ?? 1)
+              const projected = getEnemyStatsAtLevel(enemy, playerLevel)
+              const isLevelLocked = enemy.kind === 'monster' && projected.level > playerLevel
+              const levelRatio = playerLevel / projected.level
+              const needsLevelWarning = enemy.kind === 'monster'
+                && levelRatio >= 1
+                && levelRatio <= 1.2
               return (
                 <article key={`${enemy.kind}-${enemy.id}`}
-                  className={`xek-battle-enemy-card${selected.id === enemy.id && selected.kind === enemy.kind ? ' is-selected' : ''}${kind === 'boss' ? ' is-boss' : ''}`}>
-                  <button type="button" className="xek-battle-enemy-art" aria-label={`Seleccionar ${enemy.name}`}
+                  className={`xek-battle-enemy-card${selected.id === enemy.id && selected.kind === enemy.kind ? ' is-selected' : ''}${kind === 'boss' ? ' is-boss' : ''}${isLevelLocked ? ' is-locked' : ''}`}>
+                  <button type="button" className="xek-battle-enemy-art"
+                    aria-label={`Seleccionar ${enemy.name}${isLevelLocked ? `, requiere nivel ${projected.level}` : ''}`}
+                    disabled={isLevelLocked}
                     aria-pressed={selected.id === enemy.id && selected.kind === enemy.kind}
                     onClick={() => setSelected(enemy)}>
                     {enemyArt(enemy)
@@ -1055,13 +1088,23 @@ export default function Battle() {
                     <span><small>Sabiduría</small>{projected.wisdom}</span>
                     <span><small>Estamina</small>{projected.stamina}</span>
                   </div>
-                  <button type="button" disabled={busy || currentUserId == null}
+                  {isLevelLocked && (
+                    <p className="xek-battle-level-locked" role="note">
+                      Nivel requerido: {projected.level}
+                    </p>
+                  )}
+                  {needsLevelWarning && (
+                    <p className="xek-battle-level-warning" role="note">
+                      ⚠️ Tu nivel está muy próximo al del monstruo; podría ser insuficiente.
+                    </p>
+                  )}
+                  <button type="button" disabled={busy || currentUserId == null || isLevelLocked}
                     onClick={() => {
                       setSelected(enemy)
                       handleCreateBattle(enemy)
                     }}
                     className="xek-battle-primary-button">
-                    {busy ? 'Conectando...' : 'Combatir'}
+                    {busy ? 'Conectando...' : isLevelLocked ? 'Nivel insuficiente' : 'Combatir'}
                   </button>
                 </article>
               )

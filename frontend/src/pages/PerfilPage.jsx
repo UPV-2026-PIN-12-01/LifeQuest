@@ -12,6 +12,10 @@ import { heather } from '../utils/heather.js'
 import { classById } from '../utils/playerClasses.js'
 import '../styles/xek-live.css'
 import '../styles/character.css'
+import imgInventoryCurve from '../assets/xek/perfil/union.svg'
+import imgDashboardCurve from '../assets/xek/perfil/union1.svg'
+import imgAchievementsCurve from '../assets/xek/perfil/pradera-logros.svg'
+import imgCurveArrow from '../assets/xek/perfil/flecha.svg'
 import imgStorefront from '../assets/xek/perfil/storefront.svg'
 import imgUsers from '../assets/xek/perfil/users.svg'
 import imgImage39Vectorized from '../assets/xek/perfil/image39.svg'
@@ -180,20 +184,20 @@ export default function PerfilPage() {
           </section>
           {sheet === 'base' ? (
             <nav className="xek-perfil-sections" aria-label="Secciones del perfil">
-              <button type="button" onClick={() => openSheet('inventory')}>
+              <div className="xek-perfil-sections-art" aria-hidden="true">
+                <img className="is-inventory" src={imgInventoryCurve} alt="" />
+                <img className="is-dashboard" src={imgDashboardCurve} alt="" />
+                <img className="is-achievements" src={imgAchievementsCurve} alt="" />
+              </div>
+              <button type="button" className="is-inventory" onClick={() => openSheet('inventory')}>
                 <span>Inventario</span>
-                <span>Consulta, equipa y mejora tus objetos</span>
-                <span aria-hidden="true">›</span>
+                <img src={imgCurveArrow} alt="" />
               </button>
-              <button type="button" onClick={() => openSheet('dashboard')}>
+              <button type="button" className="is-dashboard" onClick={() => openSheet('dashboard')}>
                 <span>Dashboard</span>
-                <span>Revisa tu actividad y progreso</span>
-                <span aria-hidden="true">›</span>
               </button>
-              <button type="button" onClick={() => openSheet('logros')}>
+              <button type="button" className="is-achievements" onClick={() => openSheet('logros')}>
                 <span>Logros</span>
-                <span>Consulta tus logros desbloqueados</span>
-                <span aria-hidden="true">›</span>
               </button>
             </nav>
           ) : null}

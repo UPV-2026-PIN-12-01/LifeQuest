@@ -10,14 +10,14 @@
 }
 .xek-perfil-scale {
   width: var(--phone-width);
-  height: calc(1900 / 402 * var(--phone-width));
+  height: calc(2700 / 402 * var(--phone-width));
   overflow: hidden;
   background: #fff;
 }
 .xek-perfil-art {
   position: relative;
   width: 402px;
-  height: 1900px;
+  height: 2700px;
   overflow: hidden;
   background: #fff;
   transform: scale(calc(var(--phone-width) / 402px));
@@ -263,42 +263,107 @@
 }
 
 .xek-perfil-sections {
-  display: grid;
-  gap: 12px;
+  position: relative;
+  flex: none;
+  width: calc(100% + 28px);
+  height: 780px;
+  margin-left: -14px;
+}
+
+.xek-perfil-sections-art {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.xek-perfil-sections-art img {
+  position: absolute;
+  left: 0;
+  display: block;
+  width: 403px;
+}
+
+.xek-perfil-sections-art .is-inventory {
+  top: 0;
+  height: 483px;
+}
+
+.xek-perfil-sections-art .is-dashboard {
+  top: 153px;
+  height: 439px;
+}
+
+.xek-perfil-sections-art .is-achievements {
+  top: 292px;
+  height: 484px;
 }
 
 .xek-perfil-sections button {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 3px 12px;
-  align-items: center;
-  min-height: 76px;
-  padding: 14px 18px;
+  position: absolute;
+  left: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 140px;
+  margin: 0;
   border: 0;
-  border-radius: 22px;
-  background: #4b6dfe;
+  border-radius: 0;
+  background: transparent;
   color: #fff;
   font: inherit;
-  text-align: left;
+  text-align: initial;
   cursor: pointer;
 }
 
-.xek-perfil-sections button span:first-child {
+.xek-perfil-sections button.is-inventory {
+  top: 0;
+  z-index: 4;
+}
+
+.xek-perfil-sections button.is-dashboard {
+  top: 140px;
+  z-index: 3;
+}
+
+.xek-perfil-sections button.is-achievements {
+  top: 292px;
+  z-index: 5;
+}
+
+.xek-perfil-sections button span {
+  position: absolute;
   font-size: 19px;
   font-weight: 700;
 }
 
-.xek-perfil-sections button span:nth-child(2) {
-  grid-column: 1;
-  color: #e4eaff;
-  font-size: 12px;
+.xek-perfil-sections button.is-inventory span {
+  left: 247px;
+  top: 72px;
 }
 
-.xek-perfil-sections button span:last-child {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  font-size: 30px;
-  line-height: 1;
+.xek-perfil-sections button.is-dashboard span {
+  left: 246px;
+  top: 91px;
+}
+
+.xek-perfil-sections button.is-achievements span {
+  left: 283px;
+  top: 40px;
+  color: #060071;
+}
+
+.xek-perfil-sections button.is-inventory img {
+  position: absolute;
+  top: 8px;
+  left: 344px;
+  width: 35px;
+  height: 38px;
+}
+
+.xek-perfil-sections button:focus-visible {
+  outline: 3px solid #ff9924;
+  outline-offset: -6px;
 }
 
 .xek-perfil-overview-content .grid {
