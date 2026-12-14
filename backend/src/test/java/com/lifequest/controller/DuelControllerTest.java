@@ -53,7 +53,7 @@ class DuelControllerTest {
 	@Test
 	void challengeReturnsCreated() throws Exception {
 		when(duelService.challenge(7L, 8L)).thenReturn(new DuelSummaryDto(3L, "PENDING",
-				new FriendSummaryDto(8L, "Bruno", "Arquero", null, null, 4), false, null, 0, null, null, false));
+				new FriendSummaryDto(8L, "Bruno", "Arquero", null, null, 4), false, null, 0, null, null));
 
 		mockMvc.perform(post("/api/duels").with(jwt().jwt(token -> token.subject(AUTH_SUBJECT)))
 				.contentType(MediaType.APPLICATION_JSON).content("{\"opponentUserId\":8}"))

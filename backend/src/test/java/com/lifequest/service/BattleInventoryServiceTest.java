@@ -15,6 +15,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import com.lifequest.exception.InvalidRequestException;
 import com.lifequest.model.entity.CharacterStats;
+import com.lifequest.model.entity.PlayerClass;
 import com.lifequest.model.entity.PlayerInventoryItem;
 import com.lifequest.model.entity.ToolIndexItem;
 import com.lifequest.repository.PlayerInventoryRepository;
@@ -120,10 +121,89 @@ class BattleInventoryServiceTest {
 		verify(toolIndexRepository, org.mockito.Mockito.never()).findByCatalogId("wolf-cloak");
 	}
 
+	@Test
+	void appliesTwentyFivePercentToSameClassWeaponStatsWithoutMutatingInventory() {
+		CharacterStatsService statsService = mock(CharacterStatsService.class);
+		PlayerInventoryRepository inventoryRepository = mock(PlayerInventoryRepository.class);
+		ToolIndexRepository toolIndexRepository = mock(ToolIndexRepository.class);
+		BattleInventoryService service = new BattleInventoryService(
+				statsService, inventoryRepository, mock(MarketService.class), toolIndexRepository);
+		CharacterStats character = new CharacterStats();
+		ReflectionTestUtils.setField(character, "id", 72L);
+		character.setPlayerClass(PlayerClass.knight);
+		when(statsService.getByUserId(7L)).thenReturn(character);
+
+		PlayerInventoryItem weapon = inventoryItem("knight-sword", true);
+		weapon.setStats(new java.util.HashMap<>(Map.of("strength", 8, "speed", 2)));
+		when(inventoryRepository.findByCharacterIdOrderById(72L)).thenReturn(List.of(weapon));
+		ToolIndexItem catalogItem = catalogItem("knight-sword", "Arma", PlayerClass.knight);
+		when(toolIndexRepository.findByCatalogId("knight-sword")).thenReturn(Optional.of(catalogItem));
+
+		assertThat(service.getEquippedBonuses(7L))
+				.containsEntry("strength", 10)
+				.containsEntry("speed", 3);
+		assertThat(weapon.getStats()).containsEntry("strength", 8).containsEntry("speed", 2);
+
+		assertThat(service.getEquippedBonuses(7L))
+				.containsEntry("strength", 10)
+				.containsEntry("speed", 3);
+		assertThat(weapon.getStats()).containsEntry("strength", 8).containsEntry("speed", 2);
+	}
+
+	@Test
+	void doesNotApplyWeaponBonusWhenClassDoesNotMatch() {
+		CharacterStatsService statsService = mock(CharacterStatsService.class);
+		PlayerInventoryRepository inventoryRepository = mock(PlayerInventoryRepository.class);
+		ToolIndexRepository toolIndexRepository = mock(ToolIndexRepository.class);
+		BattleInventoryService service = new BattleInventoryService(
+				statsService, inventoryRepository, mock(MarketService.class), toolIndexRepository);
+		CharacterStats character = new CharacterStats();
+		ReflectionTestUtils.setField(character, "id", 72L);
+		character.setPlayerClass(PlayerClass.archer);
+		when(statsService.getByUserId(7L)).thenReturn(character);
+
+		PlayerInventoryItem weapon = inventoryItem("knight-sword", true);
+		weapon.setStats(Map.of("strength", 8));
+		when(inventoryRepository.findByCharacterIdOrderById(72L)).thenReturn(List.of(weapon));
+		when(toolIndexRepository.findByCatalogId("knight-sword"))
+				.thenReturn(Optional.of(catalogItem("knight-sword", "Arma", PlayerClass.knight)));
+
+		assertThat(service.getEquippedBonuses(7L)).containsEntry("strength", 8);
+	}
+
+	@Test
+	void doesNotApplyWeaponBonusToSameClassItems() {
+		CharacterStatsService statsService = mock(CharacterStatsService.class);
+		PlayerInventoryRepository inventoryRepository = mock(PlayerInventoryRepository.class);
+		ToolIndexRepository toolIndexRepository = mock(ToolIndexRepository.class);
+		BattleInventoryService service = new BattleInventoryService(
+				statsService, inventoryRepository, mock(MarketService.class), toolIndexRepository);
+		CharacterStats character = new CharacterStats();
+		ReflectionTestUtils.setField(character, "id", 72L);
+		character.setPlayerClass(PlayerClass.knight);
+		when(statsService.getByUserId(7L)).thenReturn(character);
+
+		PlayerInventoryItem armor = inventoryItem("knight-armor", true);
+		armor.setStats(Map.of("hp", 15));
+		when(inventoryRepository.findByCharacterIdOrderById(72L)).thenReturn(List.of(armor));
+		when(toolIndexRepository.findByCatalogId("knight-armor"))
+				.thenReturn(Optional.of(catalogItem("knight-armor", "Armadura", PlayerClass.knight)));
+
+		assertThat(service.getEquippedBonuses(7L)).containsEntry("hp", 19);
+	}
+
 	private static PlayerInventoryItem inventoryItem(String catalogId, boolean equipped) {
 		PlayerInventoryItem item = new PlayerInventoryItem();
 		item.setCatalogId(catalogId);
 		item.setEquipped(equipped);
 		return item;
+	}
+
+	private static ToolIndexItem catalogItem(String catalogId, String category, PlayerClass itemClass) {
+		ToolIndexItem catalogItem = new ToolIndexItem();
+		ReflectionTestUtils.setField(catalogItem, "catalogId", catalogId);
+		ReflectionTestUtils.setField(catalogItem, "category", category);
+		catalogItem.setItemClass(itemClass);
+		return catalogItem;
 	}
 }

@@ -46,7 +46,7 @@ public class BattleCalculator {
 
         double critChance = critChanceCalc(wisdomAtt, wisdomDef);
         if ("Ontología mágica".equals(attackerPassive))
-            critChance=Math.min(critChance+BASE_CRITICAL_CHANCE, 1);
+            critChance=Math.min(critChance*1.1+BASE_CRITICAL_CHANCE, 1);
 
         double critcalc = critDamageCalc(critChance, critExtraDamage);
         int result;

@@ -147,9 +147,11 @@ public class MarketService {
 					"Nivel insuficiente: sube tu personaje a nivel " + (item.getLevel() + 1)
 							+ " para mejorar este objeto.");
 		}
-		long cost = upgradeCost(item.getLevel(), catalogItem.getBaseUpgradePrice());
+		int baseLevel = toolIndexRepository.findByCatalogId(item.getCatalogId()).get().getBaseLevel();
+
+		long cost = upgradeCost(item.getLevel()-baseLevel, catalogItem.getBaseUpgradePrice());
 		if (character.getGold() < cost) {
-			throw new InvalidRequestException("No tienes suficiente oro.");
+			throw new InvalidRequestException("No tienes suficiente oro.");		
 		}
 		Map<String, Integer> upgradedStats = increaseStats(item.getStats(), catalogItem);
 		character.setGold(character.getGold() - cost);
@@ -170,7 +172,7 @@ public class MarketService {
 		if (isPotion(catalogItem) || baseLevel >= catalogItem.getMaxLevel()) {
 			return null;
 		}
-		return upgradeCost(level - baseLevel + 1, catalogItem.getBaseUpgradePrice());
+		return upgradeCost((level - baseLevel) + 1, catalogItem.getBaseUpgradePrice());
 	}
 
 	private CharacterStats getCharacter(Long userId) {

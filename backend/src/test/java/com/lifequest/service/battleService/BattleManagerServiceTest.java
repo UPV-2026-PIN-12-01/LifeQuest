@@ -152,7 +152,7 @@ class BattleManagerServiceTest {
 		stats.setWisdom(100);
 		when(characterStatsService.getByUserId(80L)).thenReturn(stats);
 		when(inventoryService.getEquippedBonuses(80L)).thenReturn(
-				java.util.Map.of("strength", 10, "speed", 20, "wisdom", 30));
+				java.util.Map.of("strength", 10, "speed", 20, "wisdom", 38));
 		when(inventoryService.getEquippedPassives(80L)).thenReturn(
 				List.of("Ira del orco", "Celeridad divina", "Lapis Philosophorum"));
 		when(monsterCatalog.getMonsterStatsById(2L, 10)).thenReturn(monster(2L, "Enemigo", 1000L, 1, 50, 20, 1));
@@ -164,7 +164,7 @@ class BattleManagerServiceTest {
 
 		assertThat(status.partyA().get(0).strength()).isEqualTo(150);
 		assertThat(status.partyA().get(0).speed()).isEqualTo(129);
-		assertThat(status.partyA().get(0).wisdom()).isEqualTo(145);
+		assertThat(status.partyA().get(0).wisdom()).isEqualTo(153);
 	}
 
 	@Test

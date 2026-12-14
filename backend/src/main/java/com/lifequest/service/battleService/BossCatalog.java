@@ -53,6 +53,7 @@ public class BossCatalog {
             throw new InvalidRequestException("Jefe no encontrado: " + id);
         }
         double booster = 1 + (level*BOOSTER_CONVERSOR);
+        booster = Math.pow(booster, 1.05);
         MonsterStatsDto stats = bossStats.get(id);
         return new Boss(id, BOSS_NAMES[id.intValue()], (long)(stats.hp()*booster),
                 (int)(stats.strength()*booster), (int)(stats.stamina()*booster),
