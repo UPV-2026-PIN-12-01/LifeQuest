@@ -353,11 +353,54 @@
   cursor: pointer;
 }
 
+.xek-logros-copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.xek-logros-copy em,
+.xek-logros-status,
+.xek-logros-progress,
+.xek-logros-claimed {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.xek-logros li.is-locked button {
+  opacity: 0.58;
+}
+
+.xek-logros li.is-locked .xek-logros-ico {
+  filter: grayscale(1);
+  background: #d7dce8;
+}
+
+.xek-logros li.is-unlocked button {
+  box-shadow: inset 0 0 0 2px #4b6dfe;
+}
+
+.xek-logros li.is-unlocked .xek-logros-copy em,
+.xek-logros-status.is-unlocked,
+.xek-logros-claimed {
+  color: #4b6dfe;
+}
+
+.xek-logros-status.is-locked {
+  color: #6d7f9e;
+}
+
 .xek-logros-modal {
   margin-top: 10px;
   padding: 10px;
   border-radius: 12px;
   background: #fff;
+}
+
+.xek-logros-modal > strong {
+  display: block;
+  margin-bottom: 4px;
 }
 
 .xek-ranking-search-input {

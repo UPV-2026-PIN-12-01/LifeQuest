@@ -144,6 +144,10 @@
   line-height: 1.2;
 }
 
+.xek-perfil-art .xek-logros-copy em {
+  font-size: 11px;
+}
+
 .xek-perfil-art .xek-logros-modal {
   margin-top: 12px;
   padding: 14px;
