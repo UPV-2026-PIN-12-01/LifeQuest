@@ -604,6 +604,14 @@
   -webkit-overflow-scrolling: touch;
 }
 
+.xek-perfil.is-logros .xek-logros-modal {
+  box-sizing: border-box;
+  min-height: 275px;
+  max-height: calc(100% - var(--phone-tab-reserve) - 24px);
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
 .xek-perfil.is-logros .xek-logros li {
   background: transparent;
 }

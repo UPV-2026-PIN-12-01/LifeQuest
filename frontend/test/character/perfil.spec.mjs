@@ -53,3 +53,44 @@ test('profile page shows class passive and all backend stats below the portrait'
     await expect(overview.getByText(statName, { exact: true })).toBeVisible()
   }
 })
+
+test('achievement details stay above the phone tab bar', async ({ page }) => {
+  const { session } = await signupAndLogin()
+  await page.setViewportSize({ width: 390, height: 667 })
+  await page.route('**/api/players/me/achievements**', (route) =>
+    route.fulfill({
+      json: [{
+        id: 101,
+        name: 'Logro de prueba',
+        description: 'Descripción del logro. '.repeat(30),
+        progress: 1,
+        target: 1,
+        unit: 'tareas',
+        xpReward: 20,
+        goldReward: 5,
+        unlocked: true,
+        rewardClaimed: false,
+      }],
+    }),
+  )
+
+  await openAs(page, session, '/character?sheet=logros')
+  await page.getByRole('button', { name: 'Logro de prueba, desbloqueado' }).click()
+
+  const detail = page.locator('.xek-logros-modal')
+  const tabBar = page.getByRole('navigation', { name: 'Navegación principal' })
+  await expect(detail).toBeVisible()
+  await detail.evaluate((node) => {
+    node.scrollTop = node.scrollHeight
+  })
+  await expect(detail.getByRole('button', { name: 'Reclamar' })).toBeVisible()
+
+  const detailBox = await detail.boundingBox()
+  const tabBarBox = await tabBar.boundingBox()
+  expect(detailBox).not.toBeNull()
+  expect(tabBarBox).not.toBeNull()
+  expect(detailBox.y + detailBox.height).toBeLessThan(tabBarBox.y)
+  const claimButtonBox = await detail.getByRole('button', { name: 'Reclamar' }).boundingBox()
+  expect(claimButtonBox).not.toBeNull()
+  expect(claimButtonBox.y + claimButtonBox.height).toBeLessThan(tabBarBox.y)
+})

@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { claimAchievement, getAchievements } from '../services/achievements.js'
-import imgClaimReward from '../assets/xek/perfil/achievement-claim.svg'
-import imgLock from '../assets/xek/perfil/achievement-lock.svg'
 import imgTrophy from '../assets/xek/perfil/trophy.svg'
 import '../styles/achievements.css'
 
@@ -90,71 +88,55 @@ export default function AchievementsPage() {
 
       {achievements.length > 0 ? (
         <section className="achievements-grid" aria-label="Lista de logros">
-          {achievements.map((achievement) => {
-            const canClaim = achievement.unlocked && !achievement.rewardClaimed
-            const iconLabel = !achievement.unlocked
-              ? 'Bloqueado'
-              : canClaim
-                ? 'Recompensa reclamable'
-                : 'Desbloqueado'
-
-            return (
-              <article
-                key={achievement.id}
-                className={`achievement-card ${achievement.unlocked ? 'is-unlocked' : 'is-locked'}${canClaim ? ' is-claimable' : ''}${achievement.rewardClaimed ? ' is-claimed' : ''}`}
+          {achievements.map((achievement) => (
+            <article
+              key={achievement.id}
+              className={`achievement-card ${achievement.unlocked ? 'is-unlocked' : 'is-locked'}${achievement.rewardClaimed ? ' is-claimed' : ''}`}
+            >
+              <button
+                type="button"
+                className="achievement-card-main"
+                onClick={() => setSelected(achievement)}
+                aria-label={`Ver logro ${achievement.name}`}
               >
+                <span
+                  className="achievement-icon"
+                  role="img"
+                  aria-label={achievement.unlocked ? 'Desbloqueado' : 'Bloqueado'}
+                >
+                  {achievement.unlocked
+                    ? <img src={imgTrophy} alt="" />
+                    : <span aria-hidden="true">🔒</span>}
+                </span>
+                <span className="achievement-card-content">
+                  <strong>{achievement.name}</strong>
+                  <span className={`achievement-status${achievement.unlocked ? '' : ' is-locked'}`}>
+                    {!achievement.unlocked
+                      ? 'Bloqueado'
+                      : achievement.rewardClaimed
+                        ? 'Recompensa reclamada'
+                        : 'Desbloqueado · Recompensa disponible'}
+                  </span>
+                  <span className="achievement-progress">
+                    Progreso: {achievement.progress} / {achievement.target} {achievement.unit}
+                  </span>
+                  <span className="achievement-reward">
+                    +{achievement.xpReward} XP · +{achievement.goldReward} oro
+                  </span>
+                </span>
+              </button>
+              {achievement.unlocked && !achievement.rewardClaimed ? (
                 <button
                   type="button"
-                  className="achievement-card-main"
-                  onClick={() => setSelected(achievement)}
-                  aria-label={`Ver logro ${achievement.name}`}
+                  className="achievement-claim-button"
+                  disabled={claimingId != null}
+                  onClick={() => handleClaim(achievement)}
                 >
-                  <span
-                    className="achievement-icon"
-                    role="img"
-                    aria-label={iconLabel}
-                  >
-                    {!achievement.unlocked ? (
-                      <img className="achievement-lock-icon" src={imgLock} alt="" />
-                    ) : (
-                      <>
-                        <img className="achievement-trophy-icon" src={imgTrophy} alt="" />
-                        {canClaim ? (
-                          <img className="achievement-claim-icon" src={imgClaimReward} alt="" />
-                        ) : null}
-                      </>
-                    )}
-                  </span>
-                  <span className="achievement-card-content">
-                    <strong>{achievement.name}</strong>
-                    <span className={`achievement-status${achievement.unlocked ? '' : ' is-locked'}`}>
-                      {!achievement.unlocked
-                        ? 'Bloqueado'
-                        : achievement.rewardClaimed
-                          ? 'Recompensa reclamada'
-                          : 'Desbloqueado · Recompensa disponible'}
-                    </span>
-                    <span className="achievement-progress">
-                      Progreso: {achievement.progress} / {achievement.target} {achievement.unit}
-                    </span>
-                    <span className="achievement-reward">
-                      +{achievement.xpReward} XP · +{achievement.goldReward} oro
-                    </span>
-                  </span>
+                  {claimingId === achievement.id ? 'Reclamando…' : 'Reclamar logro'}
                 </button>
-                {canClaim ? (
-                  <button
-                    type="button"
-                    className="achievement-claim-button"
-                    disabled={claimingId != null}
-                    onClick={() => handleClaim(achievement)}
-                  >
-                    {claimingId === achievement.id ? 'Reclamando…' : 'Reclamar logro'}
-                  </button>
-                ) : null}
-              </article>
-            )
-          })}
+              ) : null}
+            </article>
+          ))}
         </section>
       ) : null}
 
@@ -176,14 +158,7 @@ export default function AchievementsPage() {
               ×
             </button>
             <span className="achievement-modal-icon" aria-hidden="true">
-              {!selected.unlocked ? <img src={imgLock} alt="" /> : (
-                <>
-                  <img className="achievement-trophy-icon" src={imgTrophy} alt="" />
-                  {!selected.rewardClaimed ? (
-                    <img className="achievement-claim-icon" src={imgClaimReward} alt="" />
-                  ) : null}
-                </>
-              )}
+              {selected.unlocked ? <img src={imgTrophy} alt="" /> : '🔒'}
             </span>
             <h2>{selected.name}</h2>
             <p>{selected.description}</p>
