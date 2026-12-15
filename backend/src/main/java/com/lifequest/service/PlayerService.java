@@ -61,7 +61,7 @@ public class PlayerService {
 		User user = userService.getById(userId);
 		long completedToday = taskService.countCompletedToday(userId);
 		return List.of(
-				new DailyQuestDto("login", "Entra en LifeQuest", "🌅", "green", 1, 1, 10),
+				new DailyQuestDto("login", "Entra en Xek", "🌅", "green", 1, 1, 10),
 				new DailyQuestDto("tasks", "Completa " + DAILY_TASKS_GOAL + " tareas hoy", "📚", "purple",
 						Math.min(completedToday, DAILY_TASKS_GOAL), DAILY_TASKS_GOAL, 30),
 				new DailyQuestDto("streak", "Mantén la racha (" + STREAK_GOAL + " días)", "🔥", "orange",

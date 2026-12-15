@@ -43,12 +43,112 @@
   visibility: hidden;
 }
 
+.xek-home-art.is-week-view [data-node-id='415:1455'] {
+  visibility: hidden;
+}
+
 .xek-home-month-layer {
   position: absolute;
   left: 28px;
   top: 707px;
   z-index: 3;
   width: 344px;
+}
+
+.xek-home-week-layer {
+  position: absolute;
+  left: 28px;
+  top: 656px;
+  z-index: 3;
+  width: 344px;
+  max-height: 190px;
+  overflow: auto;
+  border-radius: 12px;
+}
+
+.xek-home-week {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 2px;
+  color: #152970;
+  font-family: Inter, 'Instrument Sans', sans-serif;
+}
+
+.xek-home-week th {
+  padding: 4px 1px;
+  border-radius: 7px;
+  background: #fff38c;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.xek-home-week th span,
+.xek-home-week th time {
+  display: block;
+}
+
+.xek-home-week th time {
+  margin-top: 2px;
+  font-size: 10px;
+}
+
+.xek-home-week th.is-selected {
+  background: #ff9924;
+  color: #fff;
+}
+
+.xek-home-week td {
+  height: 110px;
+  padding: 2px;
+  border-radius: 7px;
+  vertical-align: top;
+  background: #fff;
+}
+
+.xek-home-week-tasks {
+  display: grid;
+  gap: 4px;
+  max-height: 104px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.xek-home-week-task {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 24px;
+  padding: 3px 2px;
+  border: 1px solid #bad3ff;
+  border-radius: 6px;
+  background: #f7f9ff;
+  overflow-wrap: anywhere;
+  color: #152970;
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.xek-home-day-summary {
+  position: absolute;
+  left: 28px;
+  top: 666px;
+  z-index: 3;
+  box-sizing: border-box;
+  width: 344px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #152970;
+  border-radius: 12px;
+  background: #fff38c;
+  color: #152970;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
 }
 
 .xek-home-month {

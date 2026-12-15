@@ -122,6 +122,11 @@ export default function HomeLiveAgenda({
   const pending = useMemo(() => {
     const open = monthTasks.filter((task) => !['completed', 'not_completed'].includes(task.status))
     if (calendarView === 'day') return open.filter((task) => task.date === selectedIso)
+    if (calendarView === 'week') {
+      const startIso = toIsoDate(startOfWeek(parseIso(selectedIso)))
+      const endIso = toIsoDate(addDays(parseIso(startIso), 6))
+      return open.filter((task) => task.date >= startIso && task.date <= endIso)
+    }
     return open
   }, [monthTasks, calendarView, selectedIso])
 
@@ -283,7 +288,11 @@ export default function HomeLiveAgenda({
         ) : null}
         <p className="xek-home-pending">
           {pending.length} {pending.length === 1 ? 'tarea pendiente' : 'tareas pendientes'}{' '}
-          {calendarView === 'day' ? 'para este día' : 'para este mes'}
+          {calendarView === 'day'
+            ? 'para este día'
+            : calendarView === 'week'
+              ? 'para esta semana'
+              : 'para este mes'}
         </p>
 
         {groups.length === 0 ? (

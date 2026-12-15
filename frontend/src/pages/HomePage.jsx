@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import HomeLiveAgenda from '../components/xek/HomeLiveAgenda.jsx'
 import HomeMonthCalendar from '../components/home/HomeMonthCalendar.jsx'
+import HomeWeekCalendar from '../components/home/HomeWeekCalendar.jsx'
 import { useWeekTasks } from '../hooks/useWeekTasks.js'
 import { heather } from '../utils/heather.js'
-import { toIsoDate } from '../utils/week.js'
+import { startOfWeek, toIsoDate } from '../utils/week.js'
 import '../styles/xek-live.css'
 import imgPradera from '../assets/xek/home/pradera.svg'
 import imgVector20 from '../assets/xek/home/vector20.svg'
@@ -31,20 +32,27 @@ import '../styles/xek-home.css'
 
 export default function HomePage() {
   const { player, refreshPlayer } = useOutletContext()
-  const { tasks, replaceTask, reload } = useWeekTasks()
   const [form, setForm] = useState(null)
   const [fabOpen, setFabOpen] = useState(false)
   const [selectedIso, setSelectedIso] = useState(() => toIsoDate(new Date()))
   const [calendarView, setCalendarView] = useState('month')
   const [markedIsos, setMarkedIsos] = useState([])
+  const selectedWeekStart = startOfWeek(parseHomeIso(selectedIso))
+  const currentWeekStart = startOfWeek(new Date())
+  const weekOffset = Math.round((selectedWeekStart - currentWeekStart) / (7 * 24 * 60 * 60 * 1000))
+  const { tasks, replaceTask, reload } = useWeekTasks(weekOffset)
   const h = heather(player)
   const shown = parseHomeIso(selectedIso)
+  const isSelectedToday = selectedIso === toIsoDate(new Date())
+  const remainingDayTasks = tasks.filter(
+    (task) => task.date === selectedIso && !['completed', 'not_completed'].includes(task.status),
+  )
   const weekday = shown.toLocaleDateString('es-ES', { weekday: 'long' })
   const dayMonth = `${shown.getDate()}/${shown.getMonth() + 1}`
   return (
     <div className="xek-home">
       <div className="xek-home-scale">
-        <div className={`xek-home-art${calendarView === 'day' ? ' is-day-view' : ''}`} data-node-id="415:1353" data-name="Calendario de mes">
+        <div className={`xek-home-art${calendarView === 'day' ? ' is-day-view' : ''}${calendarView === 'week' ? ' is-week-view' : ''}`} data-node-id="415:1353" data-name="Calendario de mes">
       <div className="absolute h-[2340.5px] left-[-22px] top-[1083px] w-[424px]" data-node-id="415:1375" data-name="pradera">
         <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgPradera} />
       </div>
@@ -682,7 +690,19 @@ export default function HomePage() {
           <HomeMonthCalendar selectedIso={selectedIso} markedIsos={markedIsos} onSelect={setSelectedIso} />
         </div>
       ) : null}
-      <div className="absolute content-stretch flex gap-[8px] items-center left-[207px] top-[407px]" data-node-id="428:3256" data-name="Sección de filtros">
+      {calendarView === 'week' ? (
+        <div className="xek-home-week-layer">
+          <HomeWeekCalendar selectedIso={selectedIso} tasks={tasks} />
+        </div>
+      ) : null}
+      {calendarView === 'day' ? (
+        <p className="xek-home-day-summary" role="status">
+          {remainingDayTasks.length === 0
+            ? `No te quedan tareas programadas${isSelectedToday ? '' : ' para este día'}.`
+            : `${remainingDayTasks.length === 1 ? 'Te queda 1 tarea' : `Te quedan ${remainingDayTasks.length} tareas`} por hacer ${isSelectedToday ? 'hoy' : 'ese día'}.`}
+        </p>
+      ) : null}
+      <div className="absolute content-stretch flex gap-[8px] items-center left-[120px] top-[407px]" data-node-id="428:3256" data-name="Sección de filtros">
         <button
           type="button"
           className={`xek-home-filter${calendarView === 'day' ? ' is-active' : ''}`}
@@ -690,6 +710,14 @@ export default function HomePage() {
           onClick={() => setCalendarView('day')}
         >
           Día
+        </button>
+        <button
+          type="button"
+          className={`xek-home-filter${calendarView === 'week' ? ' is-active' : ''}`}
+          aria-pressed={calendarView === 'week'}
+          onClick={() => setCalendarView('week')}
+        >
+          Semana
         </button>
         <button
           type="button"
