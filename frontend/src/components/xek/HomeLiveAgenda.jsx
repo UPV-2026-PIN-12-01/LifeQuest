@@ -281,11 +281,6 @@ export default function HomeLiveAgenda({
       </div>
 
       <div className="xek-home-agenda">
-        {testingModeError ? (
-          <p className="xek-live-error" role="alert">
-            No se pudo comprobar el modo local de pruebas: {testingModeError.message}
-          </p>
-        ) : null}
         <p className="xek-home-pending">
           {pending.length} {pending.length === 1 ? 'tarea pendiente' : 'tareas pendientes'}{' '}
           {calendarView === 'day'
