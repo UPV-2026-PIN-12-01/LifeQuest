@@ -35,6 +35,10 @@ test('runs a configured Pomodoro interval and awards XP when finished', async ({
   await expect(page.getByRole('img', { name: 'Progreso del intervalo: 100 %' })).toBeVisible()
 
   await page.getByRole('button', { name: '90/15 Súper enfoque' }).click()
+  await expect(page.getByText('90:00')).toBeVisible()
+  await page.getByRole('button', { name: '25/5', exact: true }).click()
+  await expect(page.getByText('25:00')).toBeVisible()
+  await page.getByRole('button', { name: '90/15 Súper enfoque' }).click()
   await page.getByRole('button', { name: 'Configurar duración personalizada' }).click()
   await expect(page.getByLabel('Estudio (minutos)')).toHaveValue('90')
   await expect(page.getByLabel('Descanso (minutos)')).toHaveValue('15')
@@ -53,6 +57,10 @@ test('runs a configured Pomodoro interval and awards XP when finished', async ({
     'M 110 24 A 86 86 0 0 0 110.000 196.000',
   )
 
+  await page.getByRole('button', { name: 'Pausar temporizador' }).click()
+  await page.clock.fastForward(30_000)
+  await expect(page.getByText('00:30')).toBeVisible()
+  await page.getByRole('button', { name: 'Reanudar' }).click()
   await page.clock.fastForward(30_000)
   await expect(page.getByRole('heading', { name: 'Descanso' })).toBeVisible()
   await expect(page.getByText('1 intervalo completado · 5 XP al terminar')).toBeVisible()
@@ -72,6 +80,9 @@ test('runs a configured Pomodoro interval and awards XP when finished', async ({
   await expect(page.locator('.pomodoro-stats-value').nth(0).locator('strong')).toHaveText(String(monthFocused))
   await page.getByRole('button', { name: 'Terminar y añadir XP' }).click()
   await expect(page.getByText('Sesión terminada. Has ganado 5 XP.')).toBeVisible()
+  await page.getByRole('button', { name: '90/15 Súper enfoque' }).click()
+  await expect(page.getByText('90:00')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Empezar' })).toBeVisible()
   await page.reload()
   await page.getByRole('button', { name: 'Mes' }).click()
   await expect(page.locator('.pomodoro-stats-value').nth(0).locator('strong')).toHaveText(String(monthFocused))
