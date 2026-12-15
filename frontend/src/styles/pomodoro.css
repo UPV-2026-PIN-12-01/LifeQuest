@@ -222,6 +222,12 @@
   color: var(--xek-navy, #060071);
 }
 
+.pomodoro-action-pause {
+  grid-column: 1 / -1;
+  background: var(--xek-sky, #bad3ff);
+  color: var(--xek-navy, #060071);
+}
+
 .pomodoro-action-finish {
   grid-column: 1 / -1;
   background: var(--xek-orange, #ff9924);
