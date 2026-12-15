@@ -81,3 +81,55 @@ test('day view reports when no tasks remain scheduled', async ({ page }) => {
   await expect(page.locator('.xek-home-day-summary'))
     .toHaveText('No te quedan tareas programadas.')
 })
+
+test('calendar arrows navigate days, weeks, and months', async ({ page }) => {
+  const { session } = await signupAndLogin()
+  await page.route('**/api/players/me/tasks**', (route) => {
+    if (route.request().method() !== 'GET') return route.continue()
+    return route.fulfill({ json: [] })
+  })
+
+  await openAs(page, session, '/home')
+  const dayValue = page.locator("[data-node-id='415:1450']")
+  const monthValue = page.locator("[data-node-id='415:1454']")
+  const today = new Date()
+
+  await page.getByRole('button', { name: 'Día', exact: true }).click()
+  await page.getByRole('button', { name: 'Día anterior' }).click()
+  await expect(dayValue).toHaveText(formatDay(addLocalDays(today, -1)))
+  await page.getByRole('button', { name: 'Día siguiente' }).click()
+  await expect(dayValue).toHaveText(formatDay(today))
+
+  await page.getByRole('button', { name: 'Semana', exact: true }).click()
+  await page.getByRole('button', { name: 'Semana anterior' }).click()
+  await expect(dayValue).toHaveText(formatDay(addLocalDays(today, -7)))
+  await page.getByRole('button', { name: 'Semana siguiente' }).click()
+  await expect(dayValue).toHaveText(formatDay(today))
+
+  await page.getByRole('button', { name: 'Mes', exact: true }).click()
+  await page.getByRole('button', { name: 'Mes anterior' }).click()
+  await expect(monthValue).toHaveText(formatMonth(addLocalMonths(today, -1)))
+  await page.getByRole('button', { name: 'Mes siguiente' }).click()
+  await expect(monthValue).toHaveText(formatMonth(today))
+})
+
+function addLocalDays(date, amount) {
+  const result = new Date(date)
+  result.setDate(result.getDate() + amount)
+  return result
+}
+
+function addLocalMonths(date, amount) {
+  const result = new Date(date.getFullYear(), date.getMonth() + amount, 1)
+  result.setDate(Math.min(date.getDate(), new Date(result.getFullYear(), result.getMonth() + 1, 0).getDate()))
+  return result
+}
+
+function formatDay(date) {
+  return `${date.getDate()}/${date.getMonth() + 1}`
+}
+
+function formatMonth(date) {
+  const month = date.toLocaleDateString('es-ES', { month: 'long' })
+  return `${month.charAt(0).toUpperCase()}${month.slice(1)}`
+}

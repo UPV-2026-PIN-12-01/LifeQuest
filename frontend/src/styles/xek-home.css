@@ -229,6 +229,50 @@
   cursor: pointer;
 }
 
+.xek-home-calendar-controls {
+  position: absolute;
+  left: 28px;
+  top: 407px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 344px;
+}
+
+.xek-home-view-filters {
+  display: flex;
+  gap: 4px;
+}
+
+.xek-home-view-filters .xek-home-filter {
+  width: 68px;
+  font-size: 13px;
+}
+
+.xek-home-calendar-nav {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 27px;
+  padding: 0;
+  border: 1px solid #060071;
+  border-radius: 50%;
+  background: #fff;
+  color: #060071;
+  font-family: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.xek-home-calendar-nav:focus-visible,
+.xek-home-view-filters .xek-home-filter:focus-visible {
+  outline: 2px solid #ff9924;
+  outline-offset: 2px;
+}
+
 .xek-home-filter.is-active {
   border-color: transparent;
   background: #ff9924;

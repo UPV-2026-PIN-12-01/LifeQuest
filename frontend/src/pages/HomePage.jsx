@@ -5,7 +5,7 @@ import HomeMonthCalendar from '../components/home/HomeMonthCalendar.jsx'
 import HomeWeekCalendar from '../components/home/HomeWeekCalendar.jsx'
 import { useWeekTasks } from '../hooks/useWeekTasks.js'
 import { heather } from '../utils/heather.js'
-import { startOfWeek, toIsoDate } from '../utils/week.js'
+import { addDays, startOfWeek, toIsoDate } from '../utils/week.js'
 import '../styles/xek-live.css'
 import imgPradera from '../assets/xek/home/pradera.svg'
 import imgVector20 from '../assets/xek/home/vector20.svg'
@@ -47,8 +47,24 @@ export default function HomePage() {
   const remainingDayTasks = tasks.filter(
     (task) => task.date === selectedIso && !['completed', 'not_completed'].includes(task.status),
   )
+  const monthName = shown.toLocaleDateString('es-ES', { month: 'long' })
   const weekday = shown.toLocaleDateString('es-ES', { weekday: 'long' })
   const dayMonth = `${shown.getDate()}/${shown.getMonth() + 1}`
+  const periodLabel = calendarView === 'day' ? 'Día' : calendarView === 'week' ? 'Semana' : 'Mes'
+
+  function moveCalendar(amount) {
+    const selected = parseHomeIso(selectedIso)
+    if (calendarView === 'day') {
+      setSelectedIso(toIsoDate(addDays(selected, amount)))
+      return
+    }
+    if (calendarView === 'week') {
+      setSelectedIso(toIsoDate(addDays(selected, amount * 7)))
+      return
+    }
+    setSelectedIso(toIsoDate(addMonths(selected, amount)))
+  }
+
   return (
     <div className="xek-home">
       <div className="xek-home-scale">
@@ -436,7 +452,7 @@ export default function HomePage() {
               {shown.getFullYear()}
             </p>
             <p className="absolute left-[15px] top-[459px]" data-node-id="415:1454" style={{ fontVariationSettings: '"wdth" 100' }}>
-              hoy
+              {monthName.charAt(0).toUpperCase() + monthName.slice(1)}
             </p>
           </div>
         </div>
@@ -702,30 +718,48 @@ export default function HomePage() {
             : `${remainingDayTasks.length === 1 ? 'Te queda 1 tarea' : `Te quedan ${remainingDayTasks.length} tareas`} por hacer ${isSelectedToday ? 'hoy' : 'ese día'}.`}
         </p>
       ) : null}
-      <div className="absolute content-stretch flex gap-[8px] items-center left-[120px] top-[407px]" data-node-id="428:3256" data-name="Sección de filtros">
+      <div className="xek-home-calendar-controls">
         <button
           type="button"
-          className={`xek-home-filter${calendarView === 'day' ? ' is-active' : ''}`}
-          aria-pressed={calendarView === 'day'}
-          onClick={() => setCalendarView('day')}
+          className="xek-home-calendar-nav"
+          aria-label={`${periodLabel} anterior`}
+          onClick={() => moveCalendar(-1)}
         >
-          Día
+          ‹
         </button>
+        <div className="xek-home-view-filters" data-node-id="428:3256" data-name="Sección de filtros">
+          <button
+            type="button"
+            className={`xek-home-filter${calendarView === 'day' ? ' is-active' : ''}`}
+            aria-pressed={calendarView === 'day'}
+            onClick={() => setCalendarView('day')}
+          >
+            Día
+          </button>
+          <button
+            type="button"
+            className={`xek-home-filter${calendarView === 'week' ? ' is-active' : ''}`}
+            aria-pressed={calendarView === 'week'}
+            onClick={() => setCalendarView('week')}
+          >
+            Semana
+          </button>
+          <button
+            type="button"
+            className={`xek-home-filter${calendarView === 'month' ? ' is-active' : ''}`}
+            aria-pressed={calendarView === 'month'}
+            onClick={() => setCalendarView('month')}
+          >
+            Mes
+          </button>
+        </div>
         <button
           type="button"
-          className={`xek-home-filter${calendarView === 'week' ? ' is-active' : ''}`}
-          aria-pressed={calendarView === 'week'}
-          onClick={() => setCalendarView('week')}
+          className="xek-home-calendar-nav"
+          aria-label={`${periodLabel} siguiente`}
+          onClick={() => moveCalendar(1)}
         >
-          Semana
-        </button>
-        <button
-          type="button"
-          className={`xek-home-filter${calendarView === 'month' ? ' is-active' : ''}`}
-          aria-pressed={calendarView === 'month'}
-          onClick={() => setCalendarView('month')}
-        >
-          Mes
+          ›
         </button>
       </div>
       <Link to="/battle" className="absolute z-[3] h-[136px] left-[16px] top-[246px] w-[369.75px]" data-node-id="415:1354" data-name="Banner" aria-label="Combate">
@@ -807,4 +841,11 @@ export default function HomePage() {
 function parseHomeIso(iso) {
   const [year, month, day] = iso.split('-').map(Number)
   return new Date(year, month - 1, day)
+}
+
+function addMonths(date, amount) {
+  const target = new Date(date.getFullYear(), date.getMonth() + amount, 1)
+  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate()
+  target.setDate(Math.min(date.getDate(), lastDay))
+  return target
 }
