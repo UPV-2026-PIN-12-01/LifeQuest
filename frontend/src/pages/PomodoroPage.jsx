@@ -39,6 +39,7 @@ export default function PomodoroPage() {
   const [secondsLeft, setSecondsLeft] = useState(25 * 60)
   const [completedRounds, setCompletedRounds] = useState(0)
   const [running, setRunning] = useState(false)
+  const [paused, setPaused] = useState(false)
   const [ended, setEnded] = useState(false)
   const [awardPending, setAwardPending] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -52,6 +53,7 @@ export default function PomodoroPage() {
   const [statsFetchErrors, setStatsFetchErrors] = useState({})
   const phaseRef = useRef('work')
   const deadlineRef = useRef(0)
+  const pausedAtRef = useRef(null)
   const lastActivityAtRef = useRef(null)
   const lastStatsSyncAtRef = useRef(0)
   const pomodoroStatsByOwnerRef = useRef({})
@@ -154,40 +156,39 @@ export default function PomodoroPage() {
     }
   }, [deviceId, restMinutes, statsOwner, workMinutes])
 
+  const tickTimer = useCallback((now) => {
+    recordActivityUntil(now)
+    let phaseNow = phaseRef.current
+    let deadline = deadlineRef.current
+    let finishedRounds = 0
+    let transitions = 0
+
+    while (deadline <= now) {
+      phaseNow = phaseNow === 'work' ? 'rest' : 'work'
+      if (phaseNow === 'rest') finishedRounds += 1
+      deadline += Number(phaseNow === 'work' ? workMinutes : restMinutes) * 60_000
+      transitions += 1
+    }
+
+    if (transitions > 0) {
+      phaseRef.current = phaseNow
+      deadlineRef.current = deadline
+      setPhase(phaseNow)
+      if (finishedRounds > 0) setCompletedRounds((rounds) => rounds + finishedRounds)
+      setNotice(phaseNow === 'rest' ? 'Intervalo completado. Tómate un descanso.' : 'Descanso terminado. ¡A concentrarse!')
+    }
+    setSecondsLeft(Math.max(0, Math.ceil((deadline - now) / 1000)))
+  }, [recordActivityUntil, restMinutes, workMinutes])
+
   useEffect(() => {
     if (!running) return undefined
 
-    const tick = () => {
-      const now = Date.now()
-      recordActivityUntil(now)
-      let phaseNow = phaseRef.current
-      let deadline = deadlineRef.current
-      let finishedRounds = 0
-      let transitions = 0
-
-      while (deadline <= now) {
-        phaseNow = phaseNow === 'work' ? 'rest' : 'work'
-        if (phaseNow === 'rest') finishedRounds += 1
-        deadline += Number(phaseNow === 'work' ? workMinutes : restMinutes) * 60_000
-        transitions += 1
-      }
-
-      if (transitions > 0) {
-        phaseRef.current = phaseNow
-        deadlineRef.current = deadline
-        setPhase(phaseNow)
-        if (finishedRounds > 0) setCompletedRounds((rounds) => rounds + finishedRounds)
-        setNotice(phaseNow === 'rest' ? 'Intervalo completado. Tómate un descanso.' : 'Descanso terminado. ¡A concentrarse!')
-      }
-      setSecondsLeft(Math.max(0, Math.ceil((deadline - now) / 1000)))
-    }
-
-    const interval = window.setInterval(tick, 250)
+    const interval = window.setInterval(() => tickTimer(Date.now()), 250)
     return () => {
       recordActivityUntil(Date.now(), false, true)
       window.clearInterval(interval)
     }
-  }, [recordActivityUntil, restMinutes, running, workMinutes])
+  }, [recordActivityUntil, running, tickTimer])
 
   useEffect(() => {
     if (!notice) return undefined
@@ -199,6 +200,11 @@ export default function PomodoroPage() {
     setSelectedPreset(index)
     setWorkMinutes(String(PRESETS[index].work))
     setRestMinutes(String(PRESETS[index].rest))
+    phaseRef.current = 'work'
+    setPhase('work')
+    setSecondsLeft(PRESETS[index].work * 60)
+    setEnded(false)
+    setNotice('')
     setError('')
   }
 
@@ -206,6 +212,11 @@ export default function PomodoroPage() {
     setWorkMinutes(String(routine.work))
     setRestMinutes(String(routine.rest))
     setSelectedPreset(PRESETS.findIndex((preset) => preset.work === routine.work && preset.rest === routine.rest))
+    phaseRef.current = 'work'
+    setPhase('work')
+    setSecondsLeft(routine.work * 60)
+    setEnded(false)
+    setNotice('')
     setCustomOpen(false)
     setError('')
   }
@@ -213,6 +224,13 @@ export default function PomodoroPage() {
   function updateDuration(setValue, value) {
     setValue(value)
     setSelectedPreset(-1)
+    if (setValue === setWorkMinutes && Number(value) > 0) {
+      phaseRef.current = 'work'
+      setPhase('work')
+      setSecondsLeft(Number(value) * 60)
+      setEnded(false)
+      setNotice('')
+    }
   }
 
   function startTimer(event) {
@@ -232,6 +250,8 @@ export default function PomodoroPage() {
     setNotice('')
     setCompletedRounds(0)
     setEnded(false)
+    setPaused(false)
+    pausedAtRef.current = null
     setAwardPending(false)
     phaseRef.current = 'work'
     setPhase('work')
@@ -247,6 +267,8 @@ export default function PomodoroPage() {
     if (busy) return
     if (running) recordActivityUntil(Date.now(), true, true)
     setRunning(false)
+    setPaused(false)
+    pausedAtRef.current = null
     setError('')
     if (completedRounds === 0) {
       setEnded(true)
@@ -269,8 +291,31 @@ export default function PomodoroPage() {
     }
   }
 
+  function pauseTimer() {
+    const now = Date.now()
+    tickTimer(now)
+    pausedAtRef.current = now
+    setRunning(false)
+    setPaused(true)
+    setNotice('Temporizador pausado.')
+  }
+
+  function resumeTimer() {
+    const now = Date.now()
+    if (pausedAtRef.current !== null) {
+      deadlineRef.current += now - pausedAtRef.current
+      lastActivityAtRef.current = now
+    }
+    pausedAtRef.current = null
+    setPaused(false)
+    setRunning(true)
+    setNotice('')
+  }
+
   function resetTimer() {
     setRunning(false)
+    setPaused(false)
+    pausedAtRef.current = null
     setCompletedRounds(0)
     setEnded(false)
     setAwardPending(false)
@@ -281,7 +326,7 @@ export default function PomodoroPage() {
     setSecondsLeft(Number(workMinutes) * 60)
   }
 
-  const isSessionVisible = running || awardPending
+  const isSessionVisible = running || paused || awardPending
   const phaseLabel = phase === 'rest' ? 'Descanso' : 'Estudio'
   const phaseDuration = Number(phase === 'rest' ? restMinutes : workMinutes) * 60
   const progress = phaseDuration > 0
@@ -375,6 +420,15 @@ export default function PomodoroPage() {
               <p className="pomodoro-session-end">
                 {completedRounds} {completedRounds === 1 ? 'intervalo completado' : 'intervalos completados'} · {completedRounds * 5} XP al terminar
               </p>
+              {(running || paused) && (
+                <button
+                  type="button"
+                  onClick={paused ? resumeTimer : pauseTimer}
+                  className="pomodoro-action pomodoro-action-pause"
+                >
+                  {paused ? 'Reanudar' : 'Pausar temporizador'}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={finishTimer}
@@ -412,7 +466,7 @@ export default function PomodoroPage() {
           )}
         </div>
 
-        {!isSessionVisible && !ended && (
+        {!isSessionVisible && (
           <section aria-labelledby="pomodoro-routines-title">
             <div className="pomodoro-custom-head">
               <h2 id="pomodoro-routines-title">Tus rutinas</h2>
