@@ -9,7 +9,7 @@ export function heather(player) {
   return {
     name: player?.username || 'Aventurero',
     level,
-    levelLabel: `Nivel  ${level}`,
+    levelLabel: `Nivel ${level}`,
     gold,
     streak,
     xpLabel: `${xp}/${xpGoal} XP`,

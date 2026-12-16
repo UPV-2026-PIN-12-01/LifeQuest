@@ -22,17 +22,13 @@ import {
   joinBattle,
   requestBattleJoin,
 } from '../services/battle.js'
-import imgBannerCombate from '../assets/xek/battle/banner-combate.svg'
+import imgBanner from '../assets/xek/home/banner.svg'
 import imgUsers from '../assets/xek/battle/users.svg'
 import imgCastleTurret from '../assets/xek/battle/castle-turret.svg'
-import imgAvatarRing from '../assets/xek/battle/image39.svg'
-import imgFire from '../assets/xek/battle/fire-simple.svg'
-import imgCoin from '../assets/xek/battle/group68.svg'
 import imgHeartWhite from '../assets/xek/battle/heart.svg'
 import imgHeartNavy from '../assets/xek/battle/heart3.svg'
-import imgSettingsGear from '../assets/xek/perfil/vector.svg'
 import imgStorefront from '../assets/xek/perfil/storefront.svg'
-import { heather } from '../utils/heather.js'
+import XekHeather from '../components/xek/XekHeather.jsx'
 import '../styles/xek-battle.css'
 import '../styles/xek-duel.css'
 import '../styles/xek-arena.css'
@@ -1103,7 +1099,6 @@ export default function Battle() {
     )
   }
 
-  const h = heather(player)
   const playerStats = [
     { key: 'hp', label: 'Vida', value: Number(stats?.hp) || 0, wide: true },
     { key: 'wisdom', label: 'Inteligencia', value: Number(stats?.wisdom) || 0 },
@@ -1121,34 +1116,16 @@ export default function Battle() {
 
   return (
     <main className="xek-arena">
-      <header className="xek-arena-heather">
-        <Link to="/character?sheet=overview" className="xek-arena-avatar" aria-label="Estadísticas del personaje">
-          <img alt="" className="xek-arena-avatar-face" src={h.face} />
-          <img alt="" className="xek-arena-avatar-ring" src={imgAvatarRing} />
-        </Link>
-        <div className="xek-arena-who">
-          <strong>{playerName}</strong>
-          <span>Nivel {stats?.level ?? h.level}</span>
+      <div className="xek-arena-head">
+        <div className="xek-arena-head-art">
+          <XekHeather
+            player={player}
+            profileTo="/character?sheet=overview"
+            profileLabel="Estadísticas del personaje"
+          />
+          <img alt="" className="xek-arena-banner" src={imgBanner} />
         </div>
-        <div className="xek-arena-side">
-          <Link to="/settings" className="xek-arena-settings" aria-label="Ajustes">
-            <img alt="" src={imgSettingsGear} />
-          </Link>
-          <div className="xek-arena-wallet">
-            <span><img alt="" src={imgFire} />{h.streak}</span>
-            <span><img alt="" src={imgCoin} />{h.gold}</span>
-          </div>
-        </div>
-        <div className="xek-arena-xp">
-          <div className="xek-arena-xp-label">
-            <span>Barra de experiencia</span>
-            <span>{h.xpLabel}</span>
-          </div>
-          <div className="xek-arena-xp-track"><span style={{ width: `${h.xpPercent}%` }} /></div>
-        </div>
-      </header>
-
-      <img alt="" className="xek-arena-banner" src={imgBannerCombate} />
+      </div>
 
       <section className="xek-arena-hero" aria-label="Tu personaje">
         <Link to="/friends" className="xek-arena-tile is-left" aria-label="Amigos">

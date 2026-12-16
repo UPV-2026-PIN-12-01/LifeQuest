@@ -6,6 +6,24 @@
   min-width: 14px;
 }
 
+.xek-heather {
+  position: absolute;
+  left: 16px;
+  top: 67px;
+  z-index: 4;
+  width: 370px;
+  height: 133px;
+}
+
+.xek-heather--flow {
+  position: relative;
+  left: auto;
+  top: auto;
+  margin: 0 16px 14px;
+  width: calc(100% - 32px);
+  max-width: 370px;
+}
+
 .xek-heather-profile {
   position: absolute;
   inset: 0 45% 28% 0;
@@ -94,6 +112,7 @@
 .phone-app-body > .xek-ranking,
 .phone-app-body > .xek-friends,
 .phone-app-body > .xek-home,
+.phone-app-body > .xek-arena,
 .phone-app-body > .xek-battle,
 .phone-app-body > .xek-battle-fight,
 .phone-app-body > .xek-focus,

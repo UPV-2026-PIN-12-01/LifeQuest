@@ -14,7 +14,7 @@
   box-sizing: border-box;
   width: 100%;
   min-height: 100%;
-  padding: 64px 0 calc(var(--phone-tab-h, 90px) + 24px);
+  padding: 0 0 calc(var(--phone-tab-h, 90px) + 24px);
   background: #fff;
   color: var(--arena-navy);
   font-family: var(--xek-font, 'Instrument Sans', system-ui, sans-serif);
@@ -24,7 +24,21 @@
   font-family: inherit;
 }
 
-/* Header: avatar, name, level, settings, streak, gold and XP bar. */
+/* Same 402px heather as Home / Perfil: pin at 16 / 67, banner at 246. */
+.xek-arena-head {
+  position: relative;
+  width: var(--phone-width);
+  height: calc(382 / 402 * var(--phone-width));
+}
+
+.xek-arena-head-art {
+  position: relative;
+  width: 402px;
+  height: 382px;
+  transform: scale(calc(var(--phone-width) / 402px));
+  transform-origin: top left;
+}
+
 .xek-arena-heather {
   display: grid;
   grid-template-columns: 95px 1fr auto;
@@ -149,12 +163,15 @@
 }
 
 .xek-arena-banner {
+  position: absolute;
+  left: 16px;
+  top: 246px;
+  z-index: 3;
   display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 402 / 147;
-  margin-top: 36px;
-  border-top: 3px solid var(--arena-blue);
+  width: 369.75px;
+  height: 136px;
+  margin: 0;
+  max-width: none;
 }
 
 /* Character card: friends + group battles tiles, class art and stats. */

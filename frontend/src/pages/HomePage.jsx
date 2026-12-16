@@ -4,7 +4,7 @@ import HomeLiveAgenda from '../components/xek/HomeLiveAgenda.jsx'
 import HomeMonthCalendar from '../components/home/HomeMonthCalendar.jsx'
 import HomeWeekCalendar from '../components/home/HomeWeekCalendar.jsx'
 import { useWeekTasks } from '../hooks/useWeekTasks.js'
-import { heather } from '../utils/heather.js'
+import XekHeather from '../components/xek/XekHeather.jsx'
 import { addDays, startOfWeek, toIsoDate } from '../utils/week.js'
 import '../styles/xek-live.css'
 import imgPradera from '../assets/xek/home/pradera.svg'
@@ -23,11 +23,6 @@ import imgEllipse12 from '../assets/xek/home/ellipse12.svg'
 import imgVector18 from '../assets/xek/home/vector18.svg'
 import imgVector19 from '../assets/xek/home/vector19.svg'
 import imgBanner from '../assets/xek/home/banner.svg'
-import imgImage39Vectorized from '../assets/xek/home/image39.svg'
-import imgFireSimple from '../assets/xek/home/fire-simple.svg'
-import imgGroup68 from '../assets/xek/home/group68.svg'
-import imgAjustes from '../assets/xek/home/ajustes.svg'
-import imgVector2 from '../assets/xek/home/vector2.svg'
 import '../styles/xek-home.css'
 
 export default function HomePage() {
@@ -41,7 +36,6 @@ export default function HomePage() {
   const currentWeekStart = startOfWeek(new Date())
   const weekOffset = Math.round((selectedWeekStart - currentWeekStart) / (7 * 24 * 60 * 60 * 1000))
   const { tasks, replaceTask, reload } = useWeekTasks(weekOffset)
-  const h = heather(player)
   const shown = parseHomeIso(selectedIso)
   const isSelectedToday = selectedIso === toIsoDate(new Date())
   const remainingDayTasks = tasks.filter(
@@ -765,59 +759,7 @@ export default function HomePage() {
       <Link to="/battle" className="absolute z-[3] h-[136px] left-[16px] top-[246px] w-[369.75px]" data-node-id="415:1354" data-name="Banner" aria-label="Combate">
         <img alt="" className="absolute block inset-0 max-w-none size-full pointer-events-none" src={imgBanner} />
       </Link>
-      <div className="absolute h-[133px] left-[16px] top-[67px] w-[370px]" data-node-id="415:1372" data-name="heather">
-        <Link to="/character" className="xek-heather-profile" aria-label="Perfil" />
-        <div className="[word-break:break-word] absolute content-stretch flex flex-col inset-[11.28%_58.11%_55.64%_25.95%] items-start leading-[normal]" data-node-id="I415:1372;217:779">
-          <p className="font-['Instrument_Sans'] font-semibold relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="I415:1372;217:780" style={{ fontVariationSettings: '"wdth" 100' }}>
-            {h.name}
-          </p>
-          <p className="font-['Instrument_Sans'] font-normal min-w-full relative shrink-0 text-[#8c8383] text-[16px] w-[min-content] whitespace-pre-wrap" data-node-id="I415:1372;217:781" style={{ fontVariationSettings: '"wdth" 100' }}>{h.levelLabel}</p>
-        </div>
-        <div className="absolute contents inset-[6.02%_74.51%_21.8%_1.62%]" data-node-id="I415:1372;426:1888">
-          <div className="absolute inset-[6.02%_74.51%_21.8%_1.62%]" data-node-id="I415:1372;426:1889" data-name="image 39 [Vectorized]">
-            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgImage39Vectorized} />
-          </div>
-        </div>
-        <div className="absolute inset-[0_78.65%_40.6%_0]" data-node-id="I415:1372;217:782">
-          <img alt="" className="absolute block inset-0 max-w-none size-full" height="79" src={h.face} width="79" />
-        </div>
-        <div className="absolute content-stretch flex gap-[16px] inset-[47.37%_0.15%_35.76%_72.16%] items-center" data-node-id="I415:1372;217:783">
-          <div className="content-stretch flex gap-[4px] items-center relative shrink-0" data-node-id="I415:1372;217:784">
-            <div className="h-[22px] relative shrink-0 w-[18px]" data-node-id="I415:1372;217:785" data-name="FireSimple">
-              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFireSimple} />
-            </div>
-            <p className="[word-break:break-word] font-['Instrument_Sans'] font-semibold h-[18px] leading-[normal] relative shrink-0 text-[#152970] text-[13px] w-[14px]" data-node-id="I415:1372;217:787" style={{ fontVariationSettings: '"wdth" 100' }}>
-              {h.streak}
-            </p>
-          </div>
-          <div className="content-stretch flex gap-[4px] items-center relative shrink-0" data-node-id="I415:1372;217:788">
-            <div className="relative shrink-0 size-[22.44px]" data-node-id="I415:1372;217:789">
-              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup68} />
-            </div>
-            <p className="[word-break:break-word] font-['Instrument_Sans'] font-semibold h-[16px] leading-[normal] relative shrink-0 text-[#152970] text-[13px] w-[24px]" data-node-id="I415:1372;217:792" style={{ fontVariationSettings: '"wdth" 100' }}>
-              {h.gold}
-            </p>
-          </div>
-        </div>
-        <div className="absolute contents inset-[86.47%_0_-10.53%_0]" data-node-id="I415:1372;217:793" data-name="heather">
-          <div className="absolute contents inset-[101.5%_0_-10.53%_0]" data-node-id="I415:1372;217:794">
-            <div className="absolute bg-[#bad3ff] inset-[101.5%_0_-10.53%_0] rounded-[34px]" data-node-id="I415:1372;217:795" />
-            <div className="absolute bg-[#4b6dfe] inset-[101.5%_36.39%_-10.53%_0] rounded-[34px]" data-node-id="I415:1372;217:796" style={{ inset: `101.5% ${Math.max(0, 100 - h.xpPercent)}% -10.53% 0` }} />
-          </div>
-          <div className="[word-break:break-word] absolute content-stretch flex font-['Instrument_Sans'] font-normal inset-[86.47%_0_1.5%_0] items-center justify-between leading-[normal] not-italic text-[13px] whitespace-nowrap" data-node-id="I415:1372;217:797">
-            <p className="relative shrink-0 text-[#152970]" data-node-id="I415:1372;217:798">
-              Barra de experiencia
-            </p>
-            <p className="relative shrink-0 text-[#8d8989]" data-node-id="I415:1372;217:799">
-              {h.xpLabel}
-            </p>
-          </div>
-        </div>
-        <Link to="/settings" className="absolute inset-[6.77%_1.35%_62.41%_87.57%]" data-node-id="I415:1372;217:800" aria-label="Ajustes">
-          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgAjustes} />
-          <img alt="" className="absolute left-[10px] top-[11px] h-[20px] w-[22px] max-w-none" src={imgVector2} />
-        </Link>
-      </div>
+      <XekHeather player={player} />
         </div>
       </div>
       <HomeLiveAgenda
