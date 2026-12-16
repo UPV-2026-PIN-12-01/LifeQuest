@@ -192,7 +192,7 @@ export default function SignupPage() {
           <span className="signup-brand-mark" aria-hidden="true">
             <SwordIcon />
           </span>
-          LifeQuest
+          Xek
         </div>
         <h1>
           Convierte tus
