@@ -487,7 +487,11 @@
 }
 
 .xek-shop-sheet .character-item-card p {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+.xek-shop-sheet .grid {
+  grid-template-columns: 1fr;
 }
 
 .xek-shop-sheet.is-battle {

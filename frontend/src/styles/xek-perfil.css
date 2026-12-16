@@ -608,7 +608,12 @@
 }
 
 .xek-perfil-market-content .character-item-card p {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+/* Phone canvas is 402px; Tailwind sm/xl still see the landscape viewport. */
+.xek-perfil-market-content .grid {
+  grid-template-columns: 1fr;
 }
 
 .xek-perfil-inventory-collapse {

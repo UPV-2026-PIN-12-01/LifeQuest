@@ -191,6 +191,12 @@
   display: none;
 }
 
+.xek-login-input-password:placeholder-shown {
+  -webkit-text-security: none;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+}
+
 .xek-login-input-email::placeholder,
 .xek-login-input-password::placeholder,
 .xek-signup-input::placeholder {
@@ -239,6 +245,11 @@
 
 .xek-auth-cta:disabled {
   opacity: 0.6;
+}
+
+.xek-auth-cta:focus-visible {
+  outline: 2px solid #4b6dfe;
+  outline-offset: 2px;
 }
 
 .xek-login-switch {

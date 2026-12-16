@@ -75,16 +75,7 @@ export default function XekCharacterStep({
           {characterAlert}
         </p>
       ) : null}
-      <button
-        type="button"
-        className="xek-character-back-cta"
-        aria-label="Atrás"
-        onClick={onBackToAccount}
-        disabled={submitting}
-      >
-        <img alt="" src={atras} />
-      </button>
-      <button type="submit" disabled={submitting} className="xek-login-submit">
+      <button type="submit" disabled={submitting} className="xek-auth-cta xek-character-cta">
         <span>{submitting ? 'Creando…' : 'Registrarte'}</span>
       </button>
     </div>

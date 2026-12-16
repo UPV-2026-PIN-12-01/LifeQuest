@@ -33,6 +33,20 @@
   background: #fff;
 }
 
+/* Phone frames are 402×949. Keep that ratio in landscape so screens do not squash. */
+@media (orientation: landscape) {
+  .phone-stage {
+    display: grid;
+    place-items: center;
+  }
+
+  .phone-stage .phone-shell {
+    width: min(402px, calc(100svh * 402 / 949));
+    height: min(100svh, 949px);
+    aspect-ratio: 402 / 949;
+  }
+}
+
 .phone-shell {
   width: 100%;
   height: 100%;

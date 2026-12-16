@@ -273,7 +273,7 @@ function XekLogin({
           name="login-password"
           type="password"
           autoComplete="current-password"
-          placeholder="........"
+          placeholder="••••••••"
           value={password}
           onChange={onPasswordChange}
           disabled={submitting}
@@ -314,25 +314,6 @@ function XekSignup({
 
   return (
     <>
-      <div className="xek-login-filtro xek-signup-filtro" role="tablist" aria-label="Acceso">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={false}
-          className="xek-login-filtro-tab"
-          onClick={onLogin}
-        >
-          Iniciar sesión
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected
-          className="xek-login-filtro-tab is-active"
-        >
-          Registrarte
-        </button>
-      </div>
       <h1 className="xek-signup-title">Crea tu cuenta</h1>
       <p className="xek-signup-kicker">Completa tus datos para empezar.</p>
       <label htmlFor={usernameId} className="xek-login-sr">
@@ -380,16 +361,22 @@ function XekSignup({
         aria-invalid={Boolean(errors.password)}
         className="xek-signup-input xek-signup-input-3"
       />
-      <p className="xek-signup-hint">Mín. 8 caracteres</p>
       {accountAlert ? (
         <p className="xek-signup-error" role="alert">
           {accountAlert}
         </p>
-      ) : null}
+      ) : (
+        <p className="xek-signup-hint">Mín. 8 caracteres</p>
+      )}
       <button type="submit" disabled={submitting} className="xek-auth-cta xek-signup-cta">
         <span>Crear cuenta</span>
       </button>
-      <p className="xek-signup-step">Paso 1 de 2 · luego eliges tu personaje</p>
+      <p className="xek-login-switch xek-signup-switch">
+        ¿Ya tienes cuenta?{' '}
+        <button type="button" onClick={onLogin}>
+          Iniciar sesión
+        </button>
+      </p>
     </>
   )
 }
