@@ -305,7 +305,8 @@
 
 .xek-home-pending {
   box-sizing: border-box;
-  width: 356px;
+  width: calc(100% - 64px);
+  max-width: 338px;
   margin: 0 auto;
   padding: 5px 13px;
   border-radius: 10px;

@@ -487,10 +487,6 @@ export default function ProfilePage() {
           Cerrar sesión
         </button>
       </div>
-
-      <footer className="settings-footer">
-        <p className="settings-footer-copy">Tu aventura, tus reglas</p>
-      </footer>
     </main>
   )
 }

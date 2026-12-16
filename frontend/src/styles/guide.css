@@ -90,10 +90,10 @@
   margin: 0 16px 12px;
 }
 
-.guide-btn-primary {
+.guide-page .guide-btn-primary {
   border-color: var(--lq-violet-500);
   background: var(--lq-violet-500);
-  color: white;
+  color: #fff;
 }
 
 .guide-btn-ghost {

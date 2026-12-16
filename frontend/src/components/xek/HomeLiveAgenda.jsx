@@ -337,9 +337,7 @@ export default function HomeLiveAgenda({
         <section className="xek-home-challenges">
           <header className="xek-home-section-head">
             <h2>Desafíos activos</h2>
-            <span>
-              {Math.min(3, challenges.length + quests.length)}/3
-            </span>
+            <span>{challenges.length + quests.length}</span>
           </header>
           <div className="xek-home-challenge-row">
             {challenges.length === 0 && quests.length === 0 ? (
@@ -369,11 +367,11 @@ export default function HomeLiveAgenda({
         <section className="xek-home-goals">
           <header className="xek-home-section-head">
             <h2>Objetivos</h2>
-            <span>
-              {goals.length === 0
-                ? `0/${quota.weeklyLimit || 3}`
-                : `${goalIndex + 1}/${goals.length}`}
-            </span>
+            {goals.length > 0 ? (
+              <span>
+                {goalIndex + 1}/{goals.length}
+              </span>
+            ) : null}
           </header>
           {goals.length === 0 ? (
             <p className="xek-home-pending">Ningún objetivo activo.</p>
