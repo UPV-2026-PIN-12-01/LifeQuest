@@ -8,10 +8,6 @@ import atras from '../assets/xek/ranking/atras.svg'
 import '../styles/profile.css'
 
 const PREFS_KEY = 'lifequest.settingsPrefs'
-const LATER_ROWS = [
-  { id: 'privacy', label: 'Privacidad' },
-  { id: 'theme', label: 'Tema visual' },
-]
 
 function readLocalPrefs() {
   try {
@@ -473,12 +469,6 @@ export default function ProfilePage() {
                   </button>
                 </div>
               </li>
-              {LATER_ROWS.map((row) => (
-                <li key={row.id}>
-                  <span>{row.label}</span>
-                  <span className="settings-soon">Pronto</span>
-                </li>
-              ))}
             </ul>
           </>
         )}
