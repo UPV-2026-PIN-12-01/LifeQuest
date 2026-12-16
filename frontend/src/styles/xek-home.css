@@ -671,7 +671,6 @@
   overflow: visible;
   scroll-snap-align: start;
   overflow-anchor: none;
-  pointer-events: auto;
 }
 
 .xek-home-goal-union {
@@ -739,25 +738,44 @@
 }
 
 .xek-home-goal-card h3 {
-  position: absolute;
-  left: 16px;
-  top: 69px;
-  width: 219px;
+  width: 219px; /* Mantiene el espacio a la derecha para el badge/chip */
   margin: 0;
   font-size: 24px;
   font-weight: 600;
   line-height: 1.1;
+  overflow-wrap: break-word;
 }
 
 .xek-home-goal-copy {
-  position: absolute;
-  left: 16px;
-  top: 98px;
-  width: 305px;
+  width: 100%; /* 305px dentro de .xek-home-goal-body */
   margin: 0;
   color: #697cbd;
   font-size: 14px;
   font-weight: 500;
+  line-height: 1.35;
+}
+
+.xek-home-goal-body {
+  position: absolute;
+  left: 16px;
+  top: 69px;
+  width: 305px;
+  max-height: 155px; /* Evita que el bloque baje más allá de la tarjeta (244px) */
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.xek-home-goal-card .xek-home-goal-reward {
+  position: static;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  width: 100%;
+  margin: 0;
+  flex-shrink: 0; /* Impide que Flexbox aplaste o expulse la línea de recompensa */
 }
 
 .xek-home-goal-reward {

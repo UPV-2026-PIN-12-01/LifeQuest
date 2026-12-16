@@ -1124,7 +1124,6 @@ export default function Battle() {
       <header className="xek-arena-heather">
         <Link to="/character?sheet=overview" className="xek-arena-avatar" aria-label="Estadísticas del personaje">
           <img alt="" className="xek-arena-avatar-face" src={h.face} />
-          <img alt="" className="xek-arena-avatar-ring" src={imgAvatarRing} />
         </Link>
         <div className="xek-arena-who">
           <strong>{playerName}</strong>

@@ -29,7 +29,6 @@ export default function TaskCard({ task, onSelect }) {
       }
     >
       <div className="task-top">
-        <span className="task-icon" aria-hidden="true">{task.icon}</span>
         <h3 className="task-title">
           {priority.id === 'high' && (
             <span className="task-high" aria-hidden="true">
@@ -41,6 +40,11 @@ export default function TaskCard({ task, onSelect }) {
         {isCompleted && (
           <span className="task-check" aria-hidden="true">
             ✓
+          </span>
+        )}
+        {onSelect && (
+          <span className="task-edit-arrow" aria-hidden="true">
+            ↗ee
           </span>
         )}
       </div>
@@ -62,6 +66,7 @@ export default function TaskCard({ task, onSelect }) {
           +{task.xp}
         </span>
       </div>
+      <span className="task-icon" aria-hidden="true">{task.icon}</span>
       <span className="visually-hidden">
         {status.label}. Prioridad {priority.label.toLowerCase()}. {task.xp} XP.
       </span>

@@ -554,11 +554,13 @@ function GoalCard({ goal, busy, onClaim }) {
       <span className="xek-home-chip-status xek-home-goal-status">
         {goal.status === 'failed' ? 'Fallido' : isSuccessful ? 'Hecho' : 'Activo'}
       </span>
-      <h3>{goal.title}</h3>
-      <p className="xek-home-goal-copy">{goal.description}</p>
-      <p className="xek-home-goal-reward">
-        +{goal.xpReward ?? 0} XP + {goal.goldReward ?? 0} oro
-      </p>
+      <div className="xek-home-goal-body">
+        <h3>{goal.title}</h3>
+        <p className="xek-home-goal-copy">{goal.description}</p>
+        <p className="xek-home-goal-reward">
+          +{goal.xpReward ?? 0} XP + {goal.goldReward ?? 0} oro
+        </p>
+      </div>
       <button
         type="button"
         className={`xek-home-goal-claim${blocked ? ' is-blocked' : ''}`}
