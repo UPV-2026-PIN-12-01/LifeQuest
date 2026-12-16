@@ -184,6 +184,7 @@ export default function PerfilPage() {
                   playerClass={overviewClass}
                   passive={marketBoard.loadedStats.passive}
                   passiveDescription={marketBoard.loadedStats.passiveDescription}
+                  variant="arena"
                 />
               </div>
             ) : null}

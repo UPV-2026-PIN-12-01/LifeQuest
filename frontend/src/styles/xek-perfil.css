@@ -11,14 +11,14 @@
 }
 .xek-perfil-scale {
   width: var(--phone-width);
-  height: calc(2040 / 402 * var(--phone-width));
+  height: calc(1690 / 402 * var(--phone-width));
   overflow: hidden;
   background: #fff;
 }
 .xek-perfil-art {
   position: relative;
   width: 402px;
-  height: 2040px;
+  height: 1990px;
   overflow: hidden;
   background: #fff;
   transform: scale(calc(var(--phone-width) / 402px));
@@ -192,11 +192,11 @@
 }
 
 .xek-perfil.is-overview .xek-perfil-art {
-  height: 1680px;
+  height: 1040px;
 }
 
 .xek-perfil.is-overview .xek-perfil-scale {
-  height: calc(1680 / 402 * var(--phone-width));
+  height: calc(1240 / 402 * var(--phone-width));
 }
 
 .xek-perfil-content {
@@ -377,6 +377,145 @@
 
 .xek-perfil-overview-content .bg-white {
   border-color: #d6dcff;
+}
+
+.xek-perfil-overview-content .character-overview--arena {
+  --arena-navy: #060071;
+  --arena-ink: #152970;
+  --arena-blue: #4b6dfe;
+  --arena-sky: #bad3ff;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--arena-navy);
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
+}
+
+.xek-perfil-overview-content .character-overview-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.xek-perfil-overview-content .character-overview-hero h2 {
+  margin: 0;
+  color: var(--arena-navy);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.xek-perfil-overview-content .character-overview-class {
+  margin: 0 0 4px;
+  color: #8c8383;
+  font-size: 16px;
+}
+
+.xek-perfil-overview-content .character-overview-class-description,
+.xek-perfil-overview-content .character-overview-focus {
+  width: 100%;
+  margin: 0;
+  color: var(--arena-ink);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.xek-perfil-overview-content .character-overview-focus {
+  color: #8d8989;
+}
+
+.xek-perfil-overview-content .character-overview-xp {
+  margin-top: 8px;
+}
+
+.xek-perfil-overview-content .character-overview-xp .xek-arena-xp-label {
+  margin-bottom: 4px;
+}
+
+.xek-perfil-overview-content .character-overview-resources {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 4px;
+  padding: 10px 0;
+  border-top: 1px solid var(--arena-sky);
+  border-bottom: 1px solid var(--arena-sky);
+}
+
+.xek-perfil-overview-content .character-overview-resources div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.xek-perfil-overview-content .character-overview-resources span {
+  color: #8d8989;
+  font-size: 13px;
+}
+
+.xek-perfil-overview-content .character-overview-resources strong {
+  color: var(--arena-ink);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.xek-perfil-overview-content .character-overview-passive {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px 15px;
+  border-radius: 16px;
+  background: #bad3ff;
+  color: var(--arena-ink);
+}
+
+.xek-perfil-overview-content .character-overview-passive-label {
+  color: var(--arena-navy);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.xek-perfil-overview-content .character-overview-passive strong {
+  color: var(--arena-navy);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.xek-perfil-overview-content .character-overview-passive p {
+  margin: 0;
+  color: var(--arena-ink);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.xek-perfil-overview-content .character-overview-stats {
+  width: 100%;
+  gap: 12px 16px;
+  margin-top: 0;
+}
+
+.xek-perfil-overview-content .character-overview-stats .xek-arena-stat-label {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.xek-perfil-overview-content .character-overview-stats .xek-arena-stat-label span + span {
+  font-variant-numeric: tabular-nums;
+  text-align: left;
 }
 
 .xek-perfil.is-inventory [data-name='Deslizables'],

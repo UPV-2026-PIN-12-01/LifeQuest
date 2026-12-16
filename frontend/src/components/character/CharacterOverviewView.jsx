@@ -15,7 +15,21 @@ export default function CharacterOverviewView({
   playerClass,
   passive,
   passiveDescription,
+  variant = "default",
 }) {
+  if (variant === "arena") {
+    return (
+      <ArenaCharacterOverview
+        stats={stats}
+        objectStats={objectStats}
+        displayName={displayName}
+        playerClass={playerClass}
+        passive={passive}
+        passiveDescription={passiveDescription}
+      />
+    )
+  }
+
   const xp = Number(stats.xp ?? 0)
   const xpToNext = Math.max(1, Number(stats.xpToNext ?? 1))
   const xpPct = Math.min(100, Math.round((xp / xpToNext) * 100))
@@ -129,6 +143,102 @@ export default function CharacterOverviewView({
                     }}
                   />
                 </div>
+              </div>
+            </div>
+          )
+        })}
+      </section>
+    </div>
+  )
+}
+
+function ArenaCharacterOverview({
+  stats,
+  objectStats,
+  displayName,
+  playerClass,
+  passive,
+  passiveDescription,
+}) {
+  const xp = Number(stats.xp ?? 0)
+  const xpToNext = Math.max(1, Number(stats.xpToNext ?? 1))
+  const xpPct = Math.min(100, Math.round((xp / xpToNext) * 100))
+  const statMax = Math.max(
+    1,
+    ...STAT_META.map(({ key }) => Number(stats[key] ?? 0) + Number(objectStats[key] ?? 0)),
+  )
+
+  return (
+    <div className="character-overview--arena animate-fade-up">
+      <section className="character-overview-hero">
+        <h2>{displayName}</h2>
+        <p className="character-overview-class">
+          {playerClass.name} · Nivel {stats.level}
+        </p>
+        {playerClass.description ? (
+          <p className="character-overview-class-description">{playerClass.description}</p>
+        ) : null}
+        {playerClass.stats ? (
+          <p className="character-overview-focus">Enfoque: {playerClass.stats}</p>
+        ) : null}
+
+        <div className="character-overview-xp">
+          <div className="xek-arena-xp-label">
+            <span>XP actual</span>
+            <span>{xp} / {xpToNext}</span>
+          </div>
+          <div className="xek-arena-xp-track">
+            <span style={{ width: `${xpPct}%` }} />
+          </div>
+        </div>
+
+        <div className="character-overview-resources">
+          <div>
+            <span>Oro</span>
+            <strong>{stats.gold}</strong>
+          </div>
+          <div>
+            <span>Nivel</span>
+            <strong>{stats.level}</strong>
+          </div>
+        </div>
+
+        <section className="character-overview-passive" aria-label="Pasiva de clase">
+          <span className="character-overview-passive-label">Pasiva de clase</span>
+          {passive ? <strong>{passive}</strong> : null}
+          <p>
+            {passiveDescription ||
+              (passive
+                ? "No hay una descripción disponible."
+                : "Esta clase no tiene una pasiva configurada.")}
+          </p>
+        </section>
+      </section>
+
+      <section
+        className="xek-arena-stats character-overview-stats"
+        aria-label="Estadísticas del personaje"
+      >
+        {STAT_META.map(({ key, label }) => {
+          const baseValue = Number(stats[key] ?? 0)
+          const bonus = Number(objectStats[key] ?? 0)
+          const total = baseValue + bonus
+          const value = bonus !== 0
+            ? `${total} (${baseValue}${bonus > 0 ? "+" : ""}${bonus})`
+            : String(total)
+          const percent = Math.max(
+            4,
+            Math.min(100, Math.round((total / statMax) * 100)),
+          )
+
+          return (
+            <div key={key} className={`xek-arena-stat${key === "hp" ? " is-wide" : ""}`}>
+              <div className="xek-arena-stat-label">
+                <span>{label}</span>
+                <span>{value}</span>
+              </div>
+              <div className="xek-arena-stat-track">
+                <span style={{ width: `${percent}%` }} />
               </div>
             </div>
           )

@@ -1161,6 +1161,9 @@ export default function Battle() {
           <img alt="" src={playerBody.src} style={{ '--head-x': playerBody.headX }} />
         </div>
         <div className="xek-arena-stats">
+          <div className='base-stats'>
+            Estadísticas base
+          </div>
           {playerStats.map((stat) => (
             <ArenaStatBar key={stat.key} label={stat.label} value={stat.value} max={playerStatMax}
               wide={stat.wide} />
