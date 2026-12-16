@@ -483,3 +483,26 @@
   font-weight: 500;
   white-space: nowrap;
 }
+
+/* Placeholders while the ranking loads the first time (no saved copy yet). */
+.xek-ranking-list li.is-skeleton,
+.xek-podium.is-skeleton {
+  animation: xek-skeleton-pulse 1.2s ease-in-out infinite;
+}
+
+.xek-ranking-list li.is-skeleton {
+  opacity: 0.55;
+}
+
+@keyframes xek-skeleton-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xek-ranking-list li.is-skeleton,
+  .xek-podium.is-skeleton {
+    animation: none;
+  }
+}

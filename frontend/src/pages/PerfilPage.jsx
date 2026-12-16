@@ -10,6 +10,7 @@ import { useShopOverlay } from '../hooks/useShopOverlay.js'
 import ClassBodyArt from '../components/character/ClassBodyArt.jsx'
 import { heather } from '../utils/heather.js'
 import { classById } from '../utils/playerClasses.js'
+import { prefetchSocial } from '../services/rankings.js'
 import '../styles/xek-live.css'
 import '../styles/character.css'
 import imgInventoryCurve from '../assets/xek/perfil/union.svg'
@@ -58,6 +59,11 @@ export default function PerfilPage() {
   const sheet = shopOpen ? 'base' : sheetFromParams(params)
   const h = heather(player)
   const xpGap = Math.max(0, 100 - h.xpPercent)
+
+  // Amigos and Ranking open from here: load them now so they show up without waiting.
+  useEffect(() => {
+    prefetchSocial()
+  }, [])
   const overviewClass = getOverviewClass(marketBoard.loadedStats, player)
 
   const openSheet = useCallback((name) => {

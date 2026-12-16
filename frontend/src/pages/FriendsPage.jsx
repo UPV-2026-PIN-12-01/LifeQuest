@@ -4,46 +4,33 @@ import AvatarDisplay from '../components/AvatarDisplay.jsx'
 import {
   acceptFriendRequest,
   deleteFriendRequest,
+  cachedFriends,
   getFriends,
   searchPlayers,
   sendFriendRequest,
 } from '../services/friends.js'
 import { acceptDuel, challengeFriend, deleteDuel, getDuels } from '../services/duels.js'
-import { getFriendsRanking } from '../services/rankings.js'
+import { cachedFriendsRanking, getFriendsRanking, getGlobalRanking } from '../services/rankings.js'
 import XekRankingRow from '../components/social/XekRankingRow.jsx'
 import { playerAvatar } from '../utils/playerClasses.js'
 import FriendsInboxSheet from '../components/social/FriendsInboxSheet.jsx'
 import atras from '../assets/xek/ranking/atras.svg'
-import ellipse31 from '../assets/xek/ranking/ellipse31.png'
-import ellipse32 from '../assets/xek/ranking/ellipse32.png'
-import ellipse33 from '../assets/xek/ranking/ellipse33.png'
-import ellipse34 from '../assets/xek/ranking/ellipse34.png'
 import '../styles/xek-ranking.css'
 import '../styles/xek-friends.css'
-
-// Shown only while the user has no friends yet, as a preview of the board.
-const BOARD_FRIENDS = [
-  { name: 'Kaelstorm', level: 27, playerClass: 'Guerrero', xpTotal: 18420, avatar: ellipse31 },
-  { name: 'Elara', level: 20, playerClass: 'Mago', xpTotal: 12370, avatar: ellipse32 },
-  { name: 'IrisRune', level: 16, playerClass: 'Arquero', xpTotal: 9810, avatar: ellipse33 },
-  { name: 'Atlas', level: 13, playerClass: 'Guerrero', xpTotal: 6540, avatar: ellipse34 },
-].map((row, index) => ({
-  position: index + 1,
-  xpTotal: row.xpTotal,
-  me: false,
-  player: {
-    userId: `board-${row.name}`,
-    playerName: row.name,
-    level: row.level,
-    playerClass: row.playerClass,
-    profileUrl: row.avatar,
-  },
-}))
 
 // Search results you can't send a request to again, by relation.
 const HIT_LABELS = { FRIEND: 'Amigo', OUTGOING: 'Enviada', INCOMING: 'Te invitó', ME: 'Tú' }
 
 const NO_DUELS = { incoming: [], outgoing: [], active: [], recent: [] }
+const SKELETON_ROWS = 4
+
+function toOverview(data) {
+  return {
+    friends: data?.friends ?? [],
+    incoming: data?.incoming ?? [],
+    outgoing: data?.outgoing ?? [],
+  }
+}
 
 function friendDetail(player) {
   return `Nivel ${player.level} · ${player.playerClass}`
@@ -51,9 +38,12 @@ function friendDetail(player) {
 
 export default function FriendsPage() {
   const navigate = useNavigate()
-  const [overview, setOverview] = useState({ friends: [], incoming: [], outgoing: [] })
-  // Friends + the user ordered by total XP, like the global ranking. null until loaded or if it fails.
-  const [board, setBoard] = useState(null)
+  // Both start from the last saved copy (if any) so the list shows at once; fresh data replaces it.
+  const [overview, setOverview] = useState(() => toOverview(cachedFriends()))
+  const [overviewLoaded, setOverviewLoaded] = useState(() => cachedFriends() != null)
+  // Friends + the user ordered by total XP, like the global ranking.
+  const [board, setBoard] = useState(cachedFriendsRanking)
+  const [boardFailed, setBoardFailed] = useState(false)
   const [query, setQuery] = useState('')
   const [hits, setHits] = useState([])
   // null, 'duels' or 'requests': which tab of the bottom sheet is open. ?panel=duels opens it (duel alerts link here).
@@ -110,21 +100,24 @@ export default function FriendsPage() {
   }
 
   function reloadBoard() {
-    return getFriendsRanking().then(setBoard).catch(() => setBoard(null))
+    return getFriendsRanking()
+      .then((data) => {
+        setBoard(data)
+        setBoardFailed(false)
+      })
+      .catch(() => setBoardFailed(true))
   }
 
   useEffect(() => {
     reloadBoard()
+    // The Ranking tab is one tap away: have it ready.
+    getGlobalRanking().catch(() => {})
   }, [])
 
   async function reload() {
     reloadBoard()
     const data = await getFriends()
-    setOverview({
-      friends: data.friends ?? [],
-      incoming: data.incoming ?? [],
-      outgoing: data.outgoing ?? [],
-    })
+    setOverview(toOverview(data))
   }
 
   useEffect(() => {
@@ -132,14 +125,13 @@ export default function FriendsPage() {
     getFriends()
       .then((data) => {
         if (cancelled) return
-        setOverview({
-          friends: data.friends ?? [],
-          incoming: data.incoming ?? [],
-          outgoing: data.outgoing ?? [],
-        })
+        setOverview(toOverview(data))
       })
       .catch((requestError) => {
         if (!cancelled) setError(requestError.message || 'No se pudo cargar amigos.')
+      })
+      .finally(() => {
+        if (!cancelled) setOverviewLoaded(true)
       })
     return () => {
       cancelled = true
@@ -194,19 +186,22 @@ export default function FriendsPage() {
   const friends = overview.friends
   const incoming = overview.incoming
   const showingHits = hits.length > 0
-  // Ordered by total XP from the friends ranking; if that call fails, by level.
-  let boardRows
-  if (friends.length === 0) {
-    boardRows = BOARD_FRIENDS
-  } else if (board?.entries?.length) {
+  // Ordered by total XP from the friends ranking (it includes the user); if that call
+  // fails, by level. null while nothing is loaded yet: placeholders, never sample data.
+  let boardRows = null
+  if (board?.entries) {
     boardRows = board.entries
-  } else {
+  } else if (boardFailed && overviewLoaded) {
     boardRows = [...friends]
       .sort((a, b) => b.level - a.level)
-      .map((friend, index) => ({ position: index + 1, player: friend, xpTotal: null, me: false }))
+      .map((friend, index) => ({ position: index + 1, player: friend, xpTotal: null, me: false, relation: 'FRIEND' }))
   }
-  const myPosition = friends.length > 0 ? board?.me?.position : null
-  const listRows = showingHits ? hits.length : boardRows.length
+  const loadingBoard = boardRows == null
+  const friendCount = board?.entries
+    ? board.entries.filter((entry) => entry.relation === 'FRIEND').length
+    : friends.length
+  const myPosition = friendCount > 0 ? board?.me?.position : null
+  const listRows = showingHits ? hits.length : loadingBoard ? SKELETON_ROWS : boardRows.length
   // Artboard height in Figma px: just tall enough for the list, so the dock
   // below never leaves an empty gap or hides the last friend.
   const artHeight = Math.max(560, 212 + listRows * 91 + 8)
@@ -252,8 +247,10 @@ export default function FriendsPage() {
             <p>
               {showingHits
                 ? `${hits.length} ${hits.length === 1 ? 'jugador' : 'jugadores'}`
-                : friends.length > 0
-                ? `${friends.length} en tu lista${myPosition ? ` · vas #${myPosition}` : ''}`
+                : loadingBoard
+                ? 'Cargando…'
+                : friendCount > 0
+                ? `${friendCount} en tu lista${myPosition ? ` · vas #${myPosition}` : ''}`
                 : 'Busca y añade amigos'}
             </p>
           </div>
@@ -284,8 +281,13 @@ export default function FriendsPage() {
             </ul>
           ) : (
             <ul className="xek-ranking-list xek-friends-board">
-              {boardRows.map((entry) => {
-                const friend = friends.length > 0 && !entry.me ? entry.player : null
+              {loadingBoard
+                ? Array.from({ length: SKELETON_ROWS }, (_, index) => (
+                    <li key={`skeleton-${index}`} className="is-skeleton" aria-hidden="true" />
+                  ))
+                : null}
+              {(boardRows ?? []).map((entry) => {
+                const friend = entry.relation === 'FRIEND' ? entry.player : null
                 const inDuel = friend && openDuelRivals.has(friend.userId)
                 const body = <XekRankingRow entry={entry} />
                 const classes = [entry.me ? 'is-me' : '', friend ? 'has-duel' : ''].filter(Boolean).join(' ')
