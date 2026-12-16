@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Xek auth mockup — locked</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --navy: #060071;
+        --blue: #4b6dfe;
+        --sky: #bad3ff;
+        --gold: #fff38c;
+        --white: #fff;
+        --frame-w: 402px;
+        --frame-h: 887px;
+        --font: 'Instrument Sans', system-ui, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font);
+        background: #0e0e16;
+        color: #f4f4f8;
+        padding: 24px 16px 48px;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        font-weight: 600;
+      }
+
+      .note {
+        margin: 0 0 24px;
+        max-width: 720px;
+        font-size: 13px;
+        line-height: 1.45;
+        color: #b8b8c8;
+      }
+
+      .note strong {
+        color: #fff;
+      }
+
+      .gallery {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 28px;
+        align-items: flex-start;
+      }
+
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .card h2 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+
+      .frame {
+        width: var(--frame-w);
+        height: var(--frame-h);
+        border-radius: 28px;
+        overflow: hidden;
+        position: relative;
+        background: var(--gold);
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+        font-variation-settings: 'wdth' 100;
+        color: var(--navy);
+      }
+
+      /* —— shared field chrome (LOCKED) —— */
+      .xek-field {
+        display: block;
+        width: 100%;
+        height: 48px;
+        padding: 0 20px;
+        border: 1.5px solid var(--navy);
+        border-radius: 29px;
+        background: var(--white);
+        color: var(--navy);
+        font: 600 13px/1 var(--font);
+        outline: none;
+        appearance: none;
+        -webkit-appearance: none;
+      }
+
+      .xek-field::placeholder {
+        color: var(--navy);
+        opacity: 0.55;
+        font-size: 13px;
+        letter-spacing: 0;
+      }
+
+      .xek-field[type='password'],
+      .xek-field[type='password']::placeholder {
+        font-size: 13px;
+        letter-spacing: 0.12em;
+      }
+
+      .xek-field:focus,
+      .xek-field:focus-visible {
+        border: 2px solid var(--navy);
+        box-shadow: 0 0 0 3px rgba(6, 0, 113, 0.18);
+      }
+
+      .xek-label {
+        display: block;
+        margin: 0 0 6px;
+        font: 600 13px/1.2 var(--font);
+        color: var(--navy);
+      }
+
+      .xek-tab {
+        display: flex;
+        align-items: stretch;
+        height: 48px;
+        padding: 4px;
+        border-radius: 30px;
+        background: var(--navy);
+      }
+
+      .xek-tab button {
+        flex: 1;
+        margin: 0;
+        padding: 0 4px;
+        border: 0;
+        border-radius: 30px;
+        background: transparent;
+        color: #fff;
+        font: 600 15px/1 var(--font);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .xek-tab button.is-active {
+        background: #fff;
+        color: var(--navy);
+      }
+
+      .xek-cta {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 44px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 36px;
+        background: var(--navy);
+        color: #fff;
+        font: 600 16px/1 var(--font);
+        cursor: pointer;
+      }
+
+      /* —— LOGIN (tweaked) —— */
+      .login {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--gold);
+        overflow: hidden;
+      }
+
+      .login-sky {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 44%;
+        background: #fff;
+      }
+
+      .login-montanas {
+        position: absolute;
+        left: -1%;
+        top: 18%;
+        width: 102%;
+        height: 38%;
+        pointer-events: none;
+      }
+
+      .login-pradera {
+        position: absolute;
+        left: 0;
+        top: 40%;
+        width: 102%;
+        height: 70%;
+        pointer-events: none;
+      }
+
+      .login-montanas img,
+      .login-pradera img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+        object-position: top;
+      }
+
+      .login-logo {
+        position: absolute;
+        left: 50%;
+        top: 7.5%;
+        width: 50%;
+        transform: translateX(-50%);
+        z-index: 2;
+      }
+
+      .login-logo img {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      .login-form {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: 52%;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        padding: 8px 54px 36px;
+      }
+
+      .login-form .xek-tab {
+        width: 100%;
+        max-width: 257px;
+        margin: 0 auto 4px;
+      }
+
+      .login-form .field {
+        width: 100%;
+        max-width: 294px;
+        margin: 0 auto;
+      }
+
+      .login-form .xek-cta {
+        width: 176px;
+        margin: 8px auto 0;
+      }
+
+      /* —— SIGNUP (new sheet) —— */
+      .signup {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: #fff;
+        overflow: hidden;
+      }
+
+      .signup-hero {
+        position: absolute;
+        inset: 0 0 55% 0;
+        background: #fff;
+      }
+
+      .signup-montanas {
+        position: absolute;
+        left: -2%;
+        right: -2%;
+        bottom: -8%;
+        height: 78%;
+        pointer-events: none;
+      }
+
+      .signup-montanas img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+        object-position: center top;
+      }
+
+      .signup-logo {
+        position: absolute;
+        left: 50%;
+        top: 10%;
+        width: 46%;
+        transform: translateX(-50%);
+        z-index: 2;
+      }
+
+      .signup-logo img {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      .signup-sheet {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 34%;
+        bottom: 0;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 22px 24px calc(22px + env(safe-area-inset-bottom, 0px));
+        background: var(--gold);
+        border-radius: 28px 28px 0 0;
+        overflow: auto;
+      }
+
+      .signup-sheet h3 {
+        margin: 2px 0 0;
+        text-align: center;
+        font: 600 20px/1.2 var(--font);
+        color: var(--navy);
+      }
+
+      .signup-sheet .field {
+        width: 100%;
+      }
+
+      .signup-help {
+        margin: -6px 0 0;
+        font: 600 12px/1.2 var(--font);
+        color: var(--blue);
+      }
+
+      .signup-foot {
+        margin: 4px 0 0;
+        text-align: center;
+        font: 600 13px/1.3 var(--font);
+        color: var(--navy);
+      }
+
+      .signup-foot a {
+        color: var(--navy);
+        text-underline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Xek auth mockup (locked for agents)</h1>
+    <p class="note">
+      Source of truth with the real <strong>xek.</strong> assets. Agents must copy
+      <strong>this HTML + SPEC.md</strong> 1:1 — do not reinterpret. Click fields to
+      check shared focus rings (password matches email/usuario).
+    </p>
+
+    <div class="gallery">
+      <section class="card" aria-label="Login mockup">
+        <h2>A · Login (tweaked)</h2>
+        <div class="frame" data-screen="login">
+          <div class="login">
+            <div class="login-sky" aria-hidden="true"></div>
+            <div class="login-montanas" aria-hidden="true">
+              <img src="assets/montanas.svg" alt="" />
+            </div>
+            <div class="login-pradera" aria-hidden="true">
+              <img src="assets/pradera.svg" alt="" />
+            </div>
+            <div class="login-logo">
+              <img src="assets/logo.svg" alt="xek." />
+            </div>
+            <form class="login-form" onsubmit="return false">
+              <div class="xek-tab" role="tablist" aria-label="Acceso">
+                <button type="button" class="is-active" role="tab" aria-selected="true">
+                  Iniciar sesión
+                </button>
+                <button type="button" role="tab" aria-selected="false">Registrarte</button>
+              </div>
+              <div class="field">
+                <label class="xek-label" for="login-email">Email</label>
+                <input
+                  id="login-email"
+                  class="xek-field"
+                  type="email"
+                  value="a20@a.com"
+                  autocomplete="username"
+                />
+              </div>
+              <div class="field">
+                <label class="xek-label" for="login-password">Contraseña</label>
+                <input
+                  id="login-password"
+                  class="xek-field"
+                  type="password"
+                  value="secret12"
+                  autocomplete="current-password"
+                />
+              </div>
+              <button class="xek-cta" type="submit">Siguiente</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Signup mockup">
+        <h2>B · Signup (new)</h2>
+        <div class="frame" data-screen="signup">
+          <div class="signup">
+            <div class="signup-hero">
+              <div class="signup-montanas" aria-hidden="true">
+                <img src="assets/montanas.svg" alt="" />
+              </div>
+              <div class="signup-logo">
+                <img src="assets/logo.svg" alt="xek." />
+              </div>
+            </div>
+            <form class="signup-sheet" onsubmit="return false">
+              <div class="xek-tab" role="tablist" aria-label="Acceso">
+                <button type="button" role="tab" aria-selected="false">Iniciar sesión</button>
+                <button type="button" class="is-active" role="tab" aria-selected="true">
+                  Registrarte
+                </button>
+              </div>
+              <h3>Crea tu cuenta</h3>
+              <div class="field">
+                <label class="xek-label" for="su-user">Usuario</label>
+                <input
+                  id="su-user"
+                  class="xek-field"
+                  type="text"
+                  placeholder="tu nombre de cuenta"
+                  autocomplete="username"
+                />
+              </div>
+              <div class="field">
+                <label class="xek-label" for="su-email">Email</label>
+                <input
+                  id="su-email"
+                  class="xek-field"
+                  type="email"
+                  placeholder="tu@email.com"
+                  autocomplete="email"
+                />
+              </div>
+              <div class="field">
+                <label class="xek-label" for="su-pass">Contraseña</label>
+                <input
+                  id="su-pass"
+                  class="xek-field"
+                  type="password"
+                  value="secret12"
+                  autocomplete="new-password"
+                />
+              </div>
+              <p class="signup-help">Mín. 8 caracteres</p>
+              <button class="xek-cta" type="submit">Siguiente</button>
+              <p class="signup-foot">
+                ¿Ya tienes cuenta?
+                <a href="#login">Inicia sesión</a>
+              </p>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>
