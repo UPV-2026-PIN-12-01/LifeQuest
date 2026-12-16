@@ -1,8 +1,16 @@
+import { getCachedDataValue, setCachedDataValue } from './dataCache.js'
 import { requestJson } from './http.js'
 
-// Not cached: requests and friends change from the other player's side too.
-export function getFriends() {
-  return requestJson('/api/friends')
+// Always asked again (requests and friends change from the other player's side too), but the
+// last answer is kept so the Amigos screen can show it at once while the fresh one loads.
+export async function getFriends() {
+  const data = await requestJson('/api/friends')
+  setCachedDataValue('/api/friends', data)
+  return data
+}
+
+export function cachedFriends() {
+  return getCachedDataValue('/api/friends') ?? null
 }
 
 export function sendFriendRequest(playerName) {

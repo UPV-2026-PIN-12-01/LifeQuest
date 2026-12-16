@@ -58,7 +58,7 @@ export default function Sidebar({ player, onLogout, hasActiveBattles = false }) 
           >
             ⚔️
           </span>
-          <span className="text-xl font-bold text-white" style={{ fontFamily: 'var(--font-display)' }}>
+          <span className="text-xl font-bold text-white" style={{ fontFamily: 'var(--xek-font)' }}>
             LifeQuest
           </span>
         </Link>
