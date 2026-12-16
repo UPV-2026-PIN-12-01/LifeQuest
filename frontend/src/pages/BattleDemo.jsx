@@ -22,8 +22,20 @@ import {
   joinBattle,
   requestBattleJoin,
 } from '../services/battle.js'
+import imgBannerCombate from '../assets/xek/battle/banner-combate.svg'
+import imgUsers from '../assets/xek/battle/users.svg'
+import imgCastleTurret from '../assets/xek/battle/castle-turret.svg'
+import imgAvatarRing from '../assets/xek/battle/image39.svg'
+import imgFire from '../assets/xek/battle/fire-simple.svg'
+import imgCoin from '../assets/xek/battle/group68.svg'
+import imgHeartWhite from '../assets/xek/battle/heart.svg'
+import imgHeartNavy from '../assets/xek/battle/heart3.svg'
+import imgSettingsGear from '../assets/xek/perfil/vector.svg'
+import imgStorefront from '../assets/xek/perfil/storefront.svg'
+import { heather } from '../utils/heather.js'
 import '../styles/xek-battle.css'
 import '../styles/xek-duel.css'
+import '../styles/xek-arena.css'
 
 const ACTIVE_BATTLE_KEY = 'lifequest.active-battle'
 const PENDING_REWARD_KEY = 'lifequest.pending-battle-reward'
@@ -36,8 +48,8 @@ const ENEMY_ART = [
   { pattern: /duende|goblin/, image: imgGoblin },
   { pattern: /esqueleto|zombi/, image: imgEsqueleto },
   { pattern: /lobo|werewolf|vampiro/, image: imgImage41 },
-  { pattern: /troll|montaña/, image: imgIlustracion },
-  { pattern: /dragón|dragon|demonio/, image: imgIlustracion1 },
+  { pattern: /troll|montana/, image: imgIlustracion },
+  { pattern: /dragon|demonio/, image: imgIlustracion1 },
 ]
 
 function playerPortrait(playerClass) {
@@ -144,6 +156,135 @@ function BannerFace({ member, side, icon, enemy }) {
   )
 }
 
+const ENEMY_STATS = [
+  { key: 'wisdom', label: 'Inteligencia' },
+  { key: 'strength', label: 'Fuerza' },
+  { key: 'speed', label: 'Velocidad' },
+  { key: 'stamina', label: 'Estamina' },
+]
+
+function ArenaStatBar({ label, value, max, wide = false, tone = '' }) {
+  const percent = Math.max(4, Math.min(100, Math.round((Number(value) / Math.max(1, max)) * 100)))
+  return (
+    <div className={`xek-arena-stat${wide ? ' is-wide' : ''}${tone ? ` is-${tone}` : ''}`}>
+      <div className="xek-arena-stat-label"><span>{label}</span><span>{value}</span></div>
+      <div className="xek-arena-stat-track"><span style={{ width: `${percent}%` }} /></div>
+    </div>
+  )
+}
+
+function EnemyStats({ enemy, tone }) {
+  const max = Math.max(1, ...ENEMY_STATS.map(({ key }) => Number(enemy[key]) || 0))
+  return (
+    <div className="xek-arena-enemy-stats">
+      {ENEMY_STATS.map(({ key, label }) => (
+        <ArenaStatBar key={key} label={label} value={enemy[key]} max={max} tone={tone} />
+      ))}
+    </div>
+  )
+}
+
+// "X/Y" counter: combats still available today out of the daily limit.
+function ArenaQuota({ limits, used, limit }) {
+  if (!limits) return null
+  if (limits.local) {
+    return <span className="xek-arena-quota" title={limits.message || 'Sin límite en local'}>∞</span>
+  }
+  const total = Number(limits[limit]) || 0
+  const left = Math.max(0, total - (Number(limits[used]) || 0))
+  return (
+    <span className="xek-arena-quota" aria-label={`Te quedan ${left} de ${total} combates hoy`}>
+      {left}/{total}
+    </span>
+  )
+}
+
+function BossDeck({ bosses, playerLevel, busy, disabled, onFight }) {
+  const [index, setIndex] = useState(0)
+  const touchStartRef = useRef(null)
+  const count = bosses.length
+  if (count === 0) return null
+  const go = (step) => setIndex((current) => (current + step + count) % count)
+  const boss = getEnemyStatsAtLevel(bosses[index], playerLevel)
+  const prev = bosses[(index - 1 + count) % count]
+  const next = bosses[(index + 1) % count]
+
+  return (
+    <div className="xek-arena-deck"
+      onTouchStart={(event) => { touchStartRef.current = event.touches[0].clientX }}
+      onTouchEnd={(event) => {
+        if (touchStartRef.current == null) return
+        const delta = event.changedTouches[0].clientX - touchStartRef.current
+        touchStartRef.current = null
+        if (Math.abs(delta) > 40) go(delta < 0 ? 1 : -1)
+      }}>
+      <div className="xek-arena-deck-stage">
+      {count > 1 && (
+        <button type="button" className="xek-arena-deck-peek is-prev" onClick={() => go(-1)}
+          aria-label={`Ver ${prev.name}`} />
+      )}
+      {count > 2 && (
+        <button type="button" className="xek-arena-deck-peek is-next" onClick={() => go(1)}
+          aria-label={`Ver ${next.name}`} />
+      )}
+      <article className="xek-arena-boss" aria-live="polite">
+        <div className="xek-arena-boss-head">
+          <h3>{boss.name}</h3>
+          <span className="xek-arena-hp"><img alt="" src={imgHeartWhite} />{boss.hp}</span>
+        </div>
+        <p className="xek-arena-boss-level">Nivel {boss.level}</p>
+        <div className="xek-arena-boss-art">
+          {enemyArt(boss) ? <img alt="" src={enemyArt(boss)} /> : <span aria-hidden="true">{boss.icon}</span>}
+        </div>
+        <EnemyStats enemy={boss} tone="light" />
+        <button type="button" className="xek-arena-boss-cta" disabled={disabled} onClick={() => onFight(bosses[index])}>
+          {busy ? 'Conectando...' : 'Combate'}
+        </button>
+      </article>
+      </div>
+      {count > 1 && (
+        <div className="xek-arena-dots" role="group" aria-label="Jefes">
+          {bosses.map((item, dotIndex) => (
+            <button key={item.id} type="button" aria-pressed={dotIndex === index}
+              aria-label={item.name} className={dotIndex === index ? 'is-active' : ''}
+              onClick={() => setIndex(dotIndex)} />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function MonsterCard({ enemy, playerLevel, busy, disabled, onFight }) {
+  const projected = getEnemyStatsAtLevel(enemy, playerLevel)
+  const isLevelLocked = projected.level > playerLevel
+  const levelRatio = playerLevel / projected.level
+  const needsLevelWarning = levelRatio >= 1 && levelRatio <= 1.2
+  return (
+    <article className={`xek-arena-monster${isLevelLocked ? ' is-locked' : ''}`}>
+      <div className="xek-arena-monster-title">
+        <h3>{enemy.name}</h3>
+        <p>Nivel {projected.level}</p>
+      </div>
+      <div className="xek-arena-monster-meta">
+        <span className="xek-arena-hp is-navy"><img alt="" src={imgHeartNavy} />{projected.hp}</span>
+        <button type="button" className="xek-arena-pill" disabled={disabled || isLevelLocked}
+          aria-label={isLevelLocked ? `${enemy.name}: requiere nivel ${projected.level}` : `Combatir contra ${enemy.name}`}
+          onClick={() => onFight(enemy)}>
+          {isLevelLocked ? `Nv. ${projected.level}` : busy ? '...' : 'Combate'}
+        </button>
+      </div>
+      <div className="xek-arena-monster-art">
+        {enemyArt(enemy) ? <img alt="" src={enemyArt(enemy)} /> : <span aria-hidden="true">{enemy.icon}</span>}
+      </div>
+      <EnemyStats enemy={projected} tone="orange" />
+      {needsLevelWarning && (
+        <p className="xek-arena-warning" role="note">⚠️ Tu nivel está muy cerca del suyo; podría no bastar.</p>
+      )}
+    </article>
+  )
+}
+
 function readSessionValue(key) {
   try {
     return JSON.parse(sessionStorage.getItem(key) || 'null')
@@ -196,6 +337,7 @@ export default function Battle() {
   const [joinRequests, setJoinRequests] = useState([])
   const [joinSides, setJoinSides] = useState({})
   const [joinRequestNotice, setJoinRequestNotice] = useState('')
+  const [battlesOpen, setBattlesOpen] = useState(false)
   const [autoAttackSeconds, setAutoAttackSeconds] = useState(null)
   const [firstTurnSeconds, setFirstTurnSeconds] = useState(null)
   const commandInFlightRef = useRef(false)
@@ -234,6 +376,7 @@ export default function Battle() {
     : null
   const enemyMeta = enemySelection ?? selected
   const playerLevel = Math.max(1, Math.trunc(Number(stats?.level ?? player?.level) || 1))
+  const playerBody = classBody(playerClassName(stats?.playerClass ?? player?.playerClass))
 
   useEffect(() => {
     let cancelled = false
@@ -960,159 +1103,179 @@ export default function Battle() {
     )
   }
 
+  const h = heather(player)
+  const playerStats = [
+    { key: 'hp', label: 'Vida', value: Number(stats?.hp) || 0, wide: true },
+    { key: 'wisdom', label: 'Inteligencia', value: Number(stats?.wisdom) || 0 },
+    { key: 'speed', label: 'Velocidad', value: Number(stats?.speed) || 0 },
+    { key: 'strength', label: 'Fuerza', value: Number(stats?.strength) || 0 },
+    { key: 'stamina', label: 'Estamina', value: Number(stats?.stamina) || 0 },
+  ]
+  const playerStatMax = Math.max(1, ...playerStats.map((stat) => stat.value))
+  const bosses = ENEMIES.filter((enemy) => enemy.kind === 'boss')
+  const monsters = ENEMIES.filter((enemy) => enemy.kind === 'monster')
+  const fightEnemy = (enemy) => {
+    setSelected(enemy)
+    handleCreateBattle(enemy)
+  }
+
   return (
-    <main className="xek-battle">
-      <div className="xek-battle-content">
-        <header className="xek-battle-profile">
-          <div className="xek-battle-profile-name">
-            <br></br>
-            <strong>{playerName}</strong>
-            <span>Nivel {stats?.level ?? player?.level ?? 1}</span>
-          </div>
-          <div className="xek-battle-profile-meta">
-            <span>🔥 {player?.dayStreak ?? player?.streakDays ?? 0}</span>
-            <span>🪙 {player?.gold ?? 0}</span>
-          </div>
-        </header>
-        <div className="xek-battle-lobby-heading">
-          <div>
-            <p className="xek-battle-eyebrow">Arena</p>
-            <h1>Elige tu combate</h1>
-            <p>Pon a prueba tu progreso frente a enemigos del servidor.</p>
-          </div>
-          <nav aria-label="Accesos de combate">
-            <Link to="/friends">Amigos</Link>
-            <Link to="/character">Perfil</Link>
-          </nav>
+    <main className="xek-arena">
+      <header className="xek-arena-heather">
+        <Link to="/character?sheet=overview" className="xek-arena-avatar" aria-label="Estadísticas del personaje">
+          <img alt="" className="xek-arena-avatar-face" src={h.face} />
+          <img alt="" className="xek-arena-avatar-ring" src={imgAvatarRing} />
+        </Link>
+        <div className="xek-arena-who">
+          <strong>{playerName}</strong>
+          <span>Nivel {stats?.level ?? h.level}</span>
         </div>
-        {battleLimits && (
-          <p className="xek-battle-limit">
-            {battleLimits.local
-              ? battleLimits.message || 'En local no hay límite de monstruos'
-              : `Combates hoy: monstruos ${battleLimits.monsterBattlesUsed}/${battleLimits.monsterBattlesLimit} · jefes ${battleLimits.bossBattlesUsed}/${battleLimits.bossBattlesLimit}`}
-          </p>
-        )}
-      {error && <p role="alert" className="xek-battle-alert">{error}</p>}
-      {claimNotice && <p role="status" className="xek-battle-notice">{claimNotice}</p>}
-      {activeBattles.length > 0 && (
-        <section className="xek-battle-panel">
-          <div className="xek-battle-panel-heading">
-            <h2>Tus combates activos</h2>
-            <span>{activeBattles.length}</span>
+        <div className="xek-arena-side">
+          <Link to="/settings" className="xek-arena-settings" aria-label="Ajustes">
+            <img alt="" src={imgSettingsGear} />
+          </Link>
+          <div className="xek-arena-wallet">
+            <span><img alt="" src={imgFire} />{h.streak}</span>
+            <span><img alt="" src={imgCoin} />{h.gold}</span>
           </div>
-          <div className="xek-battle-active-list">
-            {activeBattles.map((activeBattle) => {
-              const members = [...(activeBattle.partyA ?? []), ...(activeBattle.partyB ?? [])]
-              const opponentNames = members
-                .filter((member) => String(member.memberId) !== String(currentUserId))
-                .map((member) => member.name)
-              return (
-                <button type="button" key={activeBattle.battleId} disabled={busy}
-                  onClick={() => handleResumeBattle(activeBattle.battleId)}
-                  className="xek-battle-active-card">
-                  <span>
-                    <b>Batalla #{activeBattle.battleId}</b>
-                    <small>{opponentNames.join(', ') || 'Sin rival'}</small>
-                  </span>
-                  <span>
-                    {activeBattle.finished ? 'Reclamar / ver' : 'Reanudar'}
-                  </span>
-                </button>
-              )
-            })}
+        </div>
+        <div className="xek-arena-xp">
+          <div className="xek-arena-xp-label">
+            <span>Barra de experiencia</span>
+            <span>{h.xpLabel}</span>
           </div>
-        </section>
-      )}
-      <form className="xek-battle-panel xek-battle-join-form"
-        onSubmit={(event) => {
-          event.preventDefault()
-          const parsedId = Number(joinId)
-          if (Number.isInteger(parsedId) && parsedId > 0) handleRequestBattleJoin(parsedId, joinSide)
-          else setError('Introduce un ID de batalla válido.')
-        }}>
-        <h2>Unirse a una batalla</h2>
-        <label>
-          ID de batalla
-          <input value={joinId} onChange={(event) => setJoinId(event.target.value)} inputMode="numeric"
-            className="xek-battle-input" />
-        </label>
-        <label>
-          Equipo
-          <select value={joinSide} onChange={(event) => setJoinSide(event.target.value)}
-            className="xek-battle-select">
-            <option value="A">A</option><option value="B">B</option>
-          </select>
-        </label>
-        <button type="submit" disabled={busy || currentUserId == null} className="xek-battle-secondary-button">
-          Solicitar unirse
-        </button>
-      </form>
-      {joinRequestNotice && <p role="status" className="xek-battle-notice">{joinRequestNotice}</p>}
-      {['monster', 'boss'].map((kind) => (
-        <section key={kind} className="xek-battle-enemy-section">
-          <div className="xek-battle-section-heading">
+          <div className="xek-arena-xp-track"><span style={{ width: `${h.xpPercent}%` }} /></div>
+        </div>
+      </header>
+
+      <img alt="" className="xek-arena-banner" src={imgBannerCombate} />
+
+      <section className="xek-arena-hero" aria-label="Tu personaje">
+        <Link to="/friends" className="xek-arena-tile is-left" aria-label="Amigos">
+          <img alt="" src={imgUsers} />
+        </Link>
+        <Link to="/character?shop=1" className="xek-arena-tile is-right" aria-label="Mercado">
+          <img alt="" src={imgStorefront} />
+        </Link>
+        <div className="xek-arena-body">
+          <img alt="" src={playerBody.src} style={{ '--head-x': playerBody.headX }} />
+        </div>
+        <div className="xek-arena-stats">
+          {playerStats.map((stat) => (
+            <ArenaStatBar key={stat.key} label={stat.label} value={stat.value} max={playerStatMax}
+              wide={stat.wide} />
+          ))}
+        </div>
+      </section>
+
+      {error && <p role="alert" className="xek-arena-alert">{error}</p>}
+      {claimNotice && <p role="status" className="xek-arena-notice">{claimNotice}</p>}
+
+      <button type="button" className={`xek-arena-group${activeBattles.length > 0 ? ' has-active' : ''}`}
+        onClick={() => setBattlesOpen(true)}>
+        <span className="xek-arena-group-icon"><img alt="" src={imgCastleTurret} /></span>
+        <span className="xek-arena-group-text">
+          <b>Batallas en grupo</b>
+          <small>
+            {activeBattles.length === 0
+              ? 'Únete a la batalla de un amigo con su ID'
+              : activeBattles.length === 1
+                ? 'Tienes 1 combate activo · Reanudar o unirte'
+                : `Tienes ${activeBattles.length} combates activos · Reanudar o unirte`}
+          </small>
+        </span>
+        <span className="xek-arena-group-arrow" aria-hidden="true">›</span>
+      </button>
+
+      <section className="xek-arena-section" aria-labelledby="arena-bosses-title">
+        <div className="xek-arena-section-head">
+          <h2 id="arena-bosses-title">Jefes de la semana</h2>
+          <ArenaQuota limits={battleLimits} used="bossBattlesUsed" limit="bossBattlesLimit" />
+        </div>
+        <BossDeck bosses={bosses} playerLevel={playerLevel} busy={busy}
+          disabled={busy || currentUserId == null} onFight={fightEnemy} />
+      </section>
+
+      <section className="xek-arena-section" aria-labelledby="arena-monsters-title">
+        <div className="xek-arena-section-head">
+          <h2 id="arena-monsters-title">Jefes del día</h2>
+          <ArenaQuota limits={battleLimits} used="monsterBattlesUsed" limit="monsterBattlesLimit" />
+        </div>
+        <div className="xek-arena-monsters">
+          {monsters.map((enemy) => (
+            <MonsterCard key={`monster-${enemy.id}`} enemy={enemy} playerLevel={playerLevel} busy={busy}
+              disabled={busy || currentUserId == null} onFight={fightEnemy} />
+          ))}
+        </div>
+      </section>
+
+      {battlesOpen && (
+        <SheetOverlay titleId="arena-battles-title" sheetClassName="is-arena-battles" onClose={() => setBattlesOpen(false)}>
+          <header className="xek-sheet-head">
             <div>
-              <p className="xek-battle-eyebrow">{kind === 'monster' ? 'Criaturas' : 'Desafío superior'}</p>
-              <h2>{kind === 'monster' ? 'Monstruos' : 'Jefes'}</h2>
+              <h2 id="arena-battles-title">Batallas en grupo</h2>
+              <p className="xek-sheet-sub">Reanuda tus combates o únete al de un amigo</p>
             </div>
-            <span>{ENEMIES.filter((enemy) => enemy.kind === kind).length}</span>
+            <button type="button" className="xek-sheet-close" onClick={() => setBattlesOpen(false)} aria-label="Cerrar">×</button>
+          </header>
+          <div className="xek-arena-sheet">
+            {error && <p role="alert" className="xek-arena-alert">{error}</p>}
+            <h3>Tus combates activos <span>{activeBattles.length}</span></h3>
+            {activeBattles.length === 0 ? (
+              <p className="xek-arena-empty">No tienes combates en curso.</p>
+            ) : (
+              <div className="xek-arena-active-list">
+                {activeBattles.map((activeBattle) => {
+                  const members = [...(activeBattle.partyA ?? []), ...(activeBattle.partyB ?? [])]
+                  const opponentNames = members
+                    .filter((member) => String(member.memberId) !== String(currentUserId))
+                    .map((member) => member.name)
+                  return (
+                    <button type="button" key={activeBattle.battleId} disabled={busy}
+                      onClick={() => {
+                        setBattlesOpen(false)
+                        handleResumeBattle(activeBattle.battleId)
+                      }}
+                      className="xek-arena-active">
+                      <span>
+                        <b>Batalla #{activeBattle.battleId}</b>
+                        <small>{opponentNames.join(', ') || 'Sin rival'}</small>
+                      </span>
+                      <span className="xek-arena-pill">{activeBattle.finished ? 'Reclamar' : 'Reanudar'}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+            <form className="xek-arena-join"
+              onSubmit={(event) => {
+                event.preventDefault()
+                const parsedId = Number(joinId)
+                if (Number.isInteger(parsedId) && parsedId > 0) handleRequestBattleJoin(parsedId, joinSide)
+                else setError('Introduce un ID de batalla válido.')
+              }}>
+              <h3>Unirse a una batalla</h3>
+              <div className="xek-arena-join-row">
+                <label>
+                  ID de batalla
+                  <input value={joinId} onChange={(event) => setJoinId(event.target.value)} inputMode="numeric"
+                    placeholder="Ej. 42" />
+                </label>
+                <label className="is-side">
+                  Equipo
+                  <select value={joinSide} onChange={(event) => setJoinSide(event.target.value)}>
+                    <option value="A">A</option><option value="B">B</option>
+                  </select>
+                </label>
+              </div>
+              <button type="submit" disabled={busy || currentUserId == null} className="xek-arena-cta">
+                Solicitar unirse
+              </button>
+              {joinRequestNotice && <p role="status" className="xek-arena-notice">{joinRequestNotice}</p>}
+            </form>
           </div>
-          <div className="xek-battle-enemy-grid">
-            {ENEMIES.filter((enemy) => enemy.kind === kind).map((enemy) => {
-              const projected = getEnemyStatsAtLevel(enemy, playerLevel)
-              const isLevelLocked = enemy.kind === 'monster' && projected.level > playerLevel
-              const levelRatio = playerLevel / projected.level
-              const needsLevelWarning = enemy.kind === 'monster'
-                && levelRatio >= 1
-                && levelRatio <= 1.2
-              return (
-                <article key={`${enemy.kind}-${enemy.id}`}
-                  className={`xek-battle-enemy-card${selected.id === enemy.id && selected.kind === enemy.kind ? ' is-selected' : ''}${kind === 'boss' ? ' is-boss' : ''}${isLevelLocked ? ' is-locked' : ''}`}>
-                  <button type="button" className="xek-battle-enemy-art"
-                    aria-label={`Seleccionar ${enemy.name}${isLevelLocked ? `, requiere nivel ${projected.level}` : ''}`}
-                    disabled={isLevelLocked}
-                    aria-pressed={selected.id === enemy.id && selected.kind === enemy.kind}
-                    onClick={() => setSelected(enemy)}>
-                    {enemyArt(enemy)
-                      ? <img src={enemyArt(enemy)} alt="" />
-                      : <span aria-hidden="true">{enemy.icon}</span>}
-                    <span className="xek-battle-enemy-level">Nv. {projected.level}</span>
-                  </button>
-                  <div className="xek-battle-enemy-info">
-                    <h3>{enemy.name}</h3>
-                    <span className="xek-battle-enemy-hp">♥ {projected.hp}</span>
-                  </div>
-                  <div className="xek-battle-enemy-stats">
-                    <span><small>Fuerza</small>{projected.strength}</span>
-                    <span><small>Velocidad</small>{projected.speed}</span>
-                    <span><small>Sabiduría</small>{projected.wisdom}</span>
-                    <span><small>Estamina</small>{projected.stamina}</span>
-                  </div>
-                  {isLevelLocked && (
-                    <p className="xek-battle-level-locked" role="note">
-                      Nivel requerido: {projected.level}
-                    </p>
-                  )}
-                  {needsLevelWarning && (
-                    <p className="xek-battle-level-warning" role="note">
-                      ⚠️ Tu nivel está muy próximo al del monstruo; podría ser insuficiente.
-                    </p>
-                  )}
-                  <button type="button" disabled={busy || currentUserId == null || isLevelLocked}
-                    onClick={() => {
-                      setSelected(enemy)
-                      handleCreateBattle(enemy)
-                    }}
-                    className="xek-battle-primary-button">
-                    {busy ? 'Conectando...' : isLevelLocked ? 'Nivel insuficiente' : 'Combatir'}
-                  </button>
-                </article>
-              )
-            })}
-          </div>
-        </section>
-      ))}
-      </div>
+        </SheetOverlay>
+      )}
     </main>
   )
 }
