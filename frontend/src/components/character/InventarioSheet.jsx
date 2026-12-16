@@ -11,7 +11,7 @@ export default function InventarioSheet({ board, onDashboard, onLogros, onClose 
         <div className="absolute h-[1418px] left-0 top-[123.5px] w-[402px]" data-name="Pradera inventario">
           <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgPraderaInventario} />
         </div>
-        <p className="absolute left-[249px] top-[196px] font-['Instrument_Sans:SemiBold'] font-semibold text-[24px] text-white whitespace-nowrap" style={{ fontVariationSettings: '"wdth" 100' }}>
+        <p className="absolute left-[249px] top-[196px] font-['Instrument_Sans'] font-semibold text-[24px] text-white whitespace-nowrap" style={{ fontVariationSettings: '"wdth" 100' }}>
           Inventario
         </p>
       </div>

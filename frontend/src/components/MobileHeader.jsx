@@ -71,7 +71,7 @@ export default function MobileHeader({
           <span className="text-lg">⚔️</span>
           <span
             className="text-white font-bold text-lg"
-            style={{ fontFamily: "var(--font-display)" }}
+            style={{ fontFamily: "var(--xek-font)" }}
           >
             LifeQuest
           </span>
@@ -137,7 +137,7 @@ export default function MobileHeader({
                 <div className="min-w-0">
                   <p
                     className="text-white text-sm font-semibold truncate"
-                    style={{ fontFamily: "var(--font-display)" }}
+                    style={{ fontFamily: "var(--xek-font)" }}
                   >
                     {username}
                   </p>

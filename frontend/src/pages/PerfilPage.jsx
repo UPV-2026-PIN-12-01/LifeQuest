@@ -99,10 +99,10 @@ export default function PerfilPage() {
       <div className="absolute h-[133px] left-[16px] top-[67px] w-[370px]" data-node-id="415:1746" data-name="heather">
         <Link to="/character?sheet=overview" className="xek-heather-profile" aria-label="Estadísticas del personaje" />
         <div className="[word-break:break-word] absolute content-stretch flex flex-col inset-[11.28%_58.11%_55.64%_25.95%] items-start leading-[normal]" data-node-id="I415:1746;217:779">
-          <p className="font-['Instrument_Sans:SemiBold'] font-semibold relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="I415:1746;217:780" style={{ fontVariationSettings: '"wdth" 100' }}>
+          <p className="font-['Instrument_Sans'] font-semibold relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" data-node-id="I415:1746;217:780" style={{ fontVariationSettings: '"wdth" 100' }}>
             {h.name}
           </p>
-          <p className="font-['Instrument_Sans:Regular'] font-normal min-w-full relative shrink-0 text-[#8c8383] text-[16px] w-[min-content] whitespace-pre-wrap" data-node-id="I415:1746;217:781" style={{ fontVariationSettings: '"wdth" 100' }}>{h.levelLabel}</p>
+          <p className="font-['Instrument_Sans'] font-normal min-w-full relative shrink-0 text-[#8c8383] text-[16px] w-[min-content] whitespace-pre-wrap" data-node-id="I415:1746;217:781" style={{ fontVariationSettings: '"wdth" 100' }}>{h.levelLabel}</p>
         </div>
         <div className="absolute contents inset-[6.02%_74.51%_21.8%_1.62%]" data-node-id="I415:1746;426:1888">
           <div className="absolute inset-[6.02%_74.51%_21.8%_1.62%]" data-node-id="I415:1746;426:1889" data-name="image 39 [Vectorized]">
@@ -117,7 +117,7 @@ export default function PerfilPage() {
             <div className="h-[22px] relative shrink-0 w-[18px]" data-node-id="I415:1746;217:785" data-name="FireSimple">
               <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFireSimple} />
             </div>
-            <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold h-[18px] leading-[normal] relative shrink-0 text-[13px] text-black w-[14px]" data-node-id="I415:1746;217:787" style={{ fontVariationSettings: '"wdth" 100' }}>
+            <p className="[word-break:break-word] font-['Instrument_Sans'] font-semibold h-[18px] leading-[normal] relative shrink-0 text-[13px] text-black w-[14px]" data-node-id="I415:1746;217:787" style={{ fontVariationSettings: '"wdth" 100' }}>
               {h.streak}
             </p>
           </div>
@@ -125,7 +125,7 @@ export default function PerfilPage() {
             <div className="relative shrink-0 size-[22.44px]" data-node-id="I415:1746;217:789">
               <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup68} />
             </div>
-            <p className="[word-break:break-word] font-['Instrument_Sans:SemiBold'] font-semibold h-[16px] leading-[normal] relative shrink-0 text-[13px] text-black w-[24px]" data-node-id="I415:1746;217:792" style={{ fontVariationSettings: '"wdth" 100' }}>
+            <p className="[word-break:break-word] font-['Instrument_Sans'] font-semibold h-[16px] leading-[normal] relative shrink-0 text-[13px] text-black w-[24px]" data-node-id="I415:1746;217:792" style={{ fontVariationSettings: '"wdth" 100' }}>
               {h.gold}
             </p>
           </div>
@@ -135,7 +135,7 @@ export default function PerfilPage() {
             <div className="absolute bg-[#bad3ff] inset-[101.5%_0_-10.53%_0] rounded-[34px]" data-node-id="I415:1746;217:795" />
             <div className="absolute bg-[#4b6dfe] rounded-[34px]" data-node-id="I415:1746;217:796" style={{ inset: `101.5% ${xpGap}% -10.53% 0` }} />
           </div>
-          <div className="[word-break:break-word] absolute content-stretch flex font-['Inter:Regular'] font-normal inset-[86.47%_0_1.5%_0] items-center justify-between leading-[normal] not-italic text-[13px] whitespace-nowrap" data-node-id="I415:1746;217:797">
+          <div className="[word-break:break-word] absolute content-stretch flex font-['Instrument_Sans'] font-normal inset-[86.47%_0_1.5%_0] items-center justify-between leading-[normal] not-italic text-[13px] whitespace-nowrap" data-node-id="I415:1746;217:797">
             <p className="relative shrink-0 text-[#060071]" data-node-id="I415:1746;217:798">
               Barra de experiencia
             </p>
