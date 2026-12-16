@@ -22,7 +22,6 @@ import {
   joinBattle,
   requestBattleJoin,
 } from '../services/battle.js'
-import imgBanner from '../assets/xek/home/banner.svg'
 import imgUsers from '../assets/xek/battle/users.svg'
 import imgCastleTurret from '../assets/xek/battle/castle-turret.svg'
 import imgHeartWhite from '../assets/xek/battle/heart.svg'
@@ -1123,7 +1122,6 @@ export default function Battle() {
             profileTo="/character?sheet=overview"
             profileLabel="Estadísticas del personaje"
           />
-          <img alt="" className="xek-arena-banner" src={imgBanner} />
         </div>
       </div>
 

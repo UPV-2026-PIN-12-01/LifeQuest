@@ -1,4 +1,4 @@
-/* Combat lobby (/battle) following the Combate mockup: profile header, banner,
+/* Combat lobby (/battle) following the Combate mockup: profile header,
    character card, weekly boss deck and daily boss cards. */
 .xek-arena,
 .xek-arena-sheet {
@@ -24,17 +24,17 @@
   font-family: inherit;
 }
 
-/* Same 402px heather as Home / Perfil: pin at 16 / 67, banner at 246. */
+/* Same 402px heather as Home / Perfil: pin at 16 / 67. Height covers XP overflow. */
 .xek-arena-head {
   position: relative;
   width: var(--phone-width);
-  height: calc(382 / 402 * var(--phone-width));
+  height: calc(220 / 402 * var(--phone-width));
 }
 
 .xek-arena-head-art {
   position: relative;
   width: 402px;
-  height: 382px;
+  height: 220px;
   transform: scale(calc(var(--phone-width) / 402px));
   transform-origin: top left;
 }
@@ -160,18 +160,6 @@
   height: 100%;
   border-radius: inherit;
   background: var(--arena-blue);
-}
-
-.xek-arena-banner {
-  position: absolute;
-  left: 16px;
-  top: 246px;
-  z-index: 3;
-  display: block;
-  width: 369.75px;
-  height: 136px;
-  margin: 0;
-  max-width: none;
 }
 
 /* Character card: friends + group battles tiles, class art and stats. */
