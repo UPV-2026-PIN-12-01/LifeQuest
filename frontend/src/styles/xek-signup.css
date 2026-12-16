@@ -1,82 +1,72 @@
-/* Registrarte account fields — same landscape rhythm as Iniciar sesión. */
-.xek-signup-label {
-  position: absolute;
-  left: calc(50% - 100% * 144 / 402);
-  z-index: 2;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: normal;
-  white-space: nowrap;
-  color: #060071;
+/* Registro account step — Figma Page 4. Shared field chrome lives in xek-login.css. */
+.xek-signup-filtro {
+  top: calc(100% * 448 / 949);
 }
 
-.xek-signup-label-1 {
-  top: calc(100% * 586 / 949);
+.xek-signup-title {
+  top: calc(100% * 508 / 949);
 }
 
-.xek-signup-label-2 {
-  top: calc(100% * 667 / 949);
-}
-
-.xek-signup-label-3 {
-  top: calc(100% * 748 / 949);
-}
-
-.xek-signup-input {
-  position: absolute;
-  left: calc(50% + 100% * 3 / 402);
-  z-index: 2;
-  height: calc(100% * 48 / 949);
-  width: calc(100% * 294 / 402);
-  transform: translateX(-50%);
-  padding: 0 20px;
-  border: 1px solid #060071;
-  border-radius: 29px;
-  background: transparent;
-  color: #060071;
-  font-size: 13px;
-  font-weight: 600;
-  outline: none;
-  box-sizing: border-box;
+.xek-signup-kicker {
+  top: calc(100% * 548 / 949);
 }
 
 .xek-signup-input-1 {
-  top: calc(100% * 606 / 949);
+  top: calc(100% * 580 / 949);
 }
 
 .xek-signup-input-2 {
-  top: calc(100% * 687 / 949);
+  top: calc(100% * 638 / 949);
 }
 
 .xek-signup-input-3 {
-  top: calc(100% * 768 / 949);
-}
-
-.xek-signup-input::placeholder {
-  color: #060071;
-  opacity: 1;
+  top: calc(100% * 696 / 949);
 }
 
 .xek-signup-input[aria-invalid='true'] {
   border-color: #b42318;
 }
 
-.xek-signup-input-3[type='password'] {
-  letter-spacing: 0.2em;
+.xek-signup-hint {
+  position: absolute;
+  right: calc(100% * 34 / 402);
+  top: calc(100% * 748 / 949);
+  z-index: 2;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: #060071;
 }
 
 .xek-signup-error {
   position: absolute;
-  left: 50%;
-  top: calc(100% * 814 / 949);
+  left: calc(100% * 32 / 402);
+  top: calc(100% * 748 / 949);
   z-index: 2;
-  width: calc(100% * 294 / 402);
+  width: calc(100% * 200 / 402);
   margin: 0;
-  transform: translateX(-50%);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   color: #b42318;
+}
+
+.xek-signup-cta {
+  top: calc(100% * 778 / 949);
+}
+
+.xek-signup-step {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% * 840 / 949);
+  z-index: 2;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.2;
   text-align: center;
+  color: #060071;
 }
 
 /* Character step — same xek-login shell; only the yellow band changes. */
