@@ -1,6 +1,6 @@
 # Auth screens mockup — implementation lock
 
-**Status:** proposal — implement only after Vasyl approves.  
+**Status:** approved and implemented in `frontend` (login + signup account).  
 **Rule for agents:** copy this mockup **as-is**. Do not restyle, reinterpret, or “improve” spacing/colors/type. Match `index.html` + this spec 1:1.
 
 ## Goals (from review)
