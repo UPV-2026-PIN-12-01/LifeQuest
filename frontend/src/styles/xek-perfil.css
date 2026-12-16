@@ -3,6 +3,7 @@
   height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior-y: none;
   background: #fff;
   font-family: 'Instrument Sans', system-ui, sans-serif;
   font-variation-settings: 'wdth' 100;
@@ -10,14 +11,14 @@
 }
 .xek-perfil-scale {
   width: var(--phone-width);
-  height: calc(2700 / 402 * var(--phone-width));
+  height: calc(2040 / 402 * var(--phone-width));
   overflow: hidden;
   background: #fff;
 }
 .xek-perfil-art {
   position: relative;
   width: 402px;
-  height: 2700px;
+  height: 2040px;
   overflow: hidden;
   background: #fff;
   transform: scale(calc(var(--phone-width) / 402px));
@@ -191,11 +192,11 @@
 }
 
 .xek-perfil.is-overview .xek-perfil-art {
-  height: 1900px;
+  height: 1680px;
 }
 
 .xek-perfil.is-overview .xek-perfil-scale {
-  height: calc(1900 / 402 * var(--phone-width));
+  height: calc(1680 / 402 * var(--phone-width));
 }
 
 .xek-perfil-content {
@@ -554,7 +555,7 @@
   left: 16px;
   right: 16px;
   top: 212px;
-  bottom: 0;
+  bottom: 42px;
   z-index: 6;
   display: flex;
   flex-direction: column;
@@ -600,6 +601,7 @@
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior-y: none;
   background: #fff38c;
   -webkit-overflow-scrolling: touch;
 }

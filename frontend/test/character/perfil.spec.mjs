@@ -94,3 +94,83 @@ test('achievement details stay above the phone tab bar', async ({ page }) => {
   expect(claimButtonBox).not.toBeNull()
   expect(claimButtonBox.y + claimButtonBox.height).toBeLessThan(tabBarBox.y)
 })
+
+test('character subpages do not chain scrolling to the phone shell', async ({ page }) => {
+  const { session } = await signupAndLogin()
+  await openAs(page, session, '/character')
+
+  for (const path of [
+    '/character',
+    '/character?sheet=dashboard',
+    '/character?sheet=inventory',
+    '/character?sheet=logros',
+  ]) {
+    await page.goto(path, { waitUntil: 'networkidle' })
+    const body = page.locator('.phone-app-body')
+    const profile = page.locator('.xek-perfil')
+    await expect(profile).toBeVisible()
+    await expect(body).toHaveCSS('overflow-y', 'hidden')
+    await expect(profile).toHaveCSS('overscroll-behavior-y', 'none')
+  }
+})
+
+test('settings page contains vertical scrolling within its content', async ({ page }) => {
+  const { session } = await signupAndLogin()
+  await page.setViewportSize({ width: 390, height: 667 })
+  await openAs(page, session, '/settings')
+
+  const body = page.locator('.phone-app-body')
+  const settings = page.locator('.settings-page')
+  await expect(page.getByRole('heading', { name: 'Ajustes' })).toBeVisible()
+  await expect(body).toHaveCSS('overflow-y', 'hidden')
+  await expect(settings).toHaveCSS('overflow-y', 'auto')
+
+  const scrollState = await page.evaluate(() => {
+    const bodyElement = document.querySelector('.phone-app-body')
+    const settingsElement = document.querySelector('.settings-page')
+    settingsElement.scrollTop = settingsElement.scrollHeight
+    bodyElement.scrollTop = bodyElement.scrollHeight
+    return {
+      bodyScrollTop: bodyElement.scrollTop,
+      bodyScrollHeight: bodyElement.scrollHeight,
+      bodyClientHeight: bodyElement.clientHeight,
+      settingsScrollTop: settingsElement.scrollTop,
+      settingsScrollHeight: settingsElement.scrollHeight,
+      settingsClientHeight: settingsElement.clientHeight,
+    }
+  })
+
+  expect(scrollState.bodyScrollTop).toBe(0)
+  expect(scrollState.bodyScrollHeight).toBeLessThanOrEqual(scrollState.bodyClientHeight + 1)
+  expect(scrollState.settingsScrollTop).toBeGreaterThan(0)
+  expect(scrollState.settingsScrollTop).toBe(
+    scrollState.settingsScrollHeight - scrollState.settingsClientHeight,
+  )
+})
+
+test('profile and overview scroll ends at the last content above the tab bar', async ({ page }) => {
+  const { session } = await signupAndLogin()
+  await page.setViewportSize({ width: 390, height: 667 })
+  await openAs(page, session, '/character')
+
+  for (const path of [
+    '/character',
+    '/character?sheet=overview',
+  ]) {
+    await page.goto(path, { waitUntil: 'networkidle' })
+    const profile = page.locator('.xek-perfil')
+    const content = page.locator('.xek-perfil-content')
+    const tabBar = page.getByRole('navigation', { name: 'Navegación principal' })
+    await expect(content).toBeVisible()
+    await profile.evaluate((node) => {
+      node.scrollTop = node.scrollHeight
+    })
+    const contentBox = await content.boundingBox()
+    const tabBarBox = await tabBar.boundingBox()
+    expect(contentBox).not.toBeNull()
+    expect(tabBarBox).not.toBeNull()
+    const gap = tabBarBox.y - (contentBox.y + contentBox.height)
+    expect(gap).toBeGreaterThanOrEqual(0)
+    expect(gap).toBeLessThan(40)
+  }
+})
