@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { heather } from '../../utils/heather.js'
+import InboxButton from './InboxSheet.jsx'
 import imgFireSimple from '../../assets/xek/home/fire-simple.svg'
 import imgGroup68 from '../../assets/xek/home/group68.svg'
 import imgAjustes from '../../assets/xek/home/ajustes.svg'
@@ -56,6 +57,7 @@ export default function XekHeather({
           <p className="relative shrink-0 text-[#8d8989]">{h.xpLabel}</p>
         </div>
       </div>
+      <InboxButton key={player?.userId} userId={player?.userId} />
       <Link to="/settings" className="absolute inset-[6.77%_1.35%_62.41%_87.57%]" aria-label="Ajustes">
         <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgAjustes} />
         <img alt="" className="absolute left-[10px] top-[11px] h-[20px] w-[22px] max-w-none" src={imgVector2} />

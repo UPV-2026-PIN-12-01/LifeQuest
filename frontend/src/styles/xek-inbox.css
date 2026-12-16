@@ -1,0 +1,98 @@
+.xek-heather-inbox {
+  z-index: 5;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.xek-heather-inbox-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  z-index: 1;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #ff9924;
+  color: #fff;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.xek-sheet.is-inbox {
+  top: 120px;
+}
+
+.xek-sheet.is-inbox .xek-inbox-body > ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xek-inbox-ico {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #eef2ff;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.xek-inbox-card.is-highlight .xek-inbox-ico {
+  background: #fff7c2;
+}
+
+.xek-inbox-time {
+  flex-shrink: 0;
+  color: #697cbd;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.is-inbox .xek-inbox-copy strong,
+.is-inbox .xek-inbox-copy span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.xek-inbox-clear {
+  display: flex;
+  margin: 12px 0 0 auto;
+  cursor: pointer;
+}
+
+.xek-inbox-dismiss {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: #eef2ff;
+  color: #060071;
+  cursor: pointer;
+}
+
+.xek-inbox-dismiss:hover,
+.xek-inbox-clear:hover {
+  background: #060071;
+  color: white;
+}
+
+.xek-inbox-empty {
+  margin-top: 40px;
+  text-align: center;
+}
