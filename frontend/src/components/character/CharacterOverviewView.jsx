@@ -1,4 +1,5 @@
 import AvatarDisplay from "../AvatarDisplay"
+import { classById } from "../../utils/playerClasses.js"
 
 const STAT_META = [
   { key: "hp", label: "Vida", icon: "❤️", color: "#ef4444" },
@@ -7,6 +8,28 @@ const STAT_META = [
   { key: "speed", label: "Velocidad", icon: "⚡", color: "#0ea5e9" },
   { key: "stamina", label: "Estamina", icon: "🌿", color: "#10b981" },
 ]
+
+const ARENA_STAT_META = [
+  { key: "hp", label: "Vida", wide: true },
+  { key: "wisdom", label: "Inteligencia" },
+  { key: "speed", label: "Velocidad" },
+  { key: "strength", label: "Fuerza" },
+  { key: "stamina", label: "Estamina" },
+]
+
+function classFromProp(playerClass) {
+  if (playerClass && typeof playerClass === "object") {
+    return classById(playerClass.id ?? playerClass.name)
+  }
+  return classById(playerClass)
+}
+
+function statTotal(stats, objectStats, key) {
+  const fallback = key === "wisdom" ? "knowledge" : null
+  const base = Number(stats?.[key] ?? (fallback ? stats?.[fallback] : 0) ?? 0)
+  const bonus = Number(objectStats?.[key] ?? (fallback ? objectStats?.[fallback] : 0) ?? 0)
+  return base + bonus
+}
 
 export default function CharacterOverviewView({
   stats,
@@ -155,95 +178,63 @@ export default function CharacterOverviewView({
 function ArenaCharacterOverview({
   stats,
   objectStats,
-  displayName,
   playerClass,
   passive,
   passiveDescription,
 }) {
-  const xp = Number(stats.xp ?? 0)
-  const xpToNext = Math.max(1, Number(stats.xpToNext ?? 1))
-  const xpPct = Math.min(100, Math.round((xp / xpToNext) * 100))
-  const statMax = Math.max(
-    1,
-    ...STAT_META.map(({ key }) => Number(stats[key] ?? 0) + Number(objectStats[key] ?? 0)),
-  )
+  const klass = classFromProp(playerClass)
+  const classPassive = passive || klass.passive
+  const classPassiveDescription = passiveDescription || klass.passiveDescription
+  const totals = ARENA_STAT_META.map((meta) => ({
+    ...meta,
+    value: statTotal(stats, objectStats, meta.key),
+  }))
+  const statMax = Math.max(1, ...totals.map((stat) => stat.value))
 
   return (
     <div className="character-overview--arena animate-fade-up">
       <section className="character-overview-hero">
-        <h2>{displayName}</h2>
-        <p className="character-overview-class">
-          {playerClass.name} · Nivel {stats.level}
-        </p>
-        {playerClass.description ? (
-          <p className="character-overview-class-description">{playerClass.description}</p>
+        <p className="character-overview-class">{klass.name}</p>
+        {klass.description ? (
+          <p className="character-overview-class-description">{klass.description}</p>
         ) : null}
-        {playerClass.stats ? (
-          <p className="character-overview-focus">Enfoque: {playerClass.stats}</p>
+        {klass.stats ? (
+          <p className="character-overview-focus">Enfoque: {klass.stats}</p>
         ) : null}
-
-        <div className="character-overview-xp">
-          <div className="xek-arena-xp-label">
-            <span>XP actual</span>
-            <span>{xp} / {xpToNext}</span>
-          </div>
-          <div className="xek-arena-xp-track">
-            <span style={{ width: `${xpPct}%` }} />
-          </div>
-        </div>
-
-        <div className="character-overview-resources">
-          <div>
-            <span>Oro</span>
-            <strong>{stats.gold}</strong>
-          </div>
-          <div>
-            <span>Nivel</span>
-            <strong>{stats.level}</strong>
-          </div>
-        </div>
 
         <section className="character-overview-passive" aria-label="Pasiva de clase">
           <span className="character-overview-passive-label">Pasiva de clase</span>
-          {passive ? <strong>{passive}</strong> : null}
+          {classPassive ? <strong>{classPassive}</strong> : null}
           <p>
-            {passiveDescription ||
-              (passive
+            {classPassiveDescription ||
+              (classPassive
                 ? "No hay una descripción disponible."
                 : "Esta clase no tiene una pasiva configurada.")}
           </p>
         </section>
       </section>
 
-      <section
-        className="xek-arena-stats character-overview-stats"
-        aria-label="Estadísticas del personaje"
-      >
-        {STAT_META.map(({ key, label }) => {
-          const baseValue = Number(stats[key] ?? 0)
-          const bonus = Number(objectStats[key] ?? 0)
-          const total = baseValue + bonus
-          const value = bonus !== 0
-            ? `${total} (${baseValue}${bonus > 0 ? "+" : ""}${bonus})`
-            : String(total)
-          const percent = Math.max(
-            4,
-            Math.min(100, Math.round((total / statMax) * 100)),
-          )
-
-          return (
-            <div key={key} className={`xek-arena-stat${key === "hp" ? " is-wide" : ""}`}>
-              <div className="xek-arena-stat-label">
-                <span>{label}</span>
-                <span>{value}</span>
-              </div>
-              <div className="xek-arena-stat-track">
-                <span style={{ width: `${percent}%` }} />
-              </div>
-            </div>
-          )
-        })}
-      </section>
+      {stats ? (
+        <section aria-label="Estadísticas base">
+          <p className="character-overview-stats-title">Estadísticas base</p>
+          <div className="xek-arena-stats character-overview-stats">
+            {totals.map((stat) => {
+              const percent = Math.max(4, Math.min(100, Math.round((stat.value / statMax) * 100)))
+              return (
+                <div key={stat.key} className={`xek-arena-stat${stat.wide ? " is-wide" : ""}`}>
+                  <div className="xek-arena-stat-label">
+                    <span>{stat.label}</span>
+                    <span>{stat.value}</span>
+                  </div>
+                  <div className="xek-arena-stat-track">
+                    <span style={{ width: `${percent}%` }} />
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+      ) : null}
     </div>
   )
 }

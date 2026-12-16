@@ -403,17 +403,8 @@
   background: transparent;
 }
 
-.xek-perfil-overview-content .character-overview-hero h2 {
-  margin: 0;
-  color: var(--arena-navy);
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.2;
-  text-align: left;
-}
-
 .xek-perfil-overview-content .character-overview-class {
-  margin: 0 0 4px;
+  margin: 0;
   color: #8c8383;
   font-size: 16px;
 }
@@ -500,6 +491,13 @@
   line-height: 1.45;
 }
 
+.xek-perfil-overview-content .character-overview-stats-title {
+  margin: 0 0 10px;
+  color: var(--arena-ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+
 .xek-perfil-overview-content .character-overview-stats {
   width: 100%;
   gap: 12px 16px;
@@ -507,15 +505,15 @@
 }
 
 .xek-perfil-overview-content .character-overview-stats .xek-arena-stat-label {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   font-size: 13px;
 }
 
 .xek-perfil-overview-content .character-overview-stats .xek-arena-stat-label span + span {
   font-variant-numeric: tabular-nums;
-  text-align: left;
 }
 
 .xek-perfil.is-inventory [data-name='Deslizables'],

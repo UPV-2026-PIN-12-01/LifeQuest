@@ -9,7 +9,6 @@ import { useMarketBoard } from '../hooks/useMarketBoard.js'
 import { useShopOverlay } from '../hooks/useShopOverlay.js'
 import ClassBodyArt from '../components/character/ClassBodyArt.jsx'
 import XekHeather from '../components/xek/XekHeather.jsx'
-import { heather } from '../utils/heather.js'
 import { classById } from '../utils/playerClasses.js'
 import { prefetchSocial } from '../services/rankings.js'
 import '../styles/xek-live.css'
@@ -29,21 +28,8 @@ function sheetFromParams(params) {
     : 'base'
 }
 
-function getOverviewClass(stats, player) {
-  const classId = String(stats?.playerClass ?? player?.playerClass ?? 'knight').toLowerCase()
-  const displayId = {
-    knight: 'Guerrero',
-    archer: 'Arquero',
-    magician: 'Mago',
-  }[classId] ?? classId
-  const playerClass = classById(displayId)
-
-  return {
-    name: stats?.playerClassLabel || playerClass.name,
-    image: playerClass.portrait,
-    description: playerClass.description,
-    stats: playerClass.stats,
-  }
+function playerClassId(stats, player) {
+  return stats?.playerClassLabel || stats?.playerClass || player?.playerClass
 }
 
 export default function PerfilPage() {
@@ -53,13 +39,12 @@ export default function PerfilPage() {
   const marketBoard = useMarketBoard({ onMarketChange: refreshPlayer })
   const { shopOpen, toggleShop, closeShop } = useShopOverlay('/character')
   const sheet = shopOpen ? 'base' : sheetFromParams(params)
-  const h = heather(player)
 
   // Amigos and Ranking open from here: load them now so they show up without waiting.
   useEffect(() => {
     prefetchSocial()
   }, [])
-  const overviewClass = getOverviewClass(marketBoard.loadedStats, player)
+  const overviewClass = classById(playerClassId(marketBoard.loadedStats, player))
 
   const openSheet = useCallback((name) => {
     navigate(name === 'base' ? '/character' : `/character?sheet=${name}`)
@@ -78,7 +63,7 @@ export default function PerfilPage() {
     <div className={`xek-perfil${shopOpen ? ' is-shop' : ` is-${sheet}`}`}>
       <div className="xek-perfil-scale">
         <div className="xek-perfil-art" data-node-id="415:1737" data-name="Perfil - base">
-      <ClassBodyArt playerClass={player.playerClass} />
+      <ClassBodyArt playerClass={overviewClass.id} />
       <div className="absolute contents left-[16px] top-[235px]" data-node-id="428:3837" data-name="Tienda y amigos">
         <button type="button" className={`xek-storefront absolute z-[9] content-stretch flex h-[46px] items-center justify-center left-[333px] pl-[10px] pr-[9px] py-[7px] rounded-[13px] top-[235px] w-[51px]${shopOpen ? ' bg-[#4b6dfe]' : ' bg-[#bad3ff]'}`} data-node-id="613:4451" aria-label="Tienda" aria-pressed={shopOpen} onClick={toggleShop}>
           <div className="relative shrink-0 size-[32px]" data-node-id="613:4452" data-name="Storefront">
@@ -122,19 +107,14 @@ export default function PerfilPage() {
             {marketBoard.marketError ? (
               <p className="xek-perfil-overview-error" role="alert">{marketBoard.marketError}</p>
             ) : null}
-            {marketBoard.loadedStats && !marketBoard.statsLoading && !marketBoard.statsError ? (
-              <div className="character-view xek-perfil-overview-content">
-                <CharacterOverviewView
-                  stats={marketBoard.currentStats}
-                  objectStats={marketBoard.market?.objectStats ?? {}}
-                  displayName={marketBoard.loadedStats.playerName || h.name}
-                  playerClass={overviewClass}
-                  passive={marketBoard.loadedStats.passive}
-                  passiveDescription={marketBoard.loadedStats.passiveDescription}
-                  variant="arena"
-                />
-              </div>
-            ) : null}
+            <div className="character-view xek-perfil-overview-content">
+              <CharacterOverviewView
+                stats={marketBoard.loadedStats ? marketBoard.currentStats : null}
+                objectStats={marketBoard.market?.objectStats ?? {}}
+                playerClass={overviewClass}
+                variant="arena"
+              />
+            </div>
           </section>
           {sheet === 'base' ? (
             <nav className="xek-perfil-sections" aria-label="Secciones del perfil">
