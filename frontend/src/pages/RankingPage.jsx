@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import { heather } from '../utils/heather.js'
 import { playerAvatar } from '../utils/playerClasses.js'
-import { getGlobalRanking } from '../services/rankings.js'
+import { cachedGlobalRanking, getFriendsRanking, getGlobalRanking } from '../services/rankings.js'
 import { formatXp } from '../components/social/format.js'
 import XekRankingRow from '../components/social/XekRankingRow.jsx'
 import '../styles/xek-live.css'
@@ -15,9 +15,12 @@ const LIST_TOP = 894
 const ROW_STEP = 91
 // Room under the last row so the floating tab bar never covers it.
 const LIST_BOTTOM_ROOM = 120
+const SKELETON_ROWS = 5
 
-function PodiumColumn({ entry, place }) {
-  if (!entry) return null
+function PodiumColumn({ entry, place, loading }) {
+  if (!entry) {
+    return loading ? <div className={`xek-podium xek-podium-${place} is-skeleton`} aria-hidden="true" /> : null
+  }
   return (
     <div className={`xek-podium xek-podium-${place}`}>
       <img alt="" src={playerAvatar(entry.player)} />
@@ -33,7 +36,8 @@ export default function RankingPage() {
   const navigate = useNavigate()
   const { player } = useOutletContext()
   const h = heather(player)
-  const [ranking, setRanking] = useState(null)
+  // Last copy first (instant), then the fresh one from the server replaces it.
+  const [ranking, setRanking] = useState(cachedGlobalRanking)
   const [error, setError] = useState('')
   const [query, setQuery] = useState('')
 
@@ -46,6 +50,8 @@ export default function RankingPage() {
       .catch(() => {
         if (!cancelled) setError('No se pudo cargar el ranking.')
       })
+    // The Amigos tab is one tap away: have it ready.
+    getFriendsRanking().catch(() => {})
     return () => {
       cancelled = true
     }
@@ -65,7 +71,8 @@ export default function RankingPage() {
   if (error) foundLabel = error
   else if (ranking) foundLabel = `${rows.length} ${rows.length === 1 ? 'jugador encontrado' : 'jugadores encontrados'}`
 
-  const artHeight = LIST_TOP + Math.max(1, rows.length) * ROW_STEP + LIST_BOTTOM_ROOM
+  const loading = !ranking && !error
+  const artHeight = LIST_TOP + Math.max(loading ? SKELETON_ROWS : 1, rows.length) * ROW_STEP + LIST_BOTTOM_ROOM
 
   return (
     <div className="xek-ranking">
@@ -92,9 +99,9 @@ export default function RankingPage() {
             <p>Ranking global</p>
             <p>{ranking ? `${formatXp(totalPlayers)} aventureros` : 'Por XP total'}</p>
           </div>
-          <PodiumColumn entry={second} place={2} />
-          <PodiumColumn entry={first} place={1} />
-          <PodiumColumn entry={third} place={3} />
+          <PodiumColumn entry={second} place={2} loading={loading} />
+          <PodiumColumn entry={first} place={1} loading={loading} />
+          <PodiumColumn entry={third} place={3} loading={loading} />
           <div className="xek-ranking-you">
             <p className="xek-ranking-you-name">{me?.player.playerName ?? h.name}</p>
             <p className="xek-ranking-you-meta">
@@ -127,6 +134,11 @@ export default function RankingPage() {
             <p>{foundLabel}</p>
           </div>
           <ul className="xek-ranking-list">
+            {loading
+              ? Array.from({ length: SKELETON_ROWS }, (_, index) => (
+                  <li key={`skeleton-${index}`} className="is-skeleton" aria-hidden="true" />
+                ))
+              : null}
             {rows.map((entry) => (
               <li key={entry.player.userId} className={entry.me ? 'is-me' : undefined}>
                 <XekRankingRow entry={entry} />

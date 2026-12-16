@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap');
 
 /* Figma 415:1784 Combate 402×2419 and 428:3113 Combate detalle 402×872. Skip dump nav. */
 .xek-battle,
@@ -82,7 +82,7 @@
   flex-direction: column;
   gap: 10px;
   width: 370px;
-  font-family: Inter, 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
 }
 
 .xek-battle-stats-player {

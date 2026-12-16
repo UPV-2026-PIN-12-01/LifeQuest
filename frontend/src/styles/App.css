@@ -13,7 +13,7 @@
 }
 
 .message {
-  font-family: var(--mono);
+  font-family: var(--xek-font);
   font-size: 18px;
   color: var(--text-h);
   background: var(--code-bg);
