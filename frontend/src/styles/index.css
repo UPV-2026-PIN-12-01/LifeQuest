@@ -27,3 +27,26 @@ body {
   flex-direction: column;
   box-sizing: border-box;
 }
+
+/* Keep editable fields at 16px or more before focus to avoid iOS auto-zoom. */
+@media (any-pointer: coarse), (max-width: 768px) {
+  #root :is(input:not([type]), input[type="text"], input[type="search"],
+    input[type="email"], input[type="password"], input[type="tel"], input[type="url"],
+    input[type="number"], input[type="date"], input[type="time"], input[type="datetime-local"],
+    textarea, select) {
+    font-size: max(16px, 1rem, var(--field-size, 1em));
+  }
+
+  .settings-hero-copy input, .pomodoro-duration-field input { --field-size: 20px; }
+  .guide-composer-row input { --field-size: 18px; }
+
+  #root .xek-friends-search input, #root .xek-ranking-search {
+    padding-block: 0;
+  }
+
+  #root .xek-chat-input {
+    top: 19px;
+    height: 24px;
+    line-height: 1.25;
+  }
+}
