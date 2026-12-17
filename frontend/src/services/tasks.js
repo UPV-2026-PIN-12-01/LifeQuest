@@ -15,8 +15,9 @@ function tasksDataCacheKey(weekStart) {
   return `${tasksCacheKey(weekStart)}:${TASKS_CACHE_VERSION}`
 }
 
-export async function getTasksForWeek(weekStart) {
+export async function getTasksForWeek(weekStart, fresh = false) {
   const url = tasksCacheKey(weekStart)
+  if (fresh) return requestJson(url)
   return getJson(url, { cacheKey: tasksDataCacheKey(weekStart) })
 }
 

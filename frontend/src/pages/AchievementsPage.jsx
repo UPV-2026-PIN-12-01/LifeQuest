@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, useOutletContext } from 'react-router-dom'
+import { useOutletContext } from 'react-router-dom'
 import { claimAchievement, getAchievements } from '../services/achievements.js'
 import imgTrophy from '../assets/xek/perfil/trophy.svg'
+import ProfilePanel from '../components/character/ProfilePanel.jsx'
 import '../styles/achievements.css'
 
 export default function AchievementsPage() {
@@ -30,6 +31,15 @@ export default function AchievementsPage() {
     }
   }, [])
 
+  useEffect(() => {
+    if (!selected) return
+    function closeDetail(event) {
+      if (event.key === 'Escape') setSelected(null)
+    }
+    window.addEventListener('keydown', closeDetail)
+    return () => window.removeEventListener('keydown', closeDetail)
+  }, [selected])
+
   async function handleClaim(achievement) {
     if (!achievement.unlocked || achievement.rewardClaimed || claimingId != null) return
     setClaimingId(achievement.id)
@@ -55,20 +65,23 @@ export default function AchievementsPage() {
 
   const unlockedCount = achievements.filter((achievement) => achievement.unlocked).length
 
+  const claimable = achievements.filter(item => item.unlocked && !item.rewardClaimed)
+  const listed = [...claimable, ...achievements.filter(item => !item.unlocked || item.rewardClaimed)]
+
   return (
-    <main className="achievements-page">
-      <header className="achievements-header">
-        <div className="achievements-title-row">
+    <ProfilePanel section="logros">
+      {!loading && !loadError && (
+        <div className="profile-hero">
           <div>
-            <h1>Logros</h1>
-            <p>Desbloquea hitos y reclama las recompensas que has conseguido.</p>
+            <p>Desbloqueados</p>
+            <strong>{unlockedCount} / {achievements.length}</strong>
           </div>
-          <span className="achievements-count">
-            {unlockedCount} / {achievements.length}
-          </span>
+          <div>
+            <p>Por reclamar</p>
+            <strong>{claimable.length}</strong>
+          </div>
         </div>
-        <Link className="achievements-back" to="/character">Volver al personaje</Link>
-      </header>
+      )}
 
       {loadError ? (
         <p className="achievements-error" role="alert">
@@ -88,7 +101,7 @@ export default function AchievementsPage() {
 
       {achievements.length > 0 ? (
         <section className="achievements-grid" aria-label="Lista de logros">
-          {achievements.map((achievement) => (
+          {listed.map((achievement) => (
             <article
               key={achievement.id}
               className={`achievement-card ${achievement.unlocked ? 'is-unlocked' : 'is-locked'}${achievement.rewardClaimed ? ' is-claimed' : ''}`}
@@ -102,11 +115,12 @@ export default function AchievementsPage() {
                 <span
                   className="achievement-icon"
                   role="img"
-                  aria-label={achievement.unlocked ? 'Desbloqueado' : 'Bloqueado'}
+                  aria-label={!achievement.unlocked ? 'Bloqueado' : achievement.rewardClaimed ? 'Desbloqueado' : 'Recompensa reclamable'}
                 >
                   {achievement.unlocked
-                    ? <img src={imgTrophy} alt="" />
-                    : <span aria-hidden="true">🔒</span>}
+                    ? <img className="achievement-trophy-icon" src={imgTrophy} alt="" />
+                    : <span className="achievement-lock-icon" aria-hidden="true">{achievement.icon || '🔒'}</span>}
+                  {achievement.unlocked && !achievement.rewardClaimed && <span className="achievement-claim-icon">★</span>}
                 </span>
                 <span className="achievement-card-content">
                   <strong>{achievement.name}</strong>
@@ -115,10 +129,11 @@ export default function AchievementsPage() {
                       ? 'Bloqueado'
                       : achievement.rewardClaimed
                         ? 'Recompensa reclamada'
-                        : 'Desbloqueado · Recompensa disponible'}
+                        : 'Recompensa disponible'}
                   </span>
+                  <progress aria-label={achievement.name} max={achievement.target || 1} value={achievement.progress ?? 0} />
                   <span className="achievement-progress">
-                    Progreso: {achievement.progress} / {achievement.target} {achievement.unit}
+                    {achievement.progress} / {achievement.target} {achievement.unit}
                   </span>
                   <span className="achievement-reward">
                     +{achievement.xpReward} XP · +{achievement.goldReward} oro
@@ -171,6 +186,6 @@ export default function AchievementsPage() {
           </section>
         </div>
       ) : null}
-    </main>
+    </ProfilePanel>
   )
 }

@@ -129,6 +129,7 @@ function ItemCard({
           </div>
           <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
             <RarityBadge rarity={item.rarity} />
+            {item.equipped && <span className="inventory-active">Equipado</span>}
             <span className="text-xs text-slate-400">
               Nv. {item.level} · {item.category} · Clase {getItemClassLabel(item.itemClass)}
             </span>
@@ -175,7 +176,7 @@ function ItemCard({
             <span>Compra: {item.buyPrice} oro</span>
             <span>Venta: {salePrice} oro</span>
           </div>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="inventory-actions mt-3 flex flex-wrap gap-2">
             {!isPotion && (
               <>
                 <button
@@ -223,7 +224,8 @@ function ItemCard({
             </p>
           )}
           {!isPotion && item.nextLevelStats && (
-            <div className="text-xs text-slate-400 mt-2">
+            <details className="text-xs text-slate-500 mt-2">
+              <summary>Vista previa de mejora</summary>
               <p>
                 Nivel {item.level} → {item.level + 1}
               </p>
@@ -240,7 +242,7 @@ function ItemCard({
                 .map((stat) => (
                   <p key={stat}>Nuevo: {stat}</p>
                 ))}
-            </div>
+            </details>
           )}
         </>
       )}
@@ -309,136 +311,31 @@ export default function CharacterInventoryView({
   busy,
 }) {
   const items = market?.inventory ?? []
-  const equipment = items.filter((item) => item.category !== "Poción")
-  const potions = items.filter((item) => item.category === "Poción")
   const [shopFilter, setShopFilter] = useState("Todos")
   const shopItems = (market?.shopItems ?? []).filter(
     (item) => shopFilter === "Todos" || getCategory(item.category) === shopFilter,
   ).sort((left, right) => left.buyPrice - right.buyPrice)
-  const filtered = equipment.filter(
-    (item) => filter === "Todos" || getCategory(item.category) === filter,
-  )
-
   if (tab === "inventory") {
+    const filtered = items.filter(item =>
+      filter === "Todos" || (filter === "Equipados" ? item.equipped : getCategory(item.category) === filter)
+    )
     return (
-      <div className="space-y-6 animate-fade-up">
-        <section>
-          <div className="flex items-end justify-between mb-3">
-            <div>
-              <h2 className="font-bold text-lg text-slate-800">
-                Equipamiento equipado
-              </h2>
-              <p className="text-xs text-slate-500">
-                Bonificaciones activas de tu personaje
-              </p>
-            </div>
-            <span className="text-xs font-semibold text-indigo-600">
-              {equipment.filter((item) => item.equipped).length} activos
-            </span>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {equipment
-              .filter((item) => item.equipped)
-              .map((item) => (
-                <div
-                  key={item.id}
-                  className="bg-indigo-950 rounded-2xl p-4 text-white flex items-center gap-3"
-                >
-                  <div className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center text-2xl">
-                    {item.icon}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="font-semibold text-sm truncate">{item.name}</p>
-                    <p className="text-xs text-indigo-200">
-                      {item.category} · Nv. {item.level} · Clase. {item.itemClass}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            {market && equipment.every((item) => !item.equipped) && (
-              <p className="text-sm text-slate-500 sm:col-span-2 lg:col-span-4">
-                Aún no tienes objetos equipados. Compra equipo en la tienda y
-                equípalo desde tu inventario.
-              </p>
-            )}
-          </div>
-        </section>
-        <section>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-            <div>
-              <h2 className="font-bold text-lg text-slate-800">Inventario</h2>
-              <p className="text-xs text-slate-500">
-                Equipa, mejora o vende tus objetos
-              </p>
-            </div>
-            <div className="flex gap-1.5 overflow-x-auto pb-1">
-              {CATEGORY_FILTERS.filter((category) => getCategory(category) !== "Poción").map(
-                (category) => (
-                  <button
-                    key={category}
-                    onClick={() => setFilter(category)}
-                    className={`character-filter-button px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap${
-                      filter === category ? " is-active" : ""
-                    }`}
-                  >
-                    {category}
-                  </button>
-                ),
-              )}
-            </div>
-          </div>
-          <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
-            {filtered.map((item) => (
-              <ItemCard
-                key={item.id}
-                item={item}
-                mode="inventory"
-                gold={gold}
-                level={level}
-                onBuy={onBuy}
-                onSell={onSell}
-                onToggleEquip={onToggleEquip}
-                onUpgrade={onUpgrade}
-                busy={busy}
-              />
-            ))}
-            {market && filtered.length === 0 && (
-              <p className="text-sm text-slate-500 sm:col-span-2 xl:col-span-3">
-                Aún no tienes objetos en esta categoría.
-              </p>
-            )}
-          </div>
-        </section>
-        <section>
-          <div className="mb-3">
-            <h2 className="font-bold text-lg text-slate-800">Objetos curativos</h2>
-            <p className="text-xs text-slate-500">
-              Consumibles disponibles para los combates PvE
-            </p>
-          </div>
-          <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
-            {potions.map((item) => (
-              <ItemCard
-                key={item.id}
-                item={item}
-                mode="inventory"
-                gold={gold}
-                level={level}
-                onBuy={onBuy}
-                onSell={onSell}
-                onToggleEquip={onToggleEquip}
-                onUpgrade={onUpgrade}
-                busy={busy}
-              />
-            ))}
-            {market && potions.length === 0 && (
-              <p className="text-sm text-slate-500 sm:col-span-2 xl:col-span-3">
-                Todavía no has comprado pociones.
-              </p>
-            )}
-          </div>
-        </section>
-      </div>
+      <>
+        <div className="inventory-filters" role="group" aria-label="Filtrar inventario">
+          {[...CATEGORY_FILTERS, "Equipados"].map(category => (
+            <button key={category} aria-pressed={filter === category} onClick={() => setFilter(category)}>
+              {category}
+            </button>
+          ))}
+        </div>
+        <div className="grid gap-3">
+          {filtered.map(item => (
+            <ItemCard key={item.id} item={item} mode="inventory" level={level}
+              onSell={onSell} onToggleEquip={onToggleEquip} onUpgrade={onUpgrade} busy={busy} />
+          ))}
+          {market && !filtered.length && <p>No tienes objetos en esta categoría.</p>}
+        </div>
+      </>
     )
   }
 

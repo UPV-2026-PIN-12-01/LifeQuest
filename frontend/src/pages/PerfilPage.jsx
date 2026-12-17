@@ -3,7 +3,7 @@ import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-rout
 import CharacterOverviewView from '../components/character/CharacterOverviewView.jsx'
 import InventarioSheet from '../components/character/InventarioSheet.jsx'
 import ShopSheet from '../components/character/ShopSheet.jsx'
-import LogrosSheet from '../components/xek/LogrosSheet.jsx'
+import AchievementsPage from './AchievementsPage.jsx'
 import DashboardPage from './DashboardPage.jsx'
 import { useMarketBoard } from '../hooks/useMarketBoard.js'
 import { useShopOverlay } from '../hooks/useShopOverlay.js'
@@ -54,11 +54,15 @@ export default function PerfilPage() {
   useEffect(() => {
     if (sheet === 'base') return undefined
     function onKey(event) {
-      if (event.key === 'Escape') openSheet('base')
+      if (event.key === 'Escape' && !document.querySelector('[role=dialog], .character-sell-backdrop')) openSheet('base')
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [sheet, openSheet])
+
+  if (sheet === 'dashboard') return <DashboardPage />
+  if (sheet === 'inventory') return <InventarioSheet board={marketBoard} />
+  if (sheet === 'logros') return <AchievementsPage />
 
   return (
     <div className={`xek-perfil${shopOpen ? ' is-shop' : ` is-${sheet}`}`}>
@@ -139,26 +143,6 @@ export default function PerfilPage() {
         </div>
       ) : null}
       {shopOpen ? <ShopSheet board={marketBoard} variant="character" /> : null}
-      {sheet === 'inventory' ? (
-        <InventarioSheet
-          board={marketBoard}
-          onDashboard={() => openSheet('dashboard')}
-          onLogros={() => openSheet('logros')}
-          onClose={() => openSheet('base')}
-        />
-      ) : null}
-      {sheet === 'dashboard' ? (
-        <div className="xek-perfil-dashboard">
-          <DashboardPage onLogros={() => openSheet('logros')} />
-        </div>
-      ) : null}
-      {sheet === 'logros' ? (
-        <div className="xek-perfil-logros-sheet">
-          <div className="xek-perfil-logros-hill" aria-hidden="true" />
-          <p className="xek-perfil-logros-title">Logros</p>
-          <LogrosSheet startOpen />
-        </div>
-      ) : null}
         </div>
       </div>
     </div>

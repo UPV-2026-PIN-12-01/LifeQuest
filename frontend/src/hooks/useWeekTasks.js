@@ -9,34 +9,37 @@ import { addDays, startOfWeek, weekDays } from '../utils/week.js'
 const EMPTY = []
 const TASK_DIFFICULTY_KEYS = ['high', 'medium', 'low']
 
-export function useWeekTasks(weekOffset = 0) {
+export function useWeekTasks(weekOffset = 0, { fresh = false } = {}) {
   const weekStart = addDays(startOfWeek(new Date()), weekOffset * 7)
   const weekKey = weekStart.getTime()
   const [taskData, setTaskData] = useState(() => ({
     weekKey,
     tasks: getCachedTasksForWeek(weekStart) ?? EMPTY,
   }))
-  const [loadError, setLoadError] = useState(null)
+  const [revision, setRevision] = useState(0)
+  const [result, setResult] = useState(null)
+  const loading = result?.weekKey !== weekKey || result?.revision !== revision
+  const loadError = loading ? null : result.error
   const cached = getCachedTasksForWeek(weekStart)
   const tasks = taskData.weekKey === weekKey ? taskData.tasks : cached ?? EMPTY
 
   useEffect(() => {
     let cancelled = false
     const requested = new Date(weekKey)
-    getTasksForWeek(requested)
+    getTasksForWeek(requested, fresh)
       .then((weekTasks) => {
         if (cancelled) return
         setTaskData({ weekKey, tasks: weekTasks })
         setCachedTasksForWeek(requested, weekTasks)
-        setLoadError(null)
+        setResult({ weekKey, revision, error: null })
       })
       .catch((error) => {
-        if (!cancelled) setLoadError(error)
+        if (!cancelled) setResult({ weekKey, revision, error })
       })
     return () => {
       cancelled = true
     }
-  }, [weekKey])
+  }, [weekKey, revision, fresh])
 
   function replaceTask(updated) {
     setTaskData((current) => ({
@@ -47,10 +50,10 @@ export function useWeekTasks(weekOffset = 0) {
 
   function reload() {
     const requested = new Date(weekKey)
-    return getTasksForWeek(requested).then((weekTasks) => {
+    return getTasksForWeek(requested, fresh).then((weekTasks) => {
       setTaskData({ weekKey, tasks: weekTasks })
       setCachedTasksForWeek(requested, weekTasks)
-      setLoadError(null)
+      setResult({ weekKey, revision, error: null })
       return weekTasks
     })
   }
@@ -81,5 +84,5 @@ export function useWeekTasks(weekOffset = 0) {
     }
   }, [tasks, weekStart])
 
-  return { weekStart, tasks, loadError, summary, replaceTask, reload }
+  return { weekStart, tasks, loading, refresh: () => setRevision(value => value + 1), loadError, summary, replaceTask, reload }
 }

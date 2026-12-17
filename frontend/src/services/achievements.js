@@ -1,9 +1,9 @@
-import { getJson, playerUrl, requestJson } from './http.js'
+import { playerUrl, requestJson } from './http.js'
 
 const achievementsUrl = playerUrl('/achievements')
 
 export function getAchievements() {
-  return getJson(achievementsUrl, { cacheKey: achievementsUrl })
+  return requestJson(achievementsUrl)
 }
 
 export function claimAchievement(indexId) {

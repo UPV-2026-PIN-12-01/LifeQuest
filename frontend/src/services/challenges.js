@@ -1,8 +1,9 @@
 import { getJson, playerUrl, requestJson } from './http.js'
 
-export function getChallenges(history = false) {
+export function getChallenges(history = false, fresh = false) {
   const params = new URLSearchParams({ history: String(history) })
-  return getJson(playerUrl(`/challenges?${params}`))
+  const fetchChallenges = fresh ? requestJson : getJson
+  return fetchChallenges(playerUrl(`/challenges?${params}`))
 }
 
 export function getAssignedChallengeTaskIds() {

@@ -1,26 +1,27 @@
-import CharacterPeekRow from './CharacterPeekRow.jsx'
+import { Link } from 'react-router-dom'
+import storefront from '../../assets/xek/perfil/storefront.svg'
+import ProfilePanel from './ProfilePanel.jsx'
 import CharacterInventoryView from './CharacterInventoryView.jsx'
-import imgPraderaInventario from '../../assets/xek/inventario/pradera-inventario.svg'
-import '../../styles/xek-inventario.css'
 import '../../styles/character.css'
 
-export default function InventarioSheet({ board, onDashboard, onLogros, onClose }) {
+export default function InventarioSheet({ board }) {
   return (
-    <div className="xek-perfil-inventory">
-      <div className="absolute contents left-0 top-[123.5px]" data-name="Inventario">
-        <div className="absolute h-[1418px] left-0 top-[123.5px] w-[402px]" data-name="Pradera inventario">
-          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgPraderaInventario} />
+    <ProfilePanel section="inventory" action={<Link to="/character/shop" aria-label="Tienda"><img width="29" src={storefront} alt="" /></Link>}>
+      <div className="profile-hero">
+        <div>
+          <p>Objetos equipados</p>
+          <strong>{board.market?.inventory?.filter(item => item.equipped).length ?? '—'}</strong>
         </div>
-        <p className="absolute left-[249px] top-[196px] font-['Instrument_Sans'] font-semibold text-[24px] text-white whitespace-nowrap" style={{ fontVariationSettings: '"wdth" 100' }}>
-          Inventario
-        </p>
+        <div>
+          <p>En la mochila</p>
+          <strong>{board.market?.inventory?.reduce((sum, item) => sum + (item.quantity ?? 1), 0) ?? '—'}</strong>
+        </div>
       </div>
-      <button type="button" className="xek-perfil-inventory-collapse" aria-label="Cerrar inventario" onClick={onClose} />
-      <CharacterPeekRow variant="art" onDashboard={onDashboard} onLogros={onLogros} />
-      {board.feedback ? <p className="xek-live-feedback">{board.feedback}</p> : null}
-      <div className="xek-perfil-market-content character-view">
-        {board.marketError ? <p className="xek-live-error" role="alert">{board.marketError}</p> : null}
-        {board.statsError ? <p className="xek-live-error" role="alert">{board.statsError}</p> : null}
+      {board.feedback && <p className="profile-notice" role="status">{board.feedback}</p>}
+      <div className="character-view inventory-list">
+        {board.marketLoading && <p role="status">Cargando inventario…</p>}
+        {board.marketError && <p role="alert">{board.marketError}</p>}
+        {board.statsError && <p role="alert">{board.statsError}</p>}
         <CharacterInventoryView
           tab="inventory"
           market={board.market}
@@ -36,6 +37,6 @@ export default function InventarioSheet({ board, onDashboard, onLogros, onClose 
           busy={board.pendingAction}
         />
       </div>
-    </div>
+    </ProfilePanel>
   )
 }
