@@ -26,7 +26,7 @@
 }
 
 .xek-sheet.is-inbox {
-  top: 120px;
+  top: min(120px, 14%);
 }
 
 .xek-sheet.is-inbox .xek-inbox-body > ul {

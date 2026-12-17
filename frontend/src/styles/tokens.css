@@ -13,9 +13,10 @@
   --xek-tab-icon: #fff;
   --xek-font: 'Instrument Sans', system-ui, sans-serif;
 
-  --phone-width: 100cqw;
+  /* Only the illustrated panels use the original 402px coordinate system. */
+  --phone-width: min(100cqw, clamp(402px, 52cqh, 560px));
   --phone-height: 100cqh;
-  --phone-tab-w: calc(100% - 52px);
+  --phone-tab-w: min(94%, 680px);
   --phone-tab-bar-h: 62px;
   --phone-tab-bottom: max(12px, env(safe-area-inset-bottom, 0px));
   --phone-tab-reserve: calc(var(--phone-tab-bar-h) + var(--phone-tab-bottom) + 8px);

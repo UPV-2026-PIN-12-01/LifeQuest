@@ -1331,3 +1331,5 @@
     flex-basis: 34px;
   }
 }
+
+.xek-battle-scale, .xek-battle-fight-scale { margin-inline: auto; }

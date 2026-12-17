@@ -1,4 +1,4 @@
-/* Figma Page 4 — Inicio de sesión / Registro. 402×949 mapped onto the phone. */
+/* Login and registration share the landscape illustration. */
 @import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap');
 
 .phone-stage:has(.xek-login) {
@@ -9,7 +9,7 @@
   position: relative;
   width: 100%;
   height: 100%;
-  overflow: hidden;
+  overflow: auto;
   background: #fff;
   font-family: 'Instrument Sans', system-ui, sans-serif;
   font-variation-settings: 'wdth' 100;
@@ -17,10 +17,17 @@
 }
 
 .xek-login-art {
+  --scenery: clamp(150px, 100cqh - 425px, 52cqh);
   position: relative;
   width: 100%;
-  height: 100%;
-  background: #fff;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: var(--scenery) 7% 32px;
+  background: #fff38c;
+  overflow: hidden;
 }
 
 .xek-login-art input,
@@ -31,18 +38,20 @@
 
 .xek-login-montanas {
   position: absolute;
-  left: calc(100% * -1 / 402);
-  top: calc(100% * 202 / 949);
-  width: calc(100% * 405 / 402);
-  height: calc(100% * 356 / 949);
+  left: 0;
+  top: 0;
+  background: white;
+  width: 100%;
+  height: var(--scenery);
+  border-top: calc(var(--scenery) * 0.38) solid white;
 }
 
 .xek-login-pradera {
   position: absolute;
   left: 0;
-  top: calc(100% * 411 / 949);
-  width: calc(100% * 407 / 402);
-  height: calc(100% * 638 / 949);
+  top: calc(var(--scenery) * 0.76);
+  width: 100%;
+  height: var(--scenery);
 }
 
 .xek-login-montanas img,
@@ -58,8 +67,23 @@
 
 .xek-login-logo {
   position: absolute;
-  inset: 8.43% 24.66% 82.61% 24.88%;
+  inset: calc(var(--scenery) * 0.08) 25% auto;
+  height: calc(var(--scenery) * 0.24);
   z-index: 1;
+}
+
+.xek-login-logo img { object-fit: contain; }
+.xek-login-art > input, .xek-login-art .xek-auth-cta { min-height: 46px; }
+.xek-login-art > label:not(.xek-login-sr) { margin-bottom: -8px; }
+
+@media (min-width: 700px), (min-width: 600px) and (orientation: landscape) {
+  .xek-login-art {
+    --scenery: 80cqh;
+    --gutter: max(4%, (50% - 460px) / 2);
+    padding: 32px var(--gutter) 32px calc(50% + var(--gutter));
+  }
+  .xek-login-montanas, .xek-login-pradera { width: 50%; }
+  .xek-login-logo { inset: 6% 60% auto 10%; }
 }
 
 .xek-login-sr {
@@ -72,8 +96,6 @@
 
 .xek-login-title,
 .xek-signup-title {
-  position: absolute;
-  left: calc(100% * 34 / 402);
   z-index: 2;
   margin: 0;
   font-size: 32px;
@@ -82,15 +104,8 @@
   color: #060071;
 }
 
-.xek-login-title {
-  top: calc(100% * 524 / 949);
-}
-
 .xek-login-kicker,
 .xek-signup-kicker {
-  position: absolute;
-  left: calc(100% * 34 / 402);
-  right: calc(100% * 34 / 402);
   z-index: 2;
   margin: 0;
   font-size: 16px;
@@ -99,49 +114,8 @@
   color: #060071;
 }
 
-.xek-login-kicker {
-  top: calc(100% * 568 / 949);
-}
-
-.xek-login-filtro {
-  position: absolute;
-  top: 55.32%;
-  left: calc(50% + 100% * 2.5 / 402);
-  z-index: 2;
-  display: flex;
-  align-items: stretch;
-  width: calc(100% * 257 / 402);
-  height: calc(100% * 48 / 949);
-  padding: 4px;
-  transform: translateX(-50%);
-  background: #060071;
-  border-radius: 30px;
-  box-sizing: border-box;
-}
-
-.xek-login-filtro-tab {
-  flex: 1;
-  margin: 0;
-  padding: 0 4px;
-  border: 0;
-  border-radius: 30px;
-  background: transparent;
-  color: #fff;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.xek-login-filtro-tab.is-active {
-  background: #fff;
-  color: #060071;
-}
-
 .xek-login-label-email,
 .xek-login-label-password {
-  position: absolute;
   z-index: 2;
   font-size: 13px;
   font-weight: 600;
@@ -150,24 +124,10 @@
   color: #060071;
 }
 
-.xek-login-label-email {
-  top: calc(100% * 614 / 949);
-  left: calc(100% * 34 / 402);
-}
-
-.xek-login-label-password {
-  top: calc(100% * 700 / 949);
-  left: calc(100% * 34 / 402);
-}
-
 .xek-login-input-email,
 .xek-login-input-password,
 .xek-signup-input {
-  position: absolute;
   z-index: 2;
-  left: calc(100% * 32 / 402);
-  height: calc(100% * 47 / 949);
-  width: calc(100% * 338 / 402);
   padding: 0 22px;
   border: 1px solid #060071;
   border-radius: 29px;
@@ -177,14 +137,6 @@
   font-weight: 600;
   outline: none;
   box-sizing: border-box;
-}
-
-.xek-login-input-email {
-  top: calc(100% * 634 / 949);
-}
-
-.xek-login-input-password {
-  top: calc(100% * 719 / 949);
 }
 
 .xek-login-input-password::-ms-reveal {
@@ -205,11 +157,7 @@
 }
 
 .xek-login-error {
-  position: absolute;
-  left: calc(100% * 32 / 402);
-  top: calc(100% * 768 / 949);
   z-index: 2;
-  width: calc(100% * 338 / 402);
   margin: 0;
   font-size: 11px;
   font-weight: 600;
@@ -218,15 +166,10 @@
 }
 
 .xek-auth-cta {
-  position: absolute;
-  top: calc(100% * 790 / 949);
-  left: calc(100% * 32 / 402);
   z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: calc(100% * 338 / 402);
-  height: calc(100% * 50 / 949);
   padding: 0;
   border: 0;
   border-radius: 36px;
@@ -253,10 +196,6 @@
 }
 
 .xek-login-switch {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(100% * 852 / 949);
   z-index: 2;
   margin: 0;
   font-size: 13px;
@@ -275,38 +214,6 @@
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-}
-
-.xek-login-submit {
-  position: absolute;
-  top: calc(100% * 828 / 949);
-  left: calc(50% + 100% * 2 / 402);
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  /* Figma wrapper is 196px with 10px padding; visible pill is 176px. */
-  width: calc(100% * 176 / 402);
-  height: calc(100% * 37 / 949);
-  padding: 0;
-  transform: translateX(-50%);
-  border: 0;
-  border-radius: 36px;
-  background: #060071;
-  color: #fff;
-  cursor: pointer;
-}
-
-.xek-login-submit span {
-  display: block;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1;
-  color: #fff;
-}
-
-.xek-login-submit:disabled {
-  opacity: 0.6;
 }
 
 .signup-page--in-shell {

@@ -1,5 +1,5 @@
 .pomodoro-page {
-  width: min(100%, 440px);
+  width: 100%;
   min-height: 100%;
   margin: 0 auto;
   padding: 18px 16px calc(var(--phone-tab-reserve, 82px) + 18px);
@@ -456,4 +456,15 @@
   .pomodoro-stats-value p {
     font-size: 27px;
   }
+}
+
+@media (min-width: 760px) {
+  .pomodoro-page {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 4vw;
+    align-content: start;
+  }
+  .pomodoro-top, .pomodoro-disclaimer { grid-column: 1 / -1; }
+  .pomodoro-stats { margin-top: 0; }
 }

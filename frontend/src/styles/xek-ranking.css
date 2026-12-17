@@ -506,3 +506,25 @@
     animation: none;
   }
 }
+
+.xek-ranking-scale { margin-inline: auto; }
+
+@media (min-width: 800px) {
+  .xek-ranking-scale, .xek-ranking-art {
+    width: 100%;
+    height: auto;
+    min-height: 100%;
+  }
+  .xek-ranking-art {
+    transform: none;
+    padding: 48px 3% var(--phone-tab-reserve) calc(402px + 3%);
+    min-height: calc(700px + var(--phone-tab-reserve));
+    background: linear-gradient(to right, white 402px, var(--xek-blue) 402px);
+  }
+  .xek-ranking-pradera, .xek-ranking-art::before { display: none; }
+  .xek-ranking-art :is(.xek-ranking-search, .xek-ranking-found, .xek-ranking-list) {
+    position: static;
+    width: 100%;
+    margin-bottom: 20px;
+  }
+}

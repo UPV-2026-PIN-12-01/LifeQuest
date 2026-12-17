@@ -1,4 +1,4 @@
-/* Phone canvas 402×887. Palette/type live in tokens.css. */
+/* Shared navigation and full-viewport app shell. */
 
 [data-name='heather'] .w-\[14px\],
 [data-name='heather'] .w-\[24px\] {
@@ -45,24 +45,7 @@
 
 .phone-stage {
   width: 100%;
-  height: 100svh;
-  min-height: 100svh;
-  overflow: hidden;
-  background: #fff;
-}
-
-/* Phone frames are 402×949. Keep that ratio in landscape so screens do not squash. */
-@media (orientation: landscape) {
-  .phone-stage {
-    display: grid;
-    place-items: center;
-  }
-
-  .phone-stage .phone-shell {
-    width: min(402px, calc(100svh * 402 / 949));
-    height: min(100svh, 949px);
-    aspect-ratio: 402 / 949;
-  }
+  height: 100%;
 }
 
 .phone-shell {
@@ -146,7 +129,6 @@
 .phone-app-body > .xek-ranking,
 .phone-app-body > .xek-friends,
 .phone-app-body > .xek-home,
-.phone-app-body > .xek-arena,
 .phone-app-body > .xek-battle,
 .phone-app-body > .xek-battle-fight,
 .phone-app-body > .xek-focus,
@@ -156,9 +138,8 @@
 .phone-app-body > .xek-tienda,
 .phone-app-body > .xek-dashboard,
 .phone-app-body > .xek-dashboard-sheet {
-  height: calc(100% + 32px);
+  height: 100%;
   padding-bottom: 0;
-  margin-top: -32px;
 }
 
 .phone-app-body > .xek-chat,
@@ -291,4 +272,13 @@
   height: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
+}
+
+@media (max-height: 500px) {
+  .phone-shell {
+    --phone-tab-bar-h: 48px;
+    --phone-tab-bottom: max(4px, env(safe-area-inset-bottom, 0px));
+  }
+  .phone-tab.is-active::before { width: 40px; height: 40px; }
+  .demo-bar, .demo-bar :is(button, a) { flex-basis: 34px; height: 34px; }
 }

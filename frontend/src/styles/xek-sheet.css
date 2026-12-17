@@ -20,7 +20,9 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 148px;
+  top: min(148px, 14%);
+  max-width: 720px;
+  margin-inline: auto;
   bottom: 0;
   display: flex;
   flex-direction: column;
@@ -34,11 +36,11 @@
 }
 
 .xek-sheet.is-goal {
-  top: 214px;
+  top: min(214px, 20%);
 }
 
 .xek-sheet.is-challenge {
-  top: 168px;
+  top: min(168px, 16%);
 }
 
 .xek-sheet-handle {
@@ -642,4 +644,15 @@
 .xek-sheet-submit:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+@media (max-width: 390px) {
+  .xek-sheet-meta { grid-template-columns: 1fr; }
+  .xek-sheet-tiers { flex-wrap: wrap; }
+}
+@media (max-height: 500px) {
+  .xek-sheet-scrim .xek-sheet { top: 0; border-radius: 0; }
+  .xek-sheet-handle { display: none; }
+  .xek-sheet-submit { bottom: 6px; height: 40px; }
+  .xek-sheet-fade { bottom: 46px; }
 }

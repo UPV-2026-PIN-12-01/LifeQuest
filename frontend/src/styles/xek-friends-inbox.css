@@ -1,6 +1,6 @@
 /* Duelos / Solicitudes bottom sheet of the Amigos screen. Colors from xek-friends.css. */
 .xek-sheet.is-friends-inbox {
-  top: 120px;
+  top: min(120px, 14%);
 }
 
 .xek-inbox-tabs {

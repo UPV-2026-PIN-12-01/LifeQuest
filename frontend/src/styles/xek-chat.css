@@ -14,10 +14,7 @@
 }
 
 .guide-page.xek-chat {
-  /* Artboard scale (Figma px -> screen px) and the composer's real height. The
-     composer sits a fixed gap above the tab bar, whatever the screen height. */
-  --chat-s: calc(var(--phone-width) / 402px);
-  --chat-composer-h: calc(64 / 402 * var(--phone-width));
+  --chat-composer-h: 64px;
   --chat-composer-bottom: calc(var(--phone-tab-reserve) + 8px);
   --chat-content-bottom: calc(var(--chat-composer-bottom) + var(--chat-composer-h) + 12px);
   display: grid;
@@ -27,7 +24,7 @@
   position: relative;
   height: 100%;
   min-height: 100%;
-  padding: calc(130 / 402 * var(--phone-width)) 12px var(--chat-content-bottom);
+  padding: min(130px, 16cqh) 12px var(--chat-content-bottom);
   gap: 10px;
   overflow: hidden;
   color: #060071;
@@ -42,22 +39,10 @@
 
 .xek-chat-scale {
   position: absolute;
-  left: 0;
+  right: 0;
   top: 0;
-  width: var(--phone-width);
-  height: calc(766 / 402 * var(--phone-width));
-  overflow: hidden;
-  background: #fff;
-}
-
-.xek-chat-art {
-  position: relative;
-  width: 402px;
-  height: 766px;
-  overflow: hidden;
-  background: #fff;
-  transform: scale(calc(var(--phone-width) / 402px));
-  transform-origin: top left;
+  width: min(201px, 50cqw, 25cqh);
+  aspect-ratio: 1;
 }
 
 .xek-chat-art,
@@ -97,8 +82,8 @@
   right: 0;
   top: 0;
   z-index: 2;
-  width: 201px;
-  height: 201px;
+  width: 100%;
+  height: 100%;
   padding: 0;
   overflow: hidden;
   border: 0;
@@ -108,8 +93,8 @@
 
 .xek-chat-historial img {
   display: block;
-  width: 201px;
-  height: 201px;
+  width: 100%;
+  height: 100%;
 }
 
 .xek-chat-empty {
@@ -221,18 +206,17 @@
 
 .xek-chat-composer {
   position: absolute;
-  left: calc(11 / 402 * var(--phone-width));
+  left: 12px;
+  right: 12px;
   bottom: var(--chat-composer-bottom);
   z-index: 4;
-  width: 379px;
-  height: 64px;
+  width: auto;
+  height: var(--chat-composer-h);
   margin: 0;
   padding: 0;
   border: 0;
   border-radius: 32px;
   background: #060071;
-  transform: scale(var(--chat-s));
-  transform-origin: bottom left;
 }
 
 .xek-chat-composer .xek-chat-add {
@@ -282,7 +266,7 @@
   left: 62px;
   top: 22px;
   z-index: 1;
-  width: 220px;
+  width: calc(100% - 150px);
   height: 18px;
   margin: 0;
   padding: 0;
@@ -304,7 +288,7 @@
 
 .xek-chat-mic {
   position: absolute;
-  left: 289.17px;
+  right: 75px;
   top: 21px;
   width: 14.672px;
   height: 21.75px;
@@ -313,7 +297,7 @@
 
 .xek-chat-composer .xek-chat-send {
   position: absolute;
-  left: 320px;
+  right: 1px;
   top: 3px;
   z-index: 1;
   display: flex;
@@ -381,4 +365,13 @@
   border: 1px solid #060071;
   background: #060071;
   color: #fff;
+}
+
+@media (max-height: 520px) {
+  .guide-page.xek-chat { padding-top: 8px; padding-right: 68px; gap: 4px; }
+  .xek-chat-scale { width: 82px; }
+  .xek-chat-empty-title { font-size: 22px; line-height: 1.15; }
+  .xek-chat-questions { display: flex; overflow-x: auto; }
+  .xek-chat-questions button { flex: 1 0 170px; }
+  .xek-chat .guide-history.open { bottom: var(--phone-tab-reserve); }
 }

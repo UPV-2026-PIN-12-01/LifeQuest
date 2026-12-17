@@ -24,7 +24,7 @@
 .xek-friends-art {
   position: relative;
   width: 402px;
-  height: 887px;
+  height: calc(var(--art-h, 887) * 1px);
   overflow: hidden;
   background: #fff;
   transform: scale(calc(var(--phone-width) / 402px));
@@ -434,5 +434,27 @@
 @media (prefers-reduced-motion: reduce) {
   .xek-friends-tile {
     transition: none;
+  }
+}
+
+.xek-friends-scale { margin-inline: auto; }
+
+@media (max-height: 540px) {
+  .xek-friends-dock { position: static; }
+}
+
+@media (min-width: 560px) {
+  .xek-friends-scale, .xek-friends-art {
+    width: 100%;
+    height: auto;
+    transform: none;
+  }
+  .xek-friends-art { padding: 212px 16px 24px; min-height: 270px; }
+  .xek-friends-search { left: auto; right: 16px; width: 45%; }
+  .xek-friends-art :is(.xek-friends-list, .xek-friends-board) {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    width: 100%;
   }
 }
