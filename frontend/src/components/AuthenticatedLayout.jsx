@@ -122,10 +122,19 @@ export default function AuthenticatedLayout() {
     <PhoneShell>
       <div className="phone-app">
         {isDemo && (
-          <div className="flex shrink-0 items-center gap-4 bg-slate-950 px-4 py-2 text-xs text-white">
-            <strong className="mr-auto text-amber-300">{pathname === '/chat' ? 'Demo · Groq recibe el chat, las tareas y los desafíos' : 'DEMO · Solo esta pestaña'}</strong>
-            <button onClick={() => { resetDemo(); window.location.replace('/demo') }}>Reiniciar</button>
-            <a href="/" onClick={resetDemo}>Salir</a>
+          <div className="demo-bar">
+            <strong>Demo</strong>
+            <button type="button" aria-label="Reiniciar" title="Reiniciar demo"
+              onClick={() => { resetDemo(); window.location.replace('/demo') }}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 4v6h6M3.5 10a8.5 8.5 0 1 1 1.6 7.1" />
+              </svg>
+            </button>
+            <a href="/" onClick={resetDemo} aria-label="Salir" title="Salir de la demo">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </a>
           </div>
         )}
         <div className="phone-app-body">

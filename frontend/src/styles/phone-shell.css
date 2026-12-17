@@ -95,6 +95,40 @@
   background: transparent;
 }
 
+.demo-bar {
+  display: flex;
+  flex: 0 0 46px;
+  align-items: center;
+  padding: 0 8px 0 18px;
+  background: #f0f4ff;
+  color: #394e9c;
+  font-size: 17px;
+}
+
+.demo-bar strong { margin-right: auto; }
+.demo-bar :is(button, a) {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 46px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.demo-bar :is(button, a):hover { background: #e2eaff; }
+.demo-bar svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .phone-app-body {
   flex: 1 1 auto;
   min-height: 0;

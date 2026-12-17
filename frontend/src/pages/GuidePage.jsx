@@ -367,6 +367,7 @@ export default function GuidePage() {
               <img alt="" src={iconoArt} />
             </div>
             <p className="xek-chat-empty-title">Consulta con<br />tu escudero</p>
+            {isDemo && <p className="xek-chat-demo-note">Groq recibe tus mensajes y un resumen de tus tareas, desafíos y personaje.</p>}
           </>
         )}
         </div>

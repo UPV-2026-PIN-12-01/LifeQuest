@@ -123,6 +123,18 @@
   height: 100%;
 }
 
+.xek-chat-demo-note {
+  position: absolute;
+  top: 480px;
+  left: 51px;
+  width: 300px;
+  margin: 0;
+  color: #465892;
+  font-size: 14px;
+  line-height: 19px;
+  text-align: center;
+}
+
 .xek-chat-empty-title {
   position: absolute;
   left: 75px;
