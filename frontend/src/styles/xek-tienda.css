@@ -480,7 +480,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   border-radius: 22px;
-  background: #fff38c;
+  background: transparent;
   color: #060071;
   pointer-events: auto;
   -webkit-overflow-scrolling: touch;

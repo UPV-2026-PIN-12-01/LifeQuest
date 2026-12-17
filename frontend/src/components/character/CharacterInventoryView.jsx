@@ -1,4 +1,5 @@
 import { useState } from "react"
+import "../../styles/market.css"
 import { RARITY_META } from "../../data"
 
 const CATEGORY_FILTERS = [
@@ -134,7 +135,7 @@ function ItemCard({
           </div>
         </div>
       </div>
-      <div className="mt-3 rounded-xl bg-slate-50 p-2.5 min-h-12">
+      <div className="item-stats mt-3 rounded-xl bg-slate-50 p-2.5 min-h-12">
         {(item.stats ?? []).map((stat) => (
           <p key={stat} className="text-xs font-medium text-slate-600">
             ↑ {stat}
@@ -153,11 +154,8 @@ function ItemCard({
       ) : null}
 
       {mode === "shop" ? (
-        <div className="mt-auto pt-3 flex items-center justify-between gap-2">
-          <div>
-            <p className="font-bold text-amber-500">💰 {item.buyPrice}</p>
-            <p className="text-xs text-slate-400">Oro</p>
-          </div>
+        <div className="market-price">
+          <strong><span aria-hidden="true" className="market-coin" />{item.buyPrice} oro</strong>
           <button
             onClick={() => onBuy(item)}
             disabled={busy || buyBlocker !== null}
@@ -166,7 +164,7 @@ function ItemCard({
                 ? `Necesitas nivel ${item.level}`
                 : undefined
             }
-            className="character-buy-button px-4 py-2 rounded-xl text-xs font-semibold text-black disabled:opacity-40 disabled:cursor-not-allowed"
+            className="character-buy-button px-4 py-2 rounded-xl text-xs font-semibold text-black disabled:cursor-not-allowed"
           >
             {buyBlocker ?? "Comprar"}
           </button>
@@ -445,40 +443,50 @@ export default function CharacterInventoryView({
   }
 
   return (
-    <div className="animate-fade-up">
-      <div className="bg-indigo-950 rounded-3xl p-5 mb-5 text-white flex flex-col sm:flex-row justify-between gap-4">
+    <div className="market animate-fade-up">
+      <header className="market-banner">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
-            Mercado de LifeQuest
-          </p>
-          <h2 className="text-xl font-bold mt-1">
-            Prepárate para tu próxima aventura
-          </h2>
-          <p className="text-sm text-indigo-200 mt-1">
-            El equipamiento comprado aparecerá automáticamente en tu inventario.
-          </p>
+          <p>LifeQuest</p>
+          <h2>Mercado</h2>
+          <div className="market-wallet">
+            <span className="market-coin" aria-hidden="true" />
+            <strong>{gold}</strong> oro
+          </div>
         </div>
-        <div className="bg-white/10 rounded-2xl px-4 py-3 self-start">
-          <p className="text-xs text-indigo-200">Tu saldo</p>
-          <p className="text-xl font-bold text-amber-300">💰 {gold}</p>
-        </div>
-      </div>
-      <div className="flex gap-1.5 overflow-x-auto pb-1 mb-3">
-      {CATEGORY_FILTERS.map((category) => {
-        const normalizedCategory = getCategory(category);
-
-        return (
+        <svg viewBox="0 0 150 116" width="144" aria-hidden="true">
+          <ellipse cx="76" cy="99" rx="57" ry="7" fill="#141054" opacity=".55" />
+          <g fill="#fff5a8">
+            <path d="M22 16l3 10 8 3-8 3-3 10-3-10-8-3 8-3zM124 8l2 7 6 2-6 2-2 7-2-7-6-2 6-2zM135 50l3 9 7 2-7 2-3 9-3-9-7-2 7-2z"/>
+            <circle cx="45" cy="10" r="2"/><circle cx="11" cy="69" r="2"/>
+          </g>
+          <g transform="rotate(-8 76 60)" stroke="#251653" strokeWidth="3" strokeLinejoin="round">
+            <path fill="#f69736" d="M33 53V39Q33 20 52 20H99Q118 20 118 39V53Z"/>
+            <path fill="#b14b49" d="M36 55H115V90Q115 96 109 96H42Q36 96 36 90Z"/>
+            <path fill="#ffce50" d="M43 53V38Q43 26 52 20H63Q54 26 54 38V53ZM96 53V38Q96 26 87 20H98Q107 26 107 38V53ZM42 59H53V95H42ZM97 59H108V95H97Z"/>
+            <rect x="30" y="47" width="91" height="14" rx="4" fill="#ffda59"/>
+            <path d="M35 51H116M65 26H84" stroke="#fff4af" strokeLinecap="round"/>
+            <path fill="#ffb937" d="M61 46H90V68L76 78 61 68Z"/>
+            <path fill="#6ffaff" d="M76 49L86 59 76 70 66 59Z"/>
+          </g>
+          <g fill="#ffcd38" stroke="#aa531e" strokeWidth="2">
+            <ellipse cx="116" cy="95" rx="15" ry="5"/>
+            <ellipse cx="116" cy="90" rx="15" ry="5"/>
+            <ellipse cx="116" cy="85" rx="15" ry="5"/>
+            <circle cx="98" cy="90" r="12"/>
+          </g>
+          <path fill="#fff6a6" d="M98 82l5 8-5 8-5-8z"/>
+        </svg>
+      </header>
+      <div className="market-filters" role="group" aria-label="Categorías">
+        {CATEGORY_FILTERS.map((category) => (
           <button
-            key={normalizedCategory}
-            onClick={() => setShopFilter(normalizedCategory)}
-            className={`character-filter-button px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap ${
-              shopFilter === normalizedCategory ? "is-active" : ""
-            }`}
+            key={category}
+            aria-pressed={shopFilter === category}
+            onClick={() => setShopFilter(category)}
           >
-            {normalizedCategory}
+            {category}
           </button>
-        );
-      })}
+        ))}
       </div>
       <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
         {shopItems.map((item) => (
@@ -495,8 +503,11 @@ export default function CharacterInventoryView({
             busy={busy}
           />
         ))}
+        {market && !marketLoading && !shopItems.length && (
+          <p className="market-status">No hay objetos en esta categoría.</p>
+        )}
         {marketLoading && (
-          <p className="text-sm text-slate-500 sm:col-span-2 xl:col-span-3">
+          <p className="market-status">
             Cargando mercado...
           </p>
         )}
