@@ -1,6 +1,6 @@
 # LifeQuest demo
 
-The existing Vercel frontend serves `/demo` and `/demo/home`. The two QR files in the repository root point to https://life-quest-project.vercel.app/demo. Deploy the updated Spring backend and the frontend on their existing services. No new database, Supabase user or separate deployment is needed. The backend uses its existing Groq configuration.
+The existing Vercel frontend serves `/demo` and `/demo/home`. The standalone QR and the main code on the A4 sign point to https://life-quest-demo.vercel.app/demo. The smaller code opens https://life-quest-demo.vercel.app/login. Deploy the updated Spring backend and the frontend on their existing services. No new database, Supabase user or separate deployment is needed. The backend uses its existing Groq configuration.
 
 Each tab uses a local copy of the bundled Spanish demo. Refresh keeps it. **Reiniciar** restores the snapshot and **Salir** clears demo data and returns to the regular app. A normal sign-in in the same tab stays separate. Browser storage must be available. The first demo day is shifted to the date of the visit.
 
