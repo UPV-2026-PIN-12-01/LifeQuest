@@ -4,13 +4,15 @@
 @import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap');
 
 .xek-duel {
+  --combat-sky: #dcf4ff;
+  --combat-ground: #236fa3;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
-  background: #4b6dfe;
+  background: var(--combat-ground);
   color: #060071;
   font-family: 'Instrument Sans', system-ui, sans-serif;
 }
@@ -40,7 +42,7 @@
 }
 
 .xek-duel-banner-head.is-rival {
-  background: #4b6dfe;
+  background: var(--combat-ground);
   clip-path: polygon(54% 0, 100% 0, 100% 100%, 44% 100%);
 }
 
@@ -78,7 +80,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 16px 6px;
-  background: #bad3ff;
+  background: var(--combat-sky);
 }
 
 .xek-duel-back {
@@ -136,7 +138,7 @@
   flex: 1 1 auto;
   min-height: 250px;
   overflow: hidden;
-  background: #bad3ff;
+  background: var(--combat-sky);
 }
 
 .xek-duel-hill {
@@ -147,7 +149,7 @@
   width: 130%;
   height: 76px;
   border-radius: 50% 50% 0 0;
-  background: #4b6dfe;
+  background: var(--combat-ground);
 }
 
 .xek-duel-stats {
@@ -300,7 +302,7 @@
   flex: 0 0 auto;
   gap: 10px;
   padding: 4px 16px calc(var(--phone-tab-reserve) + 6px);
-  background: #4b6dfe;
+  background: var(--combat-ground);
 }
 
 .xek-duel-row {
@@ -731,7 +733,7 @@
   align-items: center;
   gap: 8px;
   padding: 5px 16px 9px;
-  background: #bad3ff;
+  background: var(--combat-sky);
   color: #060071;
   font-size: 12px;
 }
