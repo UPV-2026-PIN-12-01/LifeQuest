@@ -1,3 +1,17 @@
+import duendeSalvajeArt from "./assets/xek/battle/goblin.svg"
+import loboSombrioArt from "./assets/xek/battle/enemies/lobo-sombrio.svg"
+import esqueletoGuardianArt from "./assets/xek/battle/esqueleto.svg"
+import trollDelPantanoArt from "./assets/xek/battle/enemies/troll-del-pantano.svg"
+import vampiroArt from "./assets/xek/battle/enemies/vampiro.svg"
+import werewolfArt from "./assets/xek/battle/enemies/werewolf.svg"
+import zombiArt from "./assets/xek/battle/enemies/zombi.svg"
+import esqueletoOscuroArt from "./assets/xek/battle/enemies/esqueleto-oscuro.svg"
+import demonioArt from "./assets/xek/battle/enemies/demonio.svg"
+import aranaGiganteArt from "./assets/xek/battle/enemies/arana-gigante.svg"
+import dragonInfernalArt from "./assets/xek/battle/ilustracion1.svg"
+import senorDeLaMontanaArt from "./assets/xek/battle/bosses/senor-de-la-montana.svg"
+import reyTrollArt from "./assets/xek/battle/bosses/rey-troll.svg"
+
 export const CATEGORY_META = {
   Estudio: {
     color: "#6366f1",
@@ -215,6 +229,8 @@ export const ENEMIES = [
   {
     id: 0,
     name: "Duende salvaje",
+    image: duendeSalvajeArt,
+    face: [0.39, 0.31],
     kind: "monster",
     level: 3,
     icon: "👺",
@@ -227,6 +243,8 @@ export const ENEMIES = [
   {
     id: 1,
     name: "Lobo sombrío",
+    image: loboSombrioArt,
+    face: [0.5, 0.4],
     kind: "monster",
     icon: "🐺",
     level: 7,
@@ -239,6 +257,8 @@ export const ENEMIES = [
   {
     id: 2,
     name: "Esqueleto guardián",
+    image: esqueletoGuardianArt,
+    face: [0.5, 0.22],
     kind: "monster",
     icon: "💀",
     level: 12,
@@ -251,6 +271,8 @@ export const ENEMIES = [
   {
     id: 3,
     name: "Troll del pantano",
+    image: trollDelPantanoArt,
+    face: [0.5, 0.33],
     kind: "monster",
     icon: "🧌",
     level: 18,
@@ -263,6 +285,8 @@ export const ENEMIES = [
   {
     id: 4,
     name: "Vampiro",
+    image: vampiroArt,
+    face: [0.5, 0.33],
     kind: "monster",
     level: 25,
     icon: "🧛",
@@ -275,6 +299,8 @@ export const ENEMIES = [
   {
     id: 5,
     name: "Werewolf",
+    image: werewolfArt,
+    face: [0.5, 0.33],
     kind: "monster",
     level: 34,
     icon: "🐺",
@@ -287,6 +313,8 @@ export const ENEMIES = [
   {
     id: 6,
     name: "Zombi",
+    image: zombiArt,
+    face: [0.5, 0.29],
     kind: "monster",
     level: 46,
     icon: "🧟",
@@ -299,6 +327,8 @@ export const ENEMIES = [
   {
     id: 7,
     name: "Esqueleto oscuro",
+    image: esqueletoOscuroArt,
+    face: [0.5, 0.29],
     kind: "monster",
     level: 62,
     icon: "💀",
@@ -311,6 +341,8 @@ export const ENEMIES = [
   {
     id: 8,
     name: "Demonio",
+    image: demonioArt,
+    face: [0.5, 0.33],
     kind: "monster",
     level: 80,
     icon: "😈",
@@ -323,6 +355,8 @@ export const ENEMIES = [
   {
     id: 9,
     name: "Araña gigante",
+    image: aranaGiganteArt,
+    face: [0.5, 0.54],
     kind: "monster",
     level: 99,
     icon: "🕷️",
@@ -335,6 +369,8 @@ export const ENEMIES = [
   {
     id: 0,
     name: "Dragón infernal",
+    image: dragonInfernalArt,
+    face: [0.29, 0.26],
     kind: "boss",
     level: 25,
     icon: "🐉",
@@ -347,6 +383,8 @@ export const ENEMIES = [
   {
     id: 1,
     name: "Señor de la montaña",
+    image: senorDeLaMontanaArt,
+    face: [0.5, 0.33],
     kind: "boss",
     level: 30,
     icon: "🗿",
@@ -359,6 +397,8 @@ export const ENEMIES = [
   {
     id: 2,
     name: "Rey Troll",
+    image: reyTrollArt,
+    face: [0.5, 0.33],
     kind: "boss",
     level: 35,
     icon: "👑",

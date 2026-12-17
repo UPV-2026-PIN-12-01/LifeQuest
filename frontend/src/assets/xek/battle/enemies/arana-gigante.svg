@@ -1,0 +1,34 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Araña gigante">
+<path fill="none" stroke="#152970" stroke-linecap="round" stroke-linejoin="round" stroke-width="9" d="M51 71L26 38L9 69M44 84L17 73L6 102M45 94L22 105L22 127M57 100L44 124L49 143"/>
+<ellipse fill="#4B6DFE" cx="26" cy="38" rx="6" ry="6"/>
+<ellipse fill="#4B6DFE" cx="17" cy="73" rx="6" ry="6"/>
+<ellipse fill="#4B6DFE" cx="22" cy="105" rx="6" ry="6"/>
+<ellipse fill="#4B6DFE" cx="44" cy="124" rx="6" ry="6"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path fill="none" stroke="#152970" stroke-linecap="round" stroke-linejoin="round" stroke-width="9" d="M51 71L26 38L9 69M44 84L17 73L6 102M45 94L22 105L22 127M57 100L44 124L49 143"/>
+<ellipse fill="#4B6DFE" cx="26" cy="38" rx="6" ry="6"/>
+<ellipse fill="#4B6DFE" cx="17" cy="73" rx="6" ry="6"/>
+<ellipse fill="#4B6DFE" cx="22" cy="105" rx="6" ry="6"/>
+<ellipse fill="#4B6DFE" cx="44" cy="124" rx="6" ry="6"/>
+</g>
+<ellipse fill="#4B6DFE" cx="80" cy="56" rx="43" ry="43"/>
+<path fill="#FFF38C" d="M80 20L95 37L80 55L65 37Z"/>
+<path fill="#FF9924" d="M80 30L86 37L80 45L74 37Z"/>
+<rect fill="#152970" x="32" y="54" width="96" height="59" rx="27"/>
+<ellipse fill="#FFF38C" cx="61" cy="86" rx="12" ry="14"/>
+<ellipse fill="#152970" cx="63" cy="88" rx="5" ry="8"/>
+<ellipse fill="#FFFFFF" cx="60" cy="83" rx="2" ry="2"/>
+<ellipse fill="#FF9924" cx="47" cy="70" rx="4" ry="4"/>
+<ellipse fill="#FF9924" cx="64" cy="65" rx="4" ry="4"/>
+<ellipse fill="#FF9924" cx="76" cy="64" rx="3" ry="3"/>
+<path fill="#BAD3FF" d="M60 106Q59 127 75 129L71 106Z"/>
+<g transform="translate(160 0) scale(-1 1)">
+<ellipse fill="#FFF38C" cx="61" cy="86" rx="12" ry="14"/>
+<ellipse fill="#152970" cx="63" cy="88" rx="5" ry="8"/>
+<ellipse fill="#FFFFFF" cx="60" cy="83" rx="2" ry="2"/>
+<ellipse fill="#FF9924" cx="47" cy="70" rx="4" ry="4"/>
+<ellipse fill="#FF9924" cx="64" cy="65" rx="4" ry="4"/>
+<ellipse fill="#FF9924" cx="76" cy="64" rx="3" ry="3"/>
+<path fill="#BAD3FF" d="M60 106Q59 127 75 129L71 106Z"/>
+</g>
+</svg>

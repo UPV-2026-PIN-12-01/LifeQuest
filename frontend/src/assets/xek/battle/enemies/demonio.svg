@@ -1,0 +1,38 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Demonio">
+<path fill="none" stroke="#FF9924" stroke-linecap="round" stroke-linejoin="round" stroke-width="6" d="M92 121Q142 154 144 99"/>
+<path fill="#FF9924" d="M144 85L133 104L154 104Z"/>
+<path stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" d="M69 82Q25 37 4 58L19 64L6 92Q31 81 39 104L61 94Z"/>
+<path fill="none" stroke="#152970" stroke-linecap="round" stroke-linejoin="round" stroke-width="13" d="M66 110L60 138"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" d="M69 82Q25 37 4 58L19 64L6 92Q31 81 39 104L61 94Z"/>
+<path fill="none" stroke="#152970" stroke-linecap="round" stroke-linejoin="round" stroke-width="13" d="M66 110L60 138"/>
+</g>
+<path stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" d="M39 148a18 17 0 0 1 36 0Z"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" d="M39 148a18 17 0 0 1 36 0Z"/>
+</g>
+<rect fill="#FF9924" x="52" y="65" width="56" height="56" rx="18"/>
+<path fill="none" stroke="#FF9924" stroke-linecap="round" stroke-linejoin="round" stroke-width="12" d="M57 83L38 102"/>
+<ellipse fill="#FFF38C" cx="36" cy="105" rx="9" ry="9"/>
+<path stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" d="M57 29Q29 23 25 4Q13 39 49 45Z"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path fill="none" stroke="#FF9924" stroke-linecap="round" stroke-linejoin="round" stroke-width="12" d="M57 83L38 102"/>
+<ellipse fill="#FFF38C" cx="36" cy="105" rx="9" ry="9"/>
+<path stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" d="M57 29Q29 23 25 4Q13 39 49 45Z"/>
+</g>
+<rect fill="#FF9924" x="33" y="23" width="94" height="56" rx="18"/>
+<path fill="#FFF38C" d="M41 36L71 46L49 45Z"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path fill="#FFF38C" d="M41 36L71 46L49 45Z"/>
+</g>
+<ellipse fill="#152970" cx="58" cy="51" rx="3.8" ry="5"/>
+<g transform="translate(160 0) scale(-1 1)">
+<ellipse fill="#152970" cx="58" cy="51" rx="3.8" ry="5"/>
+</g>
+<rect fill="#152970" x="58" y="60" width="44" height="10" rx="5"/>
+<path fill="#FFFFFF" d="M61 60L67 71L72 60Z"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path fill="#FFFFFF" d="M61 60L67 71L72 60Z"/>
+</g>
+<path fill="#FFF38C" d="M80 114Q60 107 75 90L77 98L86 82Q98 108 80 114Z"/>
+</svg>

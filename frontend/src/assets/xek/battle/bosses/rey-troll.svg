@@ -1,0 +1,48 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Rey Troll">
+<path stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" d="M42 59L118 59L150 145H10Z"/>
+<path fill="#4B6DFE" d="M45 69H115L140 137H20Z"/>
+<rect fill="#152970" x="49" y="111" width="25" height="35" rx="6"/>
+<g transform="translate(160 0) scale(-1 1)">
+<rect fill="#152970" x="49" y="111" width="25" height="35" rx="6"/>
+</g>
+<path stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" d="M39 148a18 17 0 0 1 36 0Z"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" d="M39 148a18 17 0 0 1 36 0Z"/>
+</g>
+<rect fill="#FF9924" x="38" y="64" width="84" height="62" rx="20"/>
+<rect fill="#152970" x="39" y="105" width="82" height="12" rx="4"/>
+<rect fill="#FFF38C" x="69" y="101" width="22" height="20" rx="4"/>
+<rect fill="#FF9924" x="75" y="106" width="10" height="10" rx="2"/>
+<rect fill="#BAD3FF" x="17" y="75" width="28" height="44" rx="14"/>
+<rect fill="#FFF38C" x="14" y="97" width="34" height="9" rx="4"/>
+<ellipse fill="#FFFFFF" cx="39" cy="79" rx="16" ry="16"/>
+<ellipse fill="#FFFFFF" cx="57" cy="85" rx="11" ry="11"/>
+<path fill="#4B6DFE" d="M38 43L5 30Q11 55 38 60Z"/>
+<g transform="translate(160 0) scale(-1 1)">
+<rect fill="#BAD3FF" x="17" y="75" width="28" height="44" rx="14"/>
+<rect fill="#FFF38C" x="14" y="97" width="34" height="9" rx="4"/>
+<ellipse fill="#FFFFFF" cx="39" cy="79" rx="16" ry="16"/>
+<ellipse fill="#FFFFFF" cx="57" cy="85" rx="11" ry="11"/>
+<path fill="#4B6DFE" d="M38 43L5 30Q11 55 38 60Z"/>
+</g>
+<rect fill="#BAD3FF" x="31" y="28" width="98" height="53" rx="18"/>
+<rect fill="#152970" x="45" y="43" width="25" height="5" rx="2"/>
+<g transform="translate(160 0) scale(-1 1)">
+<rect fill="#152970" x="45" y="43" width="25" height="5" rx="2"/>
+</g>
+<ellipse fill="#152970" cx="59" cy="54" rx="3.8" ry="5"/>
+<g transform="translate(160 0) scale(-1 1)">
+<ellipse fill="#152970" cx="59" cy="54" rx="3.8" ry="5"/>
+</g>
+<rect fill="#4B6DFE" x="67" y="51" width="26" height="15" rx="7"/>
+<rect fill="#152970" x="50" y="69" width="60" height="5" rx="2"/>
+<path fill="#FFFFFF" d="M51 72L47 56L61 72Z"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path fill="#FFFFFF" d="M51 72L47 56L61 72Z"/>
+</g>
+<path fill="#FF9924" d="M44 36L38 8L62 21L80 3L98 21L122 8L116 36Z"/>
+<rect fill="#FFF38C" x="42" y="29" width="76" height="9" rx="4"/>
+<path fill="#4B6DFE" d="M80 14L87 23L80 32L73 23Z"/>
+<ellipse fill="#FF9924" cx="80" cy="87" rx="11" ry="11"/>
+<ellipse fill="#FFF38C" cx="80" cy="87" rx="6" ry="6"/>
+</svg>

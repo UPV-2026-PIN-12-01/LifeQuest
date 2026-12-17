@@ -1,0 +1,33 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Zombi">
+<rect fill="#BAD3FF" x="56" y="103" width="14" height="39" rx="7"/>
+<g transform="translate(160 0) scale(-1 1)">
+<rect fill="#BAD3FF" x="56" y="103" width="14" height="39" rx="7"/>
+</g>
+<path stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" d="M39 148a18 17 0 0 1 36 0Z"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" d="M39 148a18 17 0 0 1 36 0Z"/>
+</g>
+<path fill="#152970" d="M48 98H112V124L99 119L91 126L80 111L70 123L48 117Z"/>
+<path fill="#4B6DFE" d="M49 66H111L118 108L98 103L90 112L76 103L45 108Z"/>
+<path fill="#FFF38C" d="M62 72L79 95L97 72Z"/>
+<path fill="none" stroke="#BAD3FF" stroke-linecap="round" stroke-linejoin="round" stroke-width="13" d="M54 81L37 98L17 81M107 80L126 91L143 68"/>
+<rect fill="#4B6DFE" x="35" y="72" width="21" height="19" rx="6"/>
+<g transform="translate(160 0) scale(-1 1)">
+<rect fill="#4B6DFE" x="35" y="72" width="21" height="19" rx="6"/>
+</g>
+<path fill="none" stroke="#BAD3FF" stroke-linecap="round" stroke-linejoin="round" stroke-width="6" d="M20 85L12 71M21 82L21 68M141 71L140 55M145 70L153 59"/>
+<g transform="rotate(-9 80 46)">
+<rect fill="#BAD3FF" x="34" y="19" width="92" height="57" rx="15"/>
+<path fill="#152970" d="M34 46Q25 12 50 12H91L76 26L66 22L55 36L46 31Z"/>
+<ellipse fill="#FF9924" cx="97" cy="22" rx="10" ry="10"/>
+<ellipse fill="#FF9924" cx="111" cy="23" rx="9" ry="9"/>
+<rect fill="#BAD3FF" x="83" y="27" width="42" height="12" rx="5"/>
+<ellipse fill="#152970" cx="58" cy="46" rx="6" ry="6"/>
+<ellipse fill="#FFFFFF" cx="99" cy="45" rx="13" ry="13"/>
+<ellipse fill="#152970" cx="96" cy="47" rx="5" ry="5"/>
+<rect fill="#152970" x="62" y="59" width="37" height="11" rx="4"/>
+<rect fill="#FFFFFF" x="68" y="59" width="7" height="6" rx="0"/>
+<rect fill="#FFFFFF" x="85" y="65" width="6" height="5" rx="0"/>
+<path fill="none" stroke="#4B6DFE" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M40 55L53 63M47 55L43 62M52 58L48 65"/>
+</g>
+</svg>

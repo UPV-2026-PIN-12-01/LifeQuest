@@ -1,0 +1,35 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Esqueleto oscuro">
+<path fill="none" stroke="#4B6DFE" stroke-linecap="round" stroke-linejoin="round" stroke-width="6" d="M69 110V141M46 81L32 108"/>
+<ellipse fill="#152970" cx="46" cy="81" rx="10" ry="10"/>
+<ellipse stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" cx="32" cy="110" rx="12" ry="12"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path fill="none" stroke="#4B6DFE" stroke-linecap="round" stroke-linejoin="round" stroke-width="6" d="M69 110V141M46 81L32 108"/>
+<ellipse fill="#152970" cx="46" cy="81" rx="10" ry="10"/>
+<ellipse stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" cx="32" cy="110" rx="12" ry="12"/>
+</g>
+<path stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" d="M39 148a18 17 0 0 1 36 0Z"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" d="M39 148a18 17 0 0 1 36 0Z"/>
+</g>
+<rect fill="#4B6DFE" x="76" y="71" width="8" height="47" rx="0"/>
+<rect fill="#152970" x="47" y="78" width="66" height="11" rx="5"/>
+<rect fill="#152970" x="54" y="94" width="52" height="10" rx="5"/>
+<rect fill="#152970" x="61" y="109" width="38" height="10" rx="5"/>
+<ellipse fill="#FF9924" cx="80" cy="83" rx="6" ry="6"/>
+<path fill="#4B6DFE" d="M44 48Q13 42 21 9Q32 26 52 24Z"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path fill="#4B6DFE" d="M44 48Q13 42 21 9Q32 26 52 24Z"/>
+</g>
+<rect stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" x="34" y="17" width="92" height="51" rx="24"/>
+<rect fill="#152970" x="56" y="52" width="48" height="23" rx="5"/>
+<rect fill="#BAD3FF" x="67" y="65" width="4" height="10" rx="0"/>
+<ellipse fill="#FF9924" cx="59" cy="46" rx="11" ry="12"/>
+<ellipse fill="#FFF38C" cx="61" cy="47" rx="4" ry="6"/>
+<g transform="translate(160 0) scale(-1 1)">
+<rect fill="#BAD3FF" x="67" y="65" width="4" height="10" rx="0"/>
+<ellipse fill="#FF9924" cx="59" cy="46" rx="11" ry="12"/>
+<ellipse fill="#FFF38C" cx="61" cy="47" rx="4" ry="6"/>
+</g>
+<path fill="#BAD3FF" d="M76 58L80 50L84 58Z"/>
+<path fill="#4B6DFE" d="M73 17L80 27L74 34L88 26L81 17Z"/>
+</svg>

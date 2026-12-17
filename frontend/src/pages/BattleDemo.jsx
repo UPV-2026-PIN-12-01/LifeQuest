@@ -1,14 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useOutletContext, useSearchParams } from 'react-router-dom'
 import { ENEMIES, getEnemyStatsAtLevel } from '../data'
-import imgGoblin from '../assets/xek/battle/goblin.svg'
-import imgEsqueleto from '../assets/xek/battle/esqueleto.svg'
-import imgIlustracion from '../assets/xek/battle/ilustracion.svg'
-import imgIlustracion1 from '../assets/xek/battle/ilustracion1.svg'
-import imgImage41 from '../assets/xek/battle/image41.svg'
 import { getJson } from '../services/http'
 import { clearCachedData, invalidateCachedData } from '../services/dataCache.js'
-import { classBody, classPortrait } from '../utils/playerClasses.js'
+import { classBody } from '../utils/playerClasses.js'
 import SheetOverlay from '../components/xek/SheetOverlay.jsx'
 import {
   claimBattle,
@@ -37,39 +32,14 @@ function sessionKey(baseKey, userId) {
   return userId == null ? null : `${baseKey}:${userId}`
 }
 
-const ENEMY_ART = [
-  { pattern: /duende|goblin/, image: imgGoblin },
-  { pattern: /esqueleto|zombi/, image: imgEsqueleto },
-  { pattern: /lobo|werewolf|vampiro/, image: imgImage41 },
-  { pattern: /troll|montana/, image: imgIlustracion },
-  { pattern: /dragon|demonio/, image: imgIlustracion1 },
-]
-
-function playerPortrait(playerClass) {
-  const className = String(playerClass ?? '').toLowerCase()
-  if (className.includes('archer') || className.includes('arquero')) return classPortrait('Arquero')
-  if (className.includes('mage') || className.includes('magician') || className.includes('mago')) {
-    return classPortrait('Mago')
-  }
-  return classPortrait('Guerrero')
-}
-
-function enemyArt(enemy) {
-  if (!enemy) return null
-  const normalizedName = enemy.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-  return ENEMY_ART.find(({ pattern }) => pattern.test(normalizedName))?.image ?? null
-}
-
-function fighterArt(member, fallbackEnemy = null) {
-  if (member.fighterType === 'Player') return playerPortrait(member.playerClass)
-  // Battle members carry their own id, not the catalogue id, so match the monster by name first.
-  const enemy = enemyFor(String(member.fighterType ?? '').toLowerCase(), member.memberId)
-  return enemyArt({ name: member.name ?? '' }) ?? enemyArt(enemy) ?? enemyArt(fallbackEnemy)
+// Battle member IDs are specific to the battle, so use the catalog name.
+function enemyForMember(member) {
+  const kind = member?.fighterType?.toLowerCase()
+  return ENEMIES.find((enemy) => enemy.kind === kind && enemy.name === member.name)
 }
 
 // Where the face sits inside each full-body picture (fractions of width and height).
 const FACE_POINT = { Arquero: [0.37, 0.31], Mago: [0.64, 0.37], Guerrero: [0.65, 0.33] }
-const MONSTER_FACE_POINT = [0.5, 0.22]
 
 function playerClassName(playerClass) {
   const className = String(playerClass ?? '').toLowerCase()
@@ -84,7 +54,8 @@ function fighterBody(member, fallbackEnemy) {
     const className = playerClassName(member.playerClass)
     return { src: classBody(className).src, face: FACE_POINT[className], player: true }
   }
-  return { src: fighterArt(member, fallbackEnemy), face: MONSTER_FACE_POINT, player: false }
+  const enemy = enemyForMember(member) ?? fallbackEnemy
+  return { src: enemy?.image, face: enemy?.face ?? [0.5, 0.33], player: false }
 }
 
 function ArenaBar({ label, value, max, low }) {
@@ -227,7 +198,7 @@ function BossDeck({ bosses, playerLevel, busy, disabled, onFight }) {
         </div>
         <p className="xek-arena-boss-level">Nivel {boss.level}</p>
         <div className="xek-arena-boss-art">
-          {enemyArt(boss) ? <img alt="" src={enemyArt(boss)} /> : <span aria-hidden="true">{boss.icon}</span>}
+          {boss.image ? <img alt="" src={boss.image} /> : <span aria-hidden="true">{boss.icon}</span>}
         </div>
         <EnemyStats enemy={boss} tone="light" />
         <button type="button" className="xek-arena-boss-cta" disabled={disabled} onClick={() => onFight(bosses[index])}>
@@ -268,7 +239,7 @@ function MonsterCard({ enemy, playerLevel, busy, disabled, onFight }) {
         </button>
       </div>
       <div className="xek-arena-monster-art">
-        {enemyArt(enemy) ? <img alt="" src={enemyArt(enemy)} /> : <span aria-hidden="true">{enemy.icon}</span>}
+        {enemy.image ? <img alt="" src={enemy.image} /> : <span aria-hidden="true">{enemy.icon}</span>}
       </div>
       <EnemyStats enemy={projected} tone="orange" />
       {needsLevelWarning && (
@@ -765,8 +736,7 @@ export default function Battle() {
       const data = await getBattle(battleId)
       const enemyMember = [...(data.partyA ?? []), ...(data.partyB ?? [])]
         .find((member) => member.fighterType === 'Monster' || member.fighterType === 'Boss')
-      const metadata = ENEMIES.find((enemy) => enemy.kind === enemyMember?.fighterType?.toLowerCase()
-        && enemy.name === enemyMember?.name)
+      const metadata = enemyForMember(enemyMember)
       setSelected(metadata ?? ENEMIES[0])
       setEnemySelection(metadata ?? ENEMIES[0])
       setSelectedTargetId(null)

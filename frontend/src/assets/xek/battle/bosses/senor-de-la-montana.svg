@@ -1,0 +1,30 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Señor de la montaña">
+<rect stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" x="41" y="108" width="32" height="39" rx="7"/>
+<rect fill="#4B6DFE" x="32" y="133" width="42" height="16" rx="5"/>
+<g transform="translate(160 0) scale(-1 1)">
+<rect stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" x="41" y="108" width="32" height="39" rx="7"/>
+<rect fill="#4B6DFE" x="32" y="133" width="42" height="16" rx="5"/>
+</g>
+<path fill="#4B6DFE" d="M22 64L48 46H112L138 64L113 121H47Z"/>
+<path fill="#BAD3FF" d="M4 86L13 55L28 37L46 58L40 86Z"/>
+<path fill="#FFFFFF" d="M17 51L28 37L40 53L30 49L26 54Z"/>
+<rect stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" x="7" y="90" width="31" height="34" rx="7"/>
+<rect fill="#BAD3FF" x="4" y="105" width="37" height="25" rx="6"/>
+<path fill="none" stroke="#4B6DFE" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M15 120V129M26 120V129"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path fill="#BAD3FF" d="M4 86L13 55L28 37L46 58L40 86Z"/>
+<path fill="#FFFFFF" d="M17 51L28 37L40 53L30 49L26 54Z"/>
+<rect stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" x="7" y="90" width="31" height="34" rx="7"/>
+<rect fill="#BAD3FF" x="4" y="105" width="37" height="25" rx="6"/>
+<path fill="none" stroke="#4B6DFE" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M15 120V129M26 120V129"/>
+</g>
+<path stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" d="M40 43L63 9L75 24L94 3L121 44V70L80 108L40 70Z"/>
+<path fill="#BAD3FF" d="M47 34L63 9L75 24L94 3L115 35L94 26L85 33L66 26Z"/>
+<path fill="#FFF38C" d="M48 44L73 50L72 56L53 54Z"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path fill="#FFF38C" d="M48 44L73 50L72 56L53 54Z"/>
+</g>
+<path fill="#BAD3FF" d="M40 60L65 68L80 59L95 68L121 60L115 83L102 80L80 108L58 80L45 83Z"/>
+<path fill="#4B6DFE" d="M80 60L95 68L80 94L65 68Z"/>
+<path fill="#FF9924" d="M80 68L87 77L80 86L73 77Z"/>
+</svg>

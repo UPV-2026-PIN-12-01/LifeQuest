@@ -1,0 +1,41 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Werewolf">
+<path fill="none" stroke="#152970" stroke-linecap="round" stroke-linejoin="round" stroke-width="20" d="M61 110L48 124L55 141"/>
+<rect fill="#4B6DFE" x="33" y="135" width="31" height="13" rx="6"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path fill="none" stroke="#152970" stroke-linecap="round" stroke-linejoin="round" stroke-width="20" d="M61 110L48 124L55 141"/>
+<rect fill="#4B6DFE" x="33" y="135" width="31" height="13" rx="6"/>
+</g>
+<path fill="#FF9924" d="M47 98H113L124 121L104 117L98 127L80 113L62 127L56 117L36 121Z"/>
+<rect fill="#152970" x="34" y="52" width="92" height="59" rx="23"/>
+<path fill="#4B6DFE" d="M52 58Q5 51 9 111L17 106L12 122H40L46 77Z"/>
+<rect stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" x="8" y="105" width="35" height="25" rx="11"/>
+<path fill="#FFFFFF" d="M12 126L18 138L21 128L27 138L30 128L37 136L39 123Z"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path fill="#4B6DFE" d="M52 58Q5 51 9 111L17 106L12 122H40L46 77Z"/>
+<rect stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" x="8" y="105" width="35" height="25" rx="11"/>
+<path fill="#FFFFFF" d="M12 126L18 138L21 128L27 138L30 128L37 136L39 123Z"/>
+</g>
+<path fill="#BAD3FF" d="M42 67H118L106 94L97 88L80 106L63 88L54 94Z"/>
+<path fill="#4B6DFE" d="M39 44L31 5L65 26Z"/>
+<path fill="#BAD3FF" d="M42 18L46 34L53 27Z"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path fill="#4B6DFE" d="M39 44L31 5L65 26Z"/>
+<path fill="#BAD3FF" d="M42 18L46 34L53 27Z"/>
+</g>
+<path fill="#4B6DFE" d="M36 50Q39 23 68 20L65 11L82 18L96 7L94 21Q123 24 124 50L137 53L121 60L129 67L80 84L31 67L39 60L23 53Z"/>
+<path fill="#152970" d="M43 32L72 44L48 43Z"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path fill="#152970" d="M43 32L72 44L48 43Z"/>
+</g>
+<ellipse fill="#FFF38C" cx="59" cy="48" rx="3.8" ry="5"/>
+<g transform="translate(160 0) scale(-1 1)">
+<ellipse fill="#FFF38C" cx="59" cy="48" rx="3.8" ry="5"/>
+</g>
+<rect fill="#BAD3FF" x="54" y="54" width="52" height="27" rx="13"/>
+<rect fill="#152970" x="70" y="51" width="20" height="11" rx="5"/>
+<rect fill="#152970" x="61" y="66" width="38" height="8" rx="4"/>
+<path fill="#FFFFFF" d="M63 74L66 61L72 74Z"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path fill="#FFFFFF" d="M63 74L66 61L72 74Z"/>
+</g>
+</svg>

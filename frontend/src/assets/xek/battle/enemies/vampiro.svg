@@ -1,0 +1,36 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Vampiro">
+<path stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" d="M80 72Q23 70 8 37L24 87L6 142Q29 124 44 145Q64 125 80 149Q96 125 116 145Q131 124 154 142L136 87L152 37Q137 70 80 72Z"/>
+<path fill="#4B6DFE" d="M80 84L32 75L20 130L80 112L140 130L128 75Z"/>
+<rect fill="#152970" x="61" y="111" width="15" height="34" rx="6"/>
+<rect stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#060071" x="51" y="139" width="26" height="10" rx="5"/>
+<g transform="translate(160 0) scale(-1 1)">
+<rect fill="#152970" x="61" y="111" width="15" height="34" rx="6"/>
+<rect stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#060071" x="51" y="139" width="26" height="10" rx="5"/>
+</g>
+<rect fill="#060071" x="54" y="76" width="52" height="54" rx="8"/>
+<path fill="#FFFFFF" d="M61 79H99L80 114Z"/>
+<path fill="none" stroke="#152970" stroke-linecap="round" stroke-linejoin="round" stroke-width="13" d="M58 87L36 107"/>
+<ellipse fill="#BAD3FF" cx="34" cy="109" rx="9" ry="9"/>
+<path fill="#FF9924" d="M80 89L65 82V96Z"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path fill="none" stroke="#152970" stroke-linecap="round" stroke-linejoin="round" stroke-width="13" d="M58 87L36 107"/>
+<ellipse fill="#BAD3FF" cx="34" cy="109" rx="9" ry="9"/>
+<path fill="#FF9924" d="M80 89L65 82V96Z"/>
+</g>
+<ellipse fill="#FFF38C" cx="80" cy="89" rx="5" ry="5"/>
+<path fill="#BAD3FF" d="M40 43L14 34Q18 57 41 59Z"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path fill="#BAD3FF" d="M40 43L14 34Q18 57 41 59Z"/>
+</g>
+<rect fill="#BAD3FF" x="35" y="17" width="90" height="63" rx="21"/>
+<path stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#060071" d="M34 59Q14 2 72 9Q131 0 126 59L111 29Q96 27 80 43Q64 27 49 29Z"/>
+<ellipse fill="#152970" cx="58" cy="49" rx="3.8" ry="5"/>
+<g transform="translate(160 0) scale(-1 1)">
+<ellipse fill="#152970" cx="58" cy="49" rx="3.8" ry="5"/>
+</g>
+<path fill="none" stroke="#152970" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M60 60Q80 65 100 60"/>
+<path fill="#FFFFFF" d="M62 62L68 74L72 63Z"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path fill="#FFFFFF" d="M62 62L68 74L72 63Z"/>
+</g>
+</svg>

@@ -1,0 +1,48 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Troll del pantano">
+<rect fill="#152970" x="48" y="107" width="22" height="37" rx="8"/>
+<g transform="translate(160 0) scale(-1 1)">
+<rect fill="#152970" x="48" y="107" width="22" height="37" rx="8"/>
+</g>
+<path stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" d="M39 148a18 17 0 0 1 36 0Z"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path stroke="#829BFD" stroke-width="1.8" stroke-linejoin="round" fill="#152970" d="M39 148a18 17 0 0 1 36 0Z"/>
+</g>
+<rect fill="#4B6DFE" x="34" y="48" width="92" height="81" rx="31"/>
+<rect fill="#BAD3FF" x="13" y="64" width="32" height="70" rx="16"/>
+<rect fill="#4B6DFE" x="10" y="109" width="38" height="28" rx="12"/>
+<path fill="none" stroke="#152970" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M21 136V129M31 136V129"/>
+<g transform="translate(160 0) scale(-1 1)">
+<rect fill="#BAD3FF" x="13" y="64" width="32" height="70" rx="16"/>
+<rect fill="#4B6DFE" x="10" y="109" width="38" height="28" rx="12"/>
+<path fill="none" stroke="#152970" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M21 136V129M31 136V129"/>
+</g>
+<path fill="#152970" d="M34 107Q80 121 126 107V128L106 124L95 136L76 125L55 135L34 127Z"/>
+<path fill="#BAD3FF" d="M45 41L9 29Q15 57 43 58Z"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path fill="#BAD3FF" d="M45 41L9 29Q15 57 43 58Z"/>
+</g>
+<rect fill="#BAD3FF" x="34" y="23" width="92" height="65" rx="21"/>
+<path fill="#4B6DFE" d="M34 46Q31 19 52 19H68L58 10Q75 6 84 19Q99 7 110 13L103 20Q130 20 126 46L111 34L104 44L86 33L60 43L57 34Z"/>
+<ellipse fill="#152970" cx="58" cy="51" rx="3.8" ry="5"/>
+<g transform="translate(160 0) scale(-1 1)">
+<ellipse fill="#152970" cx="58" cy="51" rx="3.8" ry="5"/>
+</g>
+<rect fill="#4B6DFE" x="65" y="50" width="30" height="17" rx="8"/>
+<ellipse fill="#152970" cx="74" cy="59" rx="2" ry="3"/>
+<g transform="translate(160 0) scale(-1 1)">
+<ellipse fill="#152970" cx="74" cy="59" rx="2" ry="3"/>
+</g>
+<rect fill="#152970" x="51" y="71" width="58" height="5" rx="2"/>
+<path fill="#FFF38C" d="M52 74L49 58L62 74Z"/>
+<g transform="translate(160 0) scale(-1 1)">
+<path fill="#FFF38C" d="M52 74L49 58L62 74Z"/>
+</g>
+<ellipse fill="#4B6DFE" cx="44" cy="62" rx="3" ry="3"/>
+<ellipse fill="#4B6DFE" cx="50" cy="65" rx="1.8" ry="1.8"/>
+<g transform="translate(160 0) scale(-1 1)">
+<ellipse fill="#4B6DFE" cx="44" cy="62" rx="3" ry="3"/>
+<ellipse fill="#4B6DFE" cx="50" cy="65" rx="1.8" ry="1.8"/>
+</g>
+<path fill="none" stroke="#FFF38C" stroke-linecap="round" stroke-linejoin="round" stroke-width="5" d="M49 88Q80 112 111 88"/>
+<ellipse fill="#FF9924" cx="80" cy="100" rx="8" ry="8"/>
+</svg>
