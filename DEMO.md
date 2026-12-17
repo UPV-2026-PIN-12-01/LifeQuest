@@ -1,10 +1,16 @@
 # LifeQuest demo
 
-The existing Vercel frontend serves `/demo` and `/demo/home`. The two QR files in the repository root point to https://life-quest-project.vercel.app/demo. Deploy the frontend to that domain before printing the QR. No new database, Supabase user, backend deployment or runtime secrets are needed.
+The existing Vercel frontend serves `/demo` and `/demo/home`. The two QR files in the repository root point to https://life-quest-project.vercel.app/demo. Deploy the updated Spring backend and the frontend on their existing services. No new database, Supabase user or separate deployment is needed. The backend uses its existing Groq configuration.
 
 Each tab uses a local copy of the bundled Spanish demo. Refresh keeps it. **Reiniciar** restores the snapshot and **Salir** clears demo data and returns to the regular app. A normal sign-in in the same tab stays separate. Browser storage must be available. The first demo day is shifted to the date of the visit.
 
-Tasks, goals, challenges, the timer, inventory, shop and achievement catalog use local data. Rewards are illustrative. Only the first exported equipment upgrade and selected task milestones are simulated. Battles, account settings, chat, rankings and social interactions require a regular account.
+Tasks, goals, challenges, the timer, inventory, shop and achievement catalog use local data. Rewards are illustrative. Only the first exported equipment upgrade and selected task milestones are simulated. Solo monster and boss fights run in the tab using the existing enemy catalog, simplified turn rules, equipment, potions and local rewards. There is no daily cap. Monster level locks and stamina costs still apply. Group battles, duels, account settings, rankings and social interactions require a regular account.
+
+## Demo chat
+
+The escudero answers questions without account tools or database access. It can suggest tasks and challenges linked to existing pending tasks. **Crear** validates the card again and adds the item only to the current tab. **Descartar** dismisses it. Both choices work without any server request. For example, try “Propón una misión de lectura para mañana de 17:00 a 17:30” and “Sugiere un desafío para mi misión de lectura”. Sending a message calls the public POST endpoint `/api/demo/chat`, which forwards the message, up to three recent exchanges and a short summary of the demo character, tasks and challenges to Groq. Avoid personal information in demo data or prompts. Threads stay in tab storage. The server does not save conversations.
+
+Each request uses one generation capped at 1,024 tokens. Each backend instance allows four concurrent calls, 20 per rolling minute and 240 per rolling hour shared across visitors. These in-memory limits reset on restart. The endpoint consumes the existing Groq quota.
 
 ## Refreshing the public snapshot
 
@@ -25,4 +31,4 @@ node demo-export.mjs
 npm.cmd run build
 ```
 
-With Vite running on port 5173, run `npm.cmd run test:e2e -- test/demo`. The test uses two tabs and checks task completion, purchases, reset, isolation and preservation of an existing login. Adjust the expected character and task names if changing templates.
+With Vite running on port 5173, run `npm.cmd run test:e2e -- test/demo`. The tests check task completion, purchases, reset, isolation, solo battles, mocked AI requests and preservation of an existing login. Adjust the expected character and task names if changing templates.

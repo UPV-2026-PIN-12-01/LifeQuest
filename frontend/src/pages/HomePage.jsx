@@ -1,6 +1,6 @@
 import { isDemo } from '../services/demoMode.js'
 import { useState } from 'react'
-import { Link, useOutletContext } from 'react-router-dom'
+import { Link, useLocation, useOutletContext } from 'react-router-dom'
 import HomeLiveAgenda from '../components/xek/HomeLiveAgenda.jsx'
 import HomeMonthCalendar from '../components/home/HomeMonthCalendar.jsx'
 import HomeWeekCalendar from '../components/home/HomeWeekCalendar.jsx'
@@ -30,7 +30,8 @@ export default function HomePage() {
   const { player, refreshPlayer } = useOutletContext()
   const [form, setForm] = useState(null)
   const [fabOpen, setFabOpen] = useState(false)
-  const [selectedIso, setSelectedIso] = useState(() => toIsoDate(new Date()))
+  const { state } = useLocation()
+  const [selectedIso, setSelectedIso] = useState(() => isDemo && state?.demoDate ? state.demoDate : toIsoDate(new Date()))
   const [calendarView, setCalendarView] = useState(isDemo ? 'day' : 'month')
   const [markedIsos, setMarkedIsos] = useState([])
   const selectedWeekStart = startOfWeek(parseHomeIso(selectedIso))

@@ -10,7 +10,7 @@ import { getActiveBattles } from '../services/battle.js'
 import useDuelNotifications from '../hooks/useDuelNotifications.js'
 import DuelToasts from './DuelToasts.jsx'
 
-const demoPages = new Set(['/home', '/focus', '/character', '/character/inventory', '/character/shop',
+const demoPages = new Set(['/battle', '/battle/shop', '/chat', '/guide', '/home', '/focus', '/character', '/character/inventory', '/character/shop',
   '/achievements', '/goals', '/challenges', '/dashboard'])
 
 const EMPTY_PLAYER = {
@@ -92,7 +92,6 @@ export default function AuthenticatedLayout() {
 
   useEffect(() => {
     let cancelled = false
-    if (isDemo) return
     const refreshBattleAlert = async () => {
       try {
         const battles = await getActiveBattles()
@@ -124,7 +123,7 @@ export default function AuthenticatedLayout() {
       <div className="phone-app">
         {isDemo && (
           <div className="flex shrink-0 items-center gap-4 bg-slate-950 px-4 py-2 text-xs text-white">
-            <strong className="mr-auto text-amber-300">DEMO · Solo esta pestaña</strong>
+            <strong className="mr-auto text-amber-300">{pathname === '/chat' ? 'Demo · Groq recibe el chat, las tareas y los desafíos' : 'DEMO · Solo esta pestaña'}</strong>
             <button onClick={() => { resetDemo(); window.location.replace('/demo') }}>Reiniciar</button>
             <a href="/" onClick={resetDemo}>Salir</a>
           </div>
@@ -133,7 +132,7 @@ export default function AuthenticatedLayout() {
           {isDemo && !demoPages.has(pathname) ? (
             <section className="flex h-full flex-col items-center justify-center gap-4 bg-slate-950 px-8 text-center text-white">
               <h2 className="text-xl font-bold">Disponible con una cuenta</h2>
-              <p>En la demo puedes completar tareas, probar el temporizador y equipar a tu personaje.</p>
+              <p>Prueba el combate individual o consulta a tu escudero en el chat.</p>
               <button className="rounded-full bg-amber-300 px-5 py-3 text-slate-950" onClick={() => navigate('/home')}>Volver al inicio</button>
               <a href="/login" onClick={resetDemo}>Entrar o registrarme</a>
             </section>

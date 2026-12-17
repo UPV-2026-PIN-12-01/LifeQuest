@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { isDemo } from '../services/demoMode.js'
 import ReactMarkdown from 'react-markdown'
 import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import { confirmChatProposal, discardChatProposal, listChatThreads, loadChatThread, sendChatMessage } from '../services/chat.js'
@@ -68,6 +69,7 @@ function ProposalCard({ proposal, busy, onConfirm, onDiscard }) {
       <h3>{proposal.title}</h3>
       {proposal.whenLabel ? <p className="meta">{proposal.whenLabel}</p> : null}
       {proposal.why ? <p className="why">{proposal.why}</p> : null}
+      {isDemo && proposal.status === 'pending' && <small>Solo en esta demo</small>}
       {proposal.status === 'pending' && (
         <div className="guide-actions">
           <button className="guide-btn-primary" type="button" disabled={busy} onClick={() => onConfirm(proposal.id)}>Crear</button>
@@ -78,7 +80,8 @@ function ProposalCard({ proposal, busy, onConfirm, onDiscard }) {
         <p className="guide-done-label">
           Creada
           {' · '}
-          <Link to={kind === 'challenge' ? '/challenges' : '/home'}>
+          <Link to={kind === 'challenge' ? '/challenges' : '/home'}
+            state={isDemo && kind === 'task' ? { demoDate: proposal.draft?.date } : undefined}>
             {kind === 'challenge' ? 'Ver desafíos' : 'Ver misiones'}
           </Link>
         </p>
@@ -92,6 +95,7 @@ function MarkdownText({ text }) {
   return (
     <div className="guide-markdown">
       <ReactMarkdown
+        disallowedElements={isDemo ? ['img'] : undefined}
         components={{
           a: ({ href, children }) => (
             <a href={href} target="_blank" rel="noreferrer">{children}</a>
@@ -105,6 +109,8 @@ function MarkdownText({ text }) {
 }
 
 function chatErrorText(error) {
+  if (isDemo && error?.status === 429) return 'Se alcanzó el límite de la demo. Inténtalo más tarde.'
+  if (isDemo && error?.status === 404) return 'El chat de la demo aún no está disponible.'
   if (error?.status === 0) return 'No hay conexión. Inténtalo de nuevo.'
   if (error?.message === 'message must be at most 2000 characters') {
     return 'El mensaje puede tener como máximo 2000 caracteres.'
@@ -416,7 +422,7 @@ export default function GuidePage() {
           maxLength={MAX_MESSAGE_LENGTH}
           disabled={pending || threadLoading || !thread}
           onChange={(event) => setDraft(event.target.value)}
-          placeholder="Pregunta a tu escudero..."
+          placeholder={isDemo ? 'Evita datos personales' : 'Pregunta a tu escudero...'}
           aria-label="Pregunta a tu escudero"
         />
         <img className="xek-chat-mic" alt="" src={micArt} />

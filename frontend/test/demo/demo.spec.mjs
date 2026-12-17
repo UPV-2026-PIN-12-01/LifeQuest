@@ -29,7 +29,7 @@ test('QR demo isolates visitors, preserves sign-in and never calls the server AP
   expect(await state(other)).toEqual(initial)
   await page.goto('/demo/character')
   await expect(page.getByText('Guerrero de la rutina').first()).toBeVisible()
-  await page.goto('/demo/chat')
+  await page.goto('/demo/friends')
   await expect(page.getByText('Disponible con una cuenta')).toBeVisible()
   await page.getByRole('button', { name: 'Reiniciar' }).click()
   await expect(page.getByText('Feria de proyectos', { exact: true }).first()).toBeVisible()

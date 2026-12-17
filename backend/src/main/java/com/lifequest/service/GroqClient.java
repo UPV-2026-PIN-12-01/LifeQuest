@@ -56,7 +56,7 @@ public class GroqClient {
 		boolean sawTool = false;
 		int emptyNudges = 0;
 		for (int round = 0; round < MAX_ROUNDS; round++) {
-			JsonNode response = complete(messages, tools);
+			JsonNode response = complete(messages, tools, false);
 			JsonNode choice = choice(response);
 			JsonNode message = choice.path("message");
 			if (message.isMissingNode() || message.isNull()) {
@@ -97,11 +97,39 @@ public class GroqClient {
 		throw new ChatUnavailableException();
 	}
 
-	private JsonNode complete(List<Map<String, Object>> messages, List<Map<String, Object>> tools) {
+	// One bounded generation, without account tools, retries or database access.
+	public record DemoReply(String reply, List<JsonNode> proposals) {}
+
+	public DemoReply demoReply(String system, List<Turn> history, String message) {
+		if (isBlank(properties.apiKey()) || isBlank(properties.model()) || isBlank(properties.url())) {
+			throw new ChatUnavailableException();
+		}
+		JsonNode response = complete(messages(system, history, message), List.of(), true);
+		String reply = text(choice(response).path("message").path("content"));
+		if (reply.isBlank()) throw new ChatUnavailableException();
+		try {
+			JsonNode result = jsonMapper.readTree(reply);
+			String answer = text(result.path("reply"));
+			if (answer.isBlank()) throw new ChatUnavailableException();
+			List<JsonNode> proposals = new ArrayList<>();
+			if (result.path("proposals").isArray()) {
+				for (JsonNode proposal : result.path("proposals")) {
+					if (proposal.isObject()) proposals.add(proposal);
+					if (proposals.size() == 3) break;
+				}
+			}
+			return new DemoReply(answer, proposals);
+		} catch (tools.jackson.core.JacksonException ex) {
+			throw new ChatUnavailableException();
+		}
+	}
+
+	private JsonNode complete(List<Map<String, Object>> messages, List<Map<String, Object>> tools, boolean demo) {
 		Map<String, Object> body = new LinkedHashMap<>();
 		body.put("model", properties.model());
 		body.put("messages", messages);
-		body.put("max_tokens", MAX_TOKENS);
+		body.put("max_tokens", demo ? 1024 : MAX_TOKENS);
+		if (demo) body.put("response_format", Map.of("type", "json_object"));
 		body.put("temperature", TEMPERATURE);
 		body.put("reasoning_effort", "low");
 		if (tools != null && !tools.isEmpty()) {

@@ -19,7 +19,7 @@ export async function getJson(url, { cacheKey = url } = {}) {
 export async function requestJson(url, { method = 'GET', body } = {}) {
   if (isDemo) {
     const { demoRequest } = await import('./demoApi.js')
-    const result = demoRequest(url, method, body)
+    const result = await demoRequest(url, method, body, apiUrl('/api/demo/chat'))
     if (method !== 'GET') {
       invalidateAfterMutation(url)
       invalidateCachedData('/api/players/me/achievements', '/api/players/me/challenges')

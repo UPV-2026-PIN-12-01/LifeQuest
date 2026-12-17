@@ -1,4 +1,6 @@
 import template from './demo.json'
+import { demoChat, settleDemoProposal } from './demoChat.js'
+import { demoBattle } from './demoBattle.js'
 import { demoKey } from './demoMode.js'
 import { addDays, toIsoDate } from '../utils/week.js'
 import { XP_BY_PRIORITY, taskDurationMultiplier } from '../utils/taskOptions.js'
@@ -19,14 +21,30 @@ function newCopy() {
   }
   for (const challenge of state.challenges) challenge.createdAt = shift(challenge.createdAt)
   state.nextId = 10000
+  state.battles = []
   state.createdThisWeek = state.goals.length
   return state
 }
 
-// A demo never submits credentials or falls through to the real API.
-export function demoRequest(url, method, body) {
+// Chat uses a separate anonymous endpoint. All other demo data stays in this tab.
+export function demoRequest(url, method, body, chatEndpoint) {
   const saved = sessionStorage.getItem(demoKey)
   const state = saved ? JSON.parse(saved) : newCopy()
+  if (url.startsWith('/api/chat/')) {
+    if (!state.copyId) {
+      state.copyId = crypto.randomUUID()
+      sessionStorage.setItem(demoKey, JSON.stringify(state))
+    }
+    const match = url.match(/^\/api\/chat\/proposals\/([^/]+)\/(confirm|discard)$/)
+    if (method === 'POST' && match) {
+      const card = settleDemoProposal(state, match[1], match[2], (path, draft) =>
+        dispatch(state, path, null, 'POST', draft))
+      // Commit the item and its card status together, even across a reload.
+      sessionStorage.setItem(demoKey, JSON.stringify(state))
+      return card
+    }
+    return demoChat(url, body, state, chatEndpoint)
+  }
   const { pathname, searchParams } = new URL(url, location.origin)
   const path = pathname.replace(/^\/api\/players\/me(?=\/|$)/, '')
   const result = dispatch(state, path, searchParams, method, body)
@@ -48,13 +66,14 @@ function reward(state, xp, gold) {
 
 function dispatch(state, path, params, method, body) {
   const { stats, quests, tasks, challenges } = state
+  if (path.startsWith('/api/battle/')) return demoBattle(state, path, body, reward)
   switch (path) {
     case '': return {
       ...stats, xp: stats.xpCurrent, xpForNextLevel: 2 * stats.level + 11,
       dayStreak: state.dayStreak, taskStreak: state.taskStreak,
       xpAccBoost: state.xpAccBoost, playerClass: stats.playerClassLabel,
     }
-    case '/api/character/stats': return stats
+    case '/api/character/stats': return { ...stats, userId: 1 }
     case '/api/character/pomodoro-stats': return [] // Timer totals already live in tab storage.
     case '/api/character/pomodoro-xp':
       reward(state, body.completedRounds * 5, 0)

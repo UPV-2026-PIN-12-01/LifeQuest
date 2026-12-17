@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useOutletContext, useSearchParams } from 'react-router-dom'
+import { demoKey, isDemo } from '../services/demoMode.js'
 import { ENEMIES, getEnemyStatsAtLevel } from '../data'
 import { getJson } from '../services/http'
 import { clearCachedData, invalidateCachedData } from '../services/dataCache.js'
@@ -29,6 +30,7 @@ const ACTIVE_BATTLE_KEY = 'lifequest.active-battle'
 const PENDING_REWARD_KEY = 'lifequest.pending-battle-reward'
 
 function sessionKey(baseKey, userId) {
+  if (isDemo) return demoKey + '.' + baseKey
   return userId == null ? null : `${baseKey}:${userId}`
 }
 
@@ -561,7 +563,8 @@ export default function Battle() {
     }
     if (data?.finished) {
       writeSessionValue(activeBattleKey, null)
-      writeSessionValue(pendingRewardKey, data.winnerParty ? persisted : null)
+      const pending = isDemo ? data.winnerParty === 'PARTY_A' : data.winnerParty
+      writeSessionValue(pendingRewardKey, pending ? persisted : null)
     } else {
       writeSessionValue(activeBattleKey, persisted)
     }
@@ -855,11 +858,11 @@ export default function Battle() {
             )}
           </span>
         </div>
-        <div className="xek-duel-id" aria-label={`ID de batalla ${battle.battleId}`}>
+        {!isDemo && <div className="xek-duel-id" aria-label={`ID de batalla ${battle.battleId}`}>
           <span>ID de batalla</span>
           <code>{battle.battleId}</code>
           <small>Compártelo para que otros puedan solicitar unirse.</small>
-        </div>
+        </div>}
 
         <section className="xek-duel-arena">
           {shownFoe && <ArenaStats member={shownFoe} side="rival" />}
@@ -1036,7 +1039,7 @@ export default function Battle() {
                   {isWon ? '¡Victoria!' : 'Derrota'}
                 </h2>
                 <p>
-                  {isWon ? 'El servidor ha confirmado la victoria.' : 'El servidor ha confirmado el resultado del combate.'}
+                  {isDemo ? 'Combate individual de la demo.' : isWon ? 'El servidor ha confirmado la victoria.' : 'El servidor ha confirmado el resultado del combate.'}
                 </p>
                 {isWon && (
                   <div className="xek-battle-reward-preview">
@@ -1091,9 +1094,9 @@ export default function Battle() {
         onClick={() => setBattlesOpen(true)}>
         <span className="xek-arena-group-icon"><img alt="" src={imgCastleTurret} /></span>
         <span className="xek-arena-group-text">
-          <b>Batallas en grupo</b>
+          <b>{isDemo ? 'Mis combates' : 'Batallas en grupo'}</b>
           <small>
-            {activeBattles.length === 0
+            {isDemo ? 'Combates individuales en esta pestaña' : activeBattles.length === 0
               ? 'Únete a la batalla de un amigo con su ID'
               : activeBattles.length === 1
                 ? 'Tienes 1 combate activo · Reanudar o unirte'
@@ -1129,8 +1132,8 @@ export default function Battle() {
         <SheetOverlay titleId="arena-battles-title" sheetClassName="is-arena-battles" onClose={() => setBattlesOpen(false)}>
           <header className="xek-sheet-head">
             <div>
-              <h2 id="arena-battles-title">Batallas en grupo</h2>
-              <p className="xek-sheet-sub">Reanuda tus combates o únete al de un amigo</p>
+              <h2 id="arena-battles-title">{isDemo ? 'Mis combates' : 'Batallas en grupo'}</h2>
+              <p className="xek-sheet-sub">{isDemo ? 'Reanuda tus combates individuales' : 'Reanuda tus combates o únete al de un amigo'}</p>
             </div>
             <button type="button" className="xek-sheet-close" onClick={() => setBattlesOpen(false)} aria-label="Cerrar">×</button>
           </header>
@@ -1163,7 +1166,7 @@ export default function Battle() {
                 })}
               </div>
             )}
-            <form className="xek-arena-join"
+            {!isDemo && <form className="xek-arena-join"
               onSubmit={(event) => {
                 event.preventDefault()
                 const parsedId = Number(joinId)
@@ -1188,7 +1191,7 @@ export default function Battle() {
                 Solicitar unirse
               </button>
               {joinRequestNotice && <p role="status" className="xek-arena-notice">{joinRequestNotice}</p>}
-            </form>
+            </form>}
           </div>
         </SheetOverlay>
       )}
