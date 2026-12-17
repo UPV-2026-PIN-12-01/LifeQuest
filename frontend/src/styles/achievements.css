@@ -19,7 +19,6 @@
   border-radius: 18px;
   font-size: 26px;
 }
-.achievement-icon img, .achievement-modal-icon img { width: 32px; }
 .achievement-claim-icon {
   position: absolute;
   right: -5px;

@@ -1,9 +1,21 @@
 import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { claimAchievement, getAchievements } from '../services/achievements.js'
-import imgTrophy from '../assets/xek/perfil/trophy.svg'
+import { achievementIcon } from '../utils/achievementIcon.js'
 import ProfilePanel from '../components/character/ProfilePanel.jsx'
 import '../styles/achievements.css'
+
+const statusLabels = {
+  pending: 'Recompensa disponible',
+  claimed: 'Recompensa reclamada',
+  progressing: 'En progreso',
+  locked: 'Bloqueado',
+}
+
+function achievementStatus(item) {
+  if (item.unlocked) return item.rewardClaimed ? 'claimed' : 'pending'
+  return item.progress > 0 ? 'progressing' : 'locked'
+}
 
 export default function AchievementsPage() {
   const { refreshPlayer, notifyReward } = useOutletContext() ?? {}
@@ -63,10 +75,10 @@ export default function AchievementsPage() {
     }
   }
 
-  const unlockedCount = achievements.filter((achievement) => achievement.unlocked).length
-
-  const claimable = achievements.filter(item => item.unlocked && !item.rewardClaimed)
-  const listed = [...claimable, ...achievements.filter(item => !item.unlocked || item.rewardClaimed)]
+  const groups = { pending: [], claimed: [], progressing: [], locked: [] }
+  for (const item of achievements) groups[achievementStatus(item)].push(item)
+  const unlockedCount = groups.pending.length + groups.claimed.length
+  const listed = [...groups.pending, ...groups.claimed, ...groups.progressing, ...groups.locked]
 
   return (
     <ProfilePanel section="logros">
@@ -78,7 +90,7 @@ export default function AchievementsPage() {
           </div>
           <div>
             <p>Por reclamar</p>
-            <strong>{claimable.length}</strong>
+            <strong>{groups.pending.length}</strong>
           </div>
         </div>
       )}
@@ -115,21 +127,15 @@ export default function AchievementsPage() {
                 <span
                   className="achievement-icon"
                   role="img"
-                  aria-label={!achievement.unlocked ? 'Bloqueado' : achievement.rewardClaimed ? 'Desbloqueado' : 'Recompensa reclamable'}
+                  aria-label={!achievement.unlocked ? statusLabels[achievementStatus(achievement)] : achievement.rewardClaimed ? 'Desbloqueado' : 'Recompensa reclamable'}
                 >
-                  {achievement.unlocked
-                    ? <img className="achievement-trophy-icon" src={imgTrophy} alt="" />
-                    : <span className="achievement-lock-icon" aria-hidden="true">{achievement.icon || '🔒'}</span>}
+                  <span aria-hidden="true">{achievementIcon(achievement)}</span>
                   {achievement.unlocked && !achievement.rewardClaimed && <span className="achievement-claim-icon">★</span>}
                 </span>
                 <span className="achievement-card-content">
                   <strong>{achievement.name}</strong>
                   <span className={`achievement-status${achievement.unlocked ? '' : ' is-locked'}`}>
-                    {!achievement.unlocked
-                      ? 'Bloqueado'
-                      : achievement.rewardClaimed
-                        ? 'Recompensa reclamada'
-                        : 'Recompensa disponible'}
+                    {statusLabels[achievementStatus(achievement)]}
                   </span>
                   <progress aria-label={achievement.name} max={achievement.target || 1} value={achievement.progress ?? 0} />
                   <span className="achievement-progress">
@@ -173,13 +179,13 @@ export default function AchievementsPage() {
               ×
             </button>
             <span className="achievement-modal-icon" aria-hidden="true">
-              {selected.unlocked ? <img src={imgTrophy} alt="" /> : '🔒'}
+              {achievementIcon(selected)}
             </span>
             <h2>{selected.name}</h2>
             <p>{selected.description}</p>
             <p>Progreso: {selected.progress} / {selected.target} {selected.unit}</p>
             <p>Recompensa: +{selected.xpReward} XP · +{selected.goldReward} oro</p>
-            {!selected.unlocked ? <p>Este logro todavía está bloqueado.</p> : null}
+            {!selected.unlocked ? <p>{statusLabels[achievementStatus(selected)]}</p> : null}
             {selected.rewardClaimed ? (
               <p className="achievement-claimed">Recompensa reclamada</p>
             ) : null}

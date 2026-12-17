@@ -1,11 +1,18 @@
 import { test, expect } from '@playwright/test'
-import { openAs, signupAndLogin } from '../helpers/e2eAuth.mjs'
+import { openAs } from '../helpers/e2eAuth.mjs'
 
 test('achievements distinguish locked, claimable and claimed rewards', async ({ page }) => {
-  const { session } = await signupAndLogin()
+  const session = { access_token: 'test' }
+  await page.route('**/api/**', route => {
+    const path = new URL(route.request().url()).pathname
+    return route.fulfill({ json: path === '/api/players/me' ? { level: 1, gold: 20 } : [] })
+  })
   let achievements = [
+    { id: 104, name: 'Nivel avanzado', progress: 0, target: 60, unit: 'nivel',
+      xpReward: 50, goldReward: 5, unlocked: false, rewardClaimed: false },
     {
       id: 101,
+      icon: '🔥',
       name: 'Racha constante',
       description: 'Completa varias tareas.',
       progress: 5,
@@ -18,6 +25,7 @@ test('achievements distinguish locked, claimable and claimed rewards', async ({ 
     },
     {
       id: 102,
+      icon: '🎯',
       name: 'Meta futura',
       description: 'Completa más tareas.',
       progress: 2,
@@ -30,6 +38,7 @@ test('achievements distinguish locked, claimable and claimed rewards', async ({ 
     },
     {
       id: 103,
+      icon: '👣',
       name: 'Primer paso',
       description: 'Ya recibiste esta recompensa.',
       progress: 1,
@@ -59,20 +68,26 @@ test('achievements distinguish locked, claimable and claimed rewards', async ({ 
 
   await openAs(page, session, '/achievements')
   const claimable = page.locator('.achievement-card').filter({ hasText: 'Racha constante' })
-  const locked = page.locator('.achievement-card').filter({ hasText: 'Meta futura' })
+  const progressing = page.locator('.achievement-card').filter({ hasText: 'Meta futura' })
   const claimed = page.locator('.achievement-card').filter({ hasText: 'Primer paso' })
 
   await expect(page.getByRole('heading', { name: 'Logros', level: 1 })).toBeVisible()
   await expect(claimable.getByRole('img', { name: 'Recompensa reclamable' })).toBeVisible()
-  await expect(claimable.locator('.achievement-trophy-icon')).toBeVisible()
+  const statuses = page.locator('.achievement-status')
+  await expect(statuses).toHaveText(['Recompensa disponible', 'Recompensa reclamada', 'En progreso', 'Bloqueado'])
+  await expect(page.getByRole('img', { name: 'Bloqueado', exact: true })).toHaveText('🚀')
+  await expect(claimable.locator('.achievement-icon')).toContainText('🔥')
+  await claimable.getByRole('button', { name: 'Ver logro Racha constante' }).click()
+  await expect(page.locator('.achievement-modal-icon')).toHaveText('🔥')
+  await page.getByRole('button', { name: 'Cerrar detalle' }).click()
   await expect(claimable.locator('.achievement-claim-icon')).toBeVisible()
   await expect(claimable.getByRole('button', { name: 'Reclamar logro' })).toBeVisible()
-  await expect(locked.getByRole('img', { name: 'Bloqueado' })).toBeVisible()
-  await expect(locked.locator('.achievement-lock-icon')).toBeVisible()
-  await expect(locked.getByRole('button', { name: 'Reclamar logro' })).toHaveCount(0)
+  await expect(progressing.getByRole('img', { name: 'En progreso' })).toBeVisible()
+  await expect(progressing.locator('.achievement-icon')).toHaveText('🎯')
+  await expect(progressing.getByRole('button', { name: 'Reclamar logro' })).toHaveCount(0)
   await expect(claimed.getByText('Recompensa reclamada')).toBeVisible()
   await expect(claimed.getByRole('img', { name: 'Desbloqueado' })).toBeVisible()
-  await expect(claimed.locator('.achievement-trophy-icon')).toBeVisible()
+  await expect(claimed.locator('.achievement-icon')).toHaveText('👣')
   await expect(claimed.locator('.achievement-claim-icon')).toHaveCount(0)
   await expect(claimed.getByRole('button', { name: 'Reclamar logro' })).toHaveCount(0)
 
@@ -80,6 +95,8 @@ test('achievements distinguish locked, claimable and claimed rewards', async ({ 
   const rewardToast = page.getByRole('status').filter({ hasText: '¡Recompensa reclamada!' })
   await expect(rewardToast).toBeVisible()
   await expect(rewardToast.getByText('+75 XP · +20 oro')).toBeVisible()
+  await expect(statuses).toHaveText(['Recompensa reclamada', 'Recompensa reclamada', 'En progreso', 'Bloqueado'])
+  await expect(claimable.locator('.achievement-icon')).toHaveText('🔥')
   await expect(claimable.getByText('Recompensa reclamada')).toBeVisible()
   await expect(claimable.getByRole('img', { name: 'Desbloqueado' })).toBeVisible()
   await expect(claimable.locator('.achievement-claim-icon')).toHaveCount(0)
