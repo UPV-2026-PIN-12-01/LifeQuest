@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
+import { useOutletContext, useSearchParams } from 'react-router-dom'
 import { ENEMIES, getEnemyStatsAtLevel } from '../data'
 import imgGoblin from '../assets/xek/battle/goblin.svg'
 import imgEsqueleto from '../assets/xek/battle/esqueleto.svg'
@@ -22,11 +22,9 @@ import {
   joinBattle,
   requestBattleJoin,
 } from '../services/battle.js'
-import imgUsers from '../assets/xek/battle/users.svg'
 import imgCastleTurret from '../assets/xek/battle/castle-turret.svg'
 import imgHeartWhite from '../assets/xek/battle/heart.svg'
 import imgHeartNavy from '../assets/xek/battle/heart3.svg'
-import imgStorefront from '../assets/xek/perfil/storefront.svg'
 import XekHeather from '../components/xek/XekHeather.jsx'
 import '../styles/xek-battle.css'
 import '../styles/xek-duel.css'
@@ -158,10 +156,10 @@ const ENEMY_STATS = [
   { key: 'stamina', label: 'Estamina' },
 ]
 
-function ArenaStatBar({ label, value, max, wide = false, tone = '' }) {
+function ArenaStatBar({ label, value, max, tone = '' }) {
   const percent = Math.max(4, Math.min(100, Math.round((Number(value) / Math.max(1, max)) * 100)))
   return (
-    <div className={`xek-arena-stat${wide ? ' is-wide' : ''}${tone ? ` is-${tone}` : ''}`}>
+    <div className={`xek-arena-stat${tone ? ` is-${tone}` : ''}`}>
       <div className="xek-arena-stat-label"><span>{label}</span><span>{value}</span></div>
       <div className="xek-arena-stat-track"><span style={{ width: `${percent}%` }} /></div>
     </div>
@@ -371,7 +369,6 @@ export default function Battle() {
     : null
   const enemyMeta = enemySelection ?? selected
   const playerLevel = Math.max(1, Math.trunc(Number(stats?.level ?? player?.level) || 1))
-  const playerBody = classBody(playerClassName(stats?.playerClass ?? player?.playerClass))
 
   useEffect(() => {
     let cancelled = false
@@ -1098,14 +1095,6 @@ export default function Battle() {
     )
   }
 
-  const playerStats = [
-    { key: 'hp', label: 'Vida', value: Number(stats?.hp) || 0, wide: true },
-    { key: 'wisdom', label: 'Inteligencia', value: Number(stats?.wisdom) || 0 },
-    { key: 'speed', label: 'Velocidad', value: Number(stats?.speed) || 0 },
-    { key: 'strength', label: 'Fuerza', value: Number(stats?.strength) || 0 },
-    { key: 'stamina', label: 'Estamina', value: Number(stats?.stamina) || 0 },
-  ]
-  const playerStatMax = Math.max(1, ...playerStats.map((stat) => stat.value))
   const bosses = ENEMIES.filter((enemy) => enemy.kind === 'boss')
   const monsters = ENEMIES.filter((enemy) => enemy.kind === 'monster')
   const fightEnemy = (enemy) => {
@@ -1124,27 +1113,6 @@ export default function Battle() {
           />
         </div>
       </div>
-
-      <section className="xek-arena-hero" aria-label="Tu personaje">
-        <Link to="/friends" className="xek-arena-tile is-left" aria-label="Amigos">
-          <img alt="" src={imgUsers} />
-        </Link>
-        <Link to="/character?shop=1" className="xek-arena-tile is-right" aria-label="Mercado">
-          <img alt="" src={imgStorefront} />
-        </Link>
-        <div className="xek-arena-body">
-          <img alt="" src={playerBody.src} style={{ '--head-x': playerBody.headX }} />
-        </div>
-        <div className="xek-arena-stats">
-          <div className='base-stats'>
-            Estadísticas base
-          </div>
-          {playerStats.map((stat) => (
-            <ArenaStatBar key={stat.key} label={stat.label} value={stat.value} max={playerStatMax}
-              wide={stat.wide} />
-          ))}
-        </div>
-      </section>
 
       {error && <p role="alert" className="xek-arena-alert">{error}</p>}
       {claimNotice && <p role="status" className="xek-arena-notice">{claimNotice}</p>}

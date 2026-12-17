@@ -162,64 +162,6 @@
   background: var(--arena-blue);
 }
 
-/* Character card: friends + group battles tiles, class art and stats. */
-.xek-arena-hero {
-  position: relative;
-  margin: 40px 16px 0;
-}
-
-.xek-arena-tile {
-  position: absolute;
-  top: 0;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 51px;
-  height: 46px;
-  padding: 0;
-  border: 0;
-  border-radius: 13px;
-  background: var(--arena-sky);
-  cursor: pointer;
-}
-
-.xek-arena-tile.is-left {
-  left: 0;
-}
-
-.xek-arena-tile.is-right {
-  right: 0;
-}
-
-.xek-arena-tile img {
-  width: 32px;
-  height: 32px;
-}
-
-.xek-arena-body {
-  position: relative;
-  height: 306px;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.xek-arena-body img {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  height: 100%;
-  width: auto;
-  max-width: none;
-  transform: translateX(calc(-1 * var(--head-x, 0.5) * 100%));
-}
-
-.xek-arena-stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px 16px;
-  margin-top: 36px;
-}
-
 .xek-arena-stat.is-wide {
   grid-column: 1 / -1;
 }
