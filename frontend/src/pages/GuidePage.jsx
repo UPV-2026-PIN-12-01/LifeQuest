@@ -13,6 +13,11 @@ import '../styles/guide.css'
 import '../styles/xek-chat.css'
 
 const MAX_MESSAGE_LENGTH = 2000
+const STARTER_QUESTIONS = [
+  '¿Qué misión debería hacer primero hoy?',
+  '¿Cómo puedo organizar mi semana?',
+  '¿Qué desafío me propones para subir de nivel?',
+]
 const GREETING = 'Dime qué quieres revisar. Puedo mirar tu semana, tus misiones de hoy y tus desafíos activos.'
 
 function newThread(id) {
@@ -269,9 +274,7 @@ export default function GuidePage() {
     }
   }
 
-  async function sendMessage(event) {
-    event.preventDefault()
-    const text = draft.trim()
+  async function sendMessage(text) {
     if (!text || pending || !thread || threadLoading) return
     const sentFrom = thread.id
     const serverThreadId = thread.local ? undefined : thread.id
@@ -361,17 +364,26 @@ export default function GuidePage() {
         >
           <img alt="" src={historialArt} />
         </button>
-        {showEmpty && (
-          <>
-            <div className="xek-chat-empty-icon" aria-hidden="true">
-              <img alt="" src={iconoArt} />
-            </div>
-            <p className="xek-chat-empty-title">Consulta con<br />tu escudero</p>
-            {isDemo && <p className="xek-chat-demo-note">Groq recibe tus mensajes y un resumen de tus tareas, desafíos y personaje.</p>}
-          </>
-        )}
         </div>
       </div>
+      {showEmpty && (
+        <div className="xek-chat-empty">
+          <div className="xek-chat-empty-icon" aria-hidden="true">
+            <img alt="" src={iconoArt} />
+          </div>
+          <p className="xek-chat-empty-title">Consulta con<br />tu escudero</p>
+          {!draft.trim() && (
+            <div className="xek-chat-questions" role="group" aria-label="Preguntas sugeridas">
+              {STARTER_QUESTIONS.map((question) => (
+                <button type="button" key={question} disabled={!thread} onClick={() => sendMessage(question)}>
+                  {question}
+                </button>
+              ))}
+            </div>
+          )}
+          {isDemo && <p className="xek-chat-demo-note">Groq recibe tus mensajes y un resumen de tus tareas, desafíos y personaje.</p>}
+        </div>
+      )}
       {/* Messages, composer and history live outside the scaled artboard so they
           follow the real screen height and never slip under the tab bar. */}
       {!showEmpty && (
@@ -407,7 +419,10 @@ export default function GuidePage() {
           )}
         </div>
       )}
-      <form className="xek-chat-composer" onSubmit={sendMessage}>
+      <form className="xek-chat-composer" onSubmit={(event) => {
+        event.preventDefault()
+        sendMessage(draft.trim())
+      }}>
         <button
           className="xek-chat-add"
           type="button"

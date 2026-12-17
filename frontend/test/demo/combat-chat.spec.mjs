@@ -56,6 +56,21 @@ test('AI uses anonymous demo endpoint and isolated thread history', async ({ pag
   expect((await state(page))?.threads).toBeUndefined()
 })
 
+test('starter questions send directly and return in a new chat', async ({ page }) => {
+  await page.route('**/api/demo/chat', route => route.fulfill({ json: { reply: 'Vamos allá' } }))
+  await page.goto('/demo/chat')
+  const questions = page.getByRole('group', { name: 'Preguntas sugeridas' }).getByRole('button')
+  for (let index = 0; index < 3; index++) {
+    await expect(questions).toHaveCount(3)
+    const question = await questions.nth(index).innerText()
+    await questions.nth(index).click()
+    await expect(page.locator('.guide-bubble.user')).toHaveText(question)
+    await expect(page.locator('.guide-bubble.assistant')).toHaveText('Vamos allá')
+    await expect(questions).toHaveCount(0)
+    await page.getByRole('button', { name: 'Nuevo chat', exact: true }).click()
+  }
+})
+
 test('AI cards create and discard locally and open the proposed calendar date', async ({ page }) => {
   const calls = []
   await page.goto('/demo/chat')
