@@ -488,7 +488,6 @@
 
 /* Daily bosses: blue cards with the art on the left and stats on the right. */
 .xek-arena-monsters {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   display: grid;
   gap: 20px;
 }
@@ -703,20 +702,6 @@
 
 .xek-arena-join .xek-arena-notice {
   margin: 12px 0 0;
-}
-
-@media (min-width: 760px) {
-  .xek-arena {
-    --phone-width: min(46cqw, 480px);
-    display: grid;
-    grid-template-columns: var(--phone-width) minmax(0, 1fr);
-    align-content: start;
-    align-items: center;
-  }
-  .xek-arena-group { grid-area: 1 / 2; }
-  .xek-arena > :is(.xek-arena-alert, .xek-arena-notice) { grid-column: 1 / -1; }
-  .xek-arena-section { align-self: start; min-width: 0; }
-  .xek-arena-section:has(.xek-arena-monsters) { grid-column: 2; }
 }
 
 @media (max-width: 360px) {

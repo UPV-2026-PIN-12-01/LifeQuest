@@ -126,7 +126,7 @@ export default function CharacterOverviewView({
       </section>
 
       <section
-        className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+        className="grid grid-cols-1 gap-3"
         aria-label="Estadísticas del personaje"
       >
         {STAT_META.map(({ key, label, icon, color }) => {

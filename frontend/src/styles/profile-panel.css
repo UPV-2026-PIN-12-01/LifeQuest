@@ -147,16 +147,3 @@ dl.progress-card div + div { margin-top: 10px; }
 .activity-chart li { margin: 4px 0; }
 .activity-chart i { width: 10px; height: 10px; border-radius: 50%; }
 .activity-chart b { margin-left: auto; }
-
-@media (min-width: 760px) {
-  .phone-app-body > .profile-panel {
-    --phone-width: min(40cqw, 480px);
-    display: grid;
-    grid-template-columns: var(--phone-width) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
-    align-content: start;
-  }
-  .profile-panel > nav { grid-row: 2; align-self: start; flex-wrap: wrap; }
-  .profile-panel > header { grid-area: 1 / 2; height: auto; background: var(--panel-color); }
-  .panel-body { grid-area: 2 / 2 / 4; min-width: 0; }
-}

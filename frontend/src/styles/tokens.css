@@ -14,7 +14,7 @@
   --xek-font: 'Instrument Sans', system-ui, sans-serif;
 
   /* Only the illustrated panels use the original 402px coordinate system. */
-  --phone-width: min(100cqw, clamp(402px, 52cqh, 560px));
+  --phone-width: min(100cqw, clamp(402px, 40cqw + 24cqh, 620px));
   --phone-height: 100cqh;
   --phone-tab-w: min(94%, 680px);
   --phone-tab-bar-h: 62px;

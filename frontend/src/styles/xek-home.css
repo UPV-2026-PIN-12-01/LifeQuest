@@ -6,17 +6,16 @@
   height: 100%;
   overflow-x: clip;
   overflow-y: auto;
-  background: #4b6dfe;
+  background: white;
   font-family: 'Instrument Sans', system-ui, sans-serif;
   font-variation-settings: 'wdth' 100;
   color: #060071;
 }
 
 .xek-home-scale {
-  width: var(--phone-width);
   height: calc(1172 / 402 * var(--phone-width));
   overflow: hidden;
-  background: #4b6dfe;
+  background: url(../assets/xek/home/pradera.svg) right top calc(1083 / 402 * var(--phone-width)) / 105.5% calc(2340.5 / 402 * var(--phone-width)) no-repeat;
 }
 
 .xek-home-art {
@@ -24,7 +23,7 @@
   width: 402px;
   height: 1172px;
   overflow: hidden;
-  background: #fff;
+  margin-left: calc((100% - var(--phone-width)) / 2);
   transform: scale(calc(var(--phone-width) / 402px));
   transform-origin: top left;
 }
@@ -280,6 +279,7 @@
 }
 
 .xek-home-live {
+  background: var(--xek-blue);
   position: relative;
   z-index: 5;
   margin: 0;
@@ -837,7 +837,7 @@
   align-items: flex-end;
   gap: 8px;
   width: fit-content;
-  margin: -48px 24px 8px auto;
+  margin: -48px max(24px, (100% - var(--phone-width)) / 2 + 24px) 8px auto;
 }
 
 .xek-home-fab.is-open {
@@ -883,16 +883,4 @@
   height: 28px;
 }
 
-.xek-home-scale { margin-inline: auto; }
-@media (min-width: 760px) {
-  .xek-home {
-    --phone-width: min(48cqw, clamp(402px, 52cqh, 560px));
-    display: grid;
-    grid-template-columns: var(--phone-width) minmax(0, 1fr);
-    align-items: start;
-  }
-  .xek-home-live { min-width: 0; padding-top: clamp(24px, 6cqh, 64px); }
-  .xek-home-fab { margin-top: 0; }
-  .xek-home-fab-menu { top: 0; bottom: auto; }
-  .xek-home-slot-time { color: white; }
-}
+.xek-home-slot-time { color: white; }

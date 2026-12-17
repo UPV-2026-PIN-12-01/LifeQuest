@@ -7,7 +7,6 @@ import { formatXp } from '../components/social/format.js'
 import XekRankingRow from '../components/social/XekRankingRow.jsx'
 import '../styles/xek-live.css'
 import atras from '../assets/xek/ranking/atras.svg'
-import pradera from '../assets/xek/ranking/pradera.svg'
 import '../styles/xek-ranking.css'
 
 // Figma px: where the list starts and how tall each row (75) plus gap (16) is.
@@ -78,7 +77,6 @@ export default function RankingPage() {
     <div className="xek-ranking">
       <div className="xek-ranking-scale" style={{ '--art-h': artHeight }}>
         <div className="xek-ranking-art">
-          <img className="xek-ranking-pradera" alt="" src={pradera} />
           <button
             type="button"
             className="xek-ranking-back"

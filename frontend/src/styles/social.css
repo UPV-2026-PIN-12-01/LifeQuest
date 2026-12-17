@@ -17,7 +17,7 @@
 
 .social-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 24px;
   max-width: 1180px;
@@ -200,14 +200,8 @@
   padding: 10px 12px;
 }
 
-@media (max-width: 960px) {
-  .social-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .social-aside {
-    order: -1;
-  }
+.social-aside {
+  order: -1;
 }
 
 @media (max-width: 640px) {

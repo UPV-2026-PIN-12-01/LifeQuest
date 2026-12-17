@@ -457,14 +457,3 @@
     font-size: 27px;
   }
 }
-
-@media (min-width: 760px) {
-  .pomodoro-page {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 4vw;
-    align-content: start;
-  }
-  .pomodoro-top, .pomodoro-disclaimer { grid-column: 1 / -1; }
-  .pomodoro-stats { margin-top: 0; }
-}

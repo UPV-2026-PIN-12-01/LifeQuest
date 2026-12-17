@@ -8,7 +8,6 @@ import { useWeekTasks } from '../hooks/useWeekTasks.js'
 import XekHeather from '../components/xek/XekHeather.jsx'
 import { addDays, startOfWeek, toIsoDate } from '../utils/week.js'
 import '../styles/xek-live.css'
-import imgPradera from '../assets/xek/home/pradera.svg'
 import imgVector20 from '../assets/xek/home/vector20.svg'
 import imgGroup91 from '../assets/xek/home/group91.svg'
 import imgVector from '../assets/xek/home/vector.svg'
@@ -65,9 +64,6 @@ export default function HomePage() {
     <div className="xek-home">
       <div className="xek-home-scale">
         <div className={`xek-home-art${calendarView === 'day' ? ' is-day-view' : ''}${calendarView === 'week' ? ' is-week-view' : ''}`} data-node-id="415:1353" data-name="Calendario de mes">
-      <div className="absolute h-[2340.5px] left-[-22px] top-[1083px] w-[424px]" data-node-id="415:1375" data-name="pradera">
-        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgPradera} />
-      </div>
       <div className="xek-home-dump-tasks absolute content-stretch flex flex-col gap-[56px] items-center leading-[0] left-[-1px] top-[1202px] w-[402px]" data-node-id="428:3274" data-name="Tareas, desafíos y objetivos">
         <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid place-items-start relative shrink-0" data-node-id="415:1553" data-name="Tareas">
           <div className="col-1 grid-cols-[max-content] grid-rows-[max-content] inline-grid ml-0 mt-0 place-items-start relative row-1" data-node-id="415:1554">

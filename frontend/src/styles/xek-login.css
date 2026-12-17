@@ -25,7 +25,7 @@
   flex-direction: column;
   justify-content: center;
   gap: 12px;
-  padding: var(--scenery) 7% 32px;
+  padding: var(--scenery) max(7%, (100% - 520px) / 2) 32px;
   background: #fff38c;
   overflow: hidden;
 }
@@ -75,16 +75,6 @@
 .xek-login-logo img { object-fit: contain; }
 .xek-login-art > input, .xek-login-art .xek-auth-cta { min-height: 46px; }
 .xek-login-art > label:not(.xek-login-sr) { margin-bottom: -8px; }
-
-@media (min-width: 700px), (min-width: 600px) and (orientation: landscape) {
-  .xek-login-art {
-    --scenery: 80cqh;
-    --gutter: max(4%, (50% - 460px) / 2);
-    padding: 32px var(--gutter) 32px calc(50% + var(--gutter));
-  }
-  .xek-login-montanas, .xek-login-pradera { width: 50%; }
-  .xek-login-logo { inset: 6% 60% auto 10%; }
-}
 
 .xek-login-sr {
   position: absolute;

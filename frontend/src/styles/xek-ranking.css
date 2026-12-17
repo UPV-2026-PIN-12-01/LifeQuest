@@ -5,18 +5,19 @@
   height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
-  background: #4b6dfe;
+  background: var(--xek-blue);
   font-family: 'Instrument Sans', system-ui, sans-serif;
   font-variation-settings: 'wdth' 100;
   color: #060071;
 }
 
 .xek-ranking-scale {
-  width: var(--phone-width);
   /* --art-h: artboard height in Figma px, set by the page so the list always fits. */
   height: calc(var(--art-h, 1531) / 402 * var(--phone-width));
   overflow: hidden;
-  background: #4b6dfe;
+  background:
+    url(../assets/xek/ranking/pradera.svg) center top calc(705 / 402 * var(--phone-width)) / 105.5% calc(1566 / 402 * var(--phone-width)) no-repeat,
+    linear-gradient(white 0 calc(830 / 402 * var(--phone-width)), var(--xek-blue) 0);
 }
 
 .xek-ranking-art {
@@ -24,32 +25,9 @@
   width: 402px;
   height: calc(var(--art-h, 1531) * 1px);
   overflow: hidden;
-  background: #fff;
+  margin-left: calc((100% - var(--phone-width)) / 2);
   transform: scale(calc(var(--phone-width) / 402px));
   transform-origin: top left;
-}
-
-.xek-ranking-art::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 830px;
-  bottom: 0;
-  background: #4b6dfe;
-}
-
-.xek-ranking-pradera {
-  position: absolute;
-  left: -10px;
-  top: 705px;
-  z-index: 1;
-  display: block;
-  width: 424px;
-  max-width: none;
-  height: 780px;
-  object-fit: cover;
-  object-position: top;
 }
 
 .xek-ranking-back {
@@ -504,27 +482,5 @@
   .xek-ranking-list li.is-skeleton,
   .xek-podium.is-skeleton {
     animation: none;
-  }
-}
-
-.xek-ranking-scale { margin-inline: auto; }
-
-@media (min-width: 800px) {
-  .xek-ranking-scale, .xek-ranking-art {
-    width: 100%;
-    height: auto;
-    min-height: 100%;
-  }
-  .xek-ranking-art {
-    transform: none;
-    padding: 48px 3% var(--phone-tab-reserve) calc(402px + 3%);
-    min-height: calc(700px + var(--phone-tab-reserve));
-    background: linear-gradient(to right, white 402px, var(--xek-blue) 402px);
-  }
-  .xek-ranking-pradera, .xek-ranking-art::before { display: none; }
-  .xek-ranking-art :is(.xek-ranking-search, .xek-ranking-found, .xek-ranking-list) {
-    position: static;
-    width: 100%;
-    margin-bottom: 20px;
   }
 }
