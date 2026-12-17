@@ -316,7 +316,7 @@ export default function CharacterInventoryView({
   const [shopFilter, setShopFilter] = useState("Todos")
   const shopItems = (market?.shopItems ?? []).filter(
     (item) => shopFilter === "Todos" || getCategory(item.category) === shopFilter,
-  )
+  ).sort((left, right) => left.buyPrice - right.buyPrice)
   const filtered = equipment.filter(
     (item) => filter === "Todos" || getCategory(item.category) === filter,
   )
