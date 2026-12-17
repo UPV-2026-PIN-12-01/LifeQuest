@@ -1,4 +1,5 @@
 // Supabase session returned by /api/auth/login, kept for this browser tab.
+import { isDemo } from './demoMode.js'
 import { clearCachedData } from './dataCache.js'
 
 const STORAGE_KEY = 'lifequest.session'
@@ -13,6 +14,7 @@ export function saveSession(session) {
 }
 
 export function readSession() {
+  if (isDemo) return null
   try {
     return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || 'null')
   } catch {
@@ -35,5 +37,5 @@ export function getAccessToken() {
 }
 
 export function hasSession() {
-  return Boolean(getAccessToken())
+  return isDemo || Boolean(getAccessToken())
 }

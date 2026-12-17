@@ -1,15 +1,16 @@
+import { isDemo, demoKey } from './demoMode.js'
 import { startOfWeek, toIsoDate } from '../utils/week.js'
 import { requestJson } from './http.js'
 
-const STORAGE_PREFIX = 'lifequest.pomodoro-stats.v1:'
-const DEVICE_STORAGE_KEY = 'lifequest.pomodoro-device.v1'
+const STORAGE_PREFIX = isDemo ? demoKey + '.pomodoro' : 'lifequest.pomodoro-stats.v1:'
+const DEVICE_STORAGE_KEY = isDemo ? demoKey + '.device' : 'lifequest.pomodoro-device.v1'
 const MAX_SYNC_ENTRIES = 366
 
 export function loadPomodoroStats(username) {
   if (!username) return { entries: {}, error: false }
 
   try {
-    const stored = localStorage.getItem(storageKey(username))
+    const stored = storage().getItem(storageKey(username))
     if (!stored) return { entries: {}, error: false }
 
     const parsed = JSON.parse(stored)
@@ -65,7 +66,7 @@ export function savePomodoroStats(username, entries) {
   if (!username) return false
 
   try {
-    localStorage.setItem(storageKey(username), JSON.stringify(entries))
+    storage().setItem(storageKey(username), JSON.stringify(entries))
     return true
   } catch {
     return false
@@ -74,11 +75,11 @@ export function savePomodoroStats(username, entries) {
 
 export function getPomodoroDeviceId() {
   try {
-    const stored = localStorage.getItem(DEVICE_STORAGE_KEY)
+    const stored = storage().getItem(DEVICE_STORAGE_KEY)
     if (stored) return stored
 
     const deviceId = createUuid()
-    localStorage.setItem(DEVICE_STORAGE_KEY, deviceId)
+    storage().setItem(DEVICE_STORAGE_KEY, deviceId)
     return deviceId
   } catch {
     return null
@@ -155,4 +156,8 @@ function createUuid() {
     const value = character === 'x' ? random : (random & 0x3) | 0x8
     return value.toString(16)
   })
+}
+
+function storage() {
+  return isDemo ? sessionStorage : localStorage
 }

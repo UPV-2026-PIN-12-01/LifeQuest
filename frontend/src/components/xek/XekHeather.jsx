@@ -18,8 +18,8 @@ export default function XekHeather({
   return (
     <div className={`xek-heather${layout === 'flow' ? ' xek-heather--flow' : ''}`} data-name="heather">
       <Link to={profileTo} className="xek-heather-profile" aria-label={profileLabel} />
-      <div className="[word-break:break-word] absolute content-stretch flex flex-col inset-[11.28%_58.11%_55.64%_25.95%] items-start leading-[normal]">
-        <p className="font-['Instrument_Sans'] font-semibold relative shrink-0 text-[#060071] text-[20px] whitespace-nowrap" style={{ fontVariationSettings: '"wdth" 100' }}>
+      <div className="[word-break:break-word] absolute content-stretch flex flex-col inset-[11.28%_26%_55.64%_25.95%] items-start leading-[normal]">
+        <p className="font-['Instrument_Sans'] font-semibold relative shrink-0 text-[#060071] max-w-full truncate text-[20px]" style={{ fontVariationSettings: '"wdth" 100', fontSize: h.name.length > 15 ? 'clamp(14px, 4.2vw, 17px)' : undefined }}>
           {h.name}
         </p>
         <p className="font-['Instrument_Sans'] font-normal min-w-full relative shrink-0 text-[#8c8383] text-[16px] w-[min-content] whitespace-pre-wrap" style={{ fontVariationSettings: '"wdth" 100' }}>

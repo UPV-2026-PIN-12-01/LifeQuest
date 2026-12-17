@@ -10,6 +10,7 @@ import { useShopOverlay } from '../hooks/useShopOverlay.js'
 import ClassBodyArt from '../components/character/ClassBodyArt.jsx'
 import XekHeather from '../components/xek/XekHeather.jsx'
 import { classById } from '../utils/playerClasses.js'
+import { isDemo } from '../services/demoMode.js'
 import { prefetchSocial } from '../services/rankings.js'
 import '../styles/xek-live.css'
 import '../styles/character.css'
@@ -42,7 +43,7 @@ export default function PerfilPage() {
 
   // Amigos and Ranking open from here: load them now so they show up without waiting.
   useEffect(() => {
-    prefetchSocial()
+    if (!isDemo) prefetchSocial()
   }, [])
   const overviewClass = classById(playerClassId(marketBoard.loadedStats, player))
 

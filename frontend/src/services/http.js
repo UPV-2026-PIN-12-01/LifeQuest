@@ -1,3 +1,4 @@
+import { isDemo } from './demoMode.js'
 import { clearSession, getAccessToken } from './session.js'
 import { getCachedData, invalidateCachedData } from './dataCache.js'
 
@@ -16,6 +17,15 @@ export async function getJson(url, { cacheKey = url } = {}) {
 
 // Sends `body` as JSON when given; a 204 or empty response resolves to null.
 export async function requestJson(url, { method = 'GET', body } = {}) {
+  if (isDemo) {
+    const { demoRequest } = await import('./demoApi.js')
+    const result = demoRequest(url, method, body)
+    if (method !== 'GET') {
+      invalidateAfterMutation(url)
+      invalidateCachedData('/api/players/me/achievements', '/api/players/me/challenges')
+    }
+    return result
+  }
   const token = getAccessToken()
   if (!token) {
     const error = new Error('Not logged in')
@@ -57,6 +67,7 @@ export async function requestJson(url, { method = 'GET', body } = {}) {
 }
 
 export async function patchJson(url, body) {
+  if (isDemo) throw new Error('Esta opción requiere una cuenta.')
   const token = getAccessToken()
   if (!token) {
     const error = new Error('Not logged in')
@@ -97,6 +108,7 @@ export async function patchJson(url, body) {
 }
 
 export async function patchForm(url, formData) {
+  if (isDemo) throw new Error('Esta opción requiere una cuenta.')
   const token = getAccessToken()
   if (!token) {
     const error = new Error('Not logged in')

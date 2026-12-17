@@ -1,3 +1,4 @@
+import { isDemo } from '../../services/demoMode.js'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -105,7 +106,7 @@ export default function TaskActions({ task, onChanged, testingMode = false }) {
           disabled={busy}
           onClick={() => run(completeTaskInstantly)}
         >
-          Terminar ya (solo pruebas locales)
+          {isDemo ? 'Completar ahora' : 'Terminar ya (solo pruebas locales)'}
         </button>
       )}
 

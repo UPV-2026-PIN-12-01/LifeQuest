@@ -2,12 +2,16 @@ import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import PhoneShell from './PhoneShell.jsx'
 import PhoneTabBar from './PhoneTabBar.jsx'
+import { isDemo, resetDemo } from '../services/demoMode.js'
 import { clearSession } from '../services/session.js'
 import { getPlayerProfile } from '../services/player.js'
 import { DEFAULT_PLAYER_CLASS } from '../utils/playerClasses.js'
 import { getActiveBattles } from '../services/battle.js'
 import useDuelNotifications from '../hooks/useDuelNotifications.js'
 import DuelToasts from './DuelToasts.jsx'
+
+const demoPages = new Set(['/home', '/focus', '/character', '/character/inventory', '/character/shop',
+  '/achievements', '/goals', '/challenges', '/dashboard'])
 
 const EMPTY_PLAYER = {
   username: '',
@@ -31,7 +35,7 @@ export default function AuthenticatedLayout() {
   const [hasActiveBattles, setHasActiveBattles] = useState(false)
   const [profileError, setProfileError] = useState(null)
   const [rewardToast, setRewardToast] = useState(null)
-  const duelAlerts = useDuelNotifications(player.username || null)
+  const duelAlerts = useDuelNotifications(isDemo ? null : player.username || null)
 
   const notifyReward = useCallback((reward) => {
     const xp = reward?.xp
@@ -54,7 +58,7 @@ export default function AuthenticatedLayout() {
 
   useEffect(() => {
     try {
-      sessionStorage.removeItem('lifequest.reward-toast')
+      if (!isDemo) sessionStorage.removeItem('lifequest.reward-toast')
     } catch {
       // Storage is optional.
     }
@@ -88,6 +92,7 @@ export default function AuthenticatedLayout() {
 
   useEffect(() => {
     let cancelled = false
+    if (isDemo) return
     const refreshBattleAlert = async () => {
       try {
         const battles = await getActiveBattles()
@@ -105,6 +110,10 @@ export default function AuthenticatedLayout() {
   }, [pathname])
 
   function handleLogout() {
+    if (isDemo) {
+      resetDemo()
+      return window.location.replace('/')
+    }
     dismissRewardToast()
     clearSession()
     navigate('/login', { replace: true })
@@ -113,8 +122,24 @@ export default function AuthenticatedLayout() {
   return (
     <PhoneShell>
       <div className="phone-app">
+        {isDemo && (
+          <div className="flex shrink-0 items-center gap-4 bg-slate-950 px-4 py-2 text-xs text-white">
+            <strong className="mr-auto text-amber-300">DEMO · Solo esta pestaña</strong>
+            <button onClick={() => { resetDemo(); window.location.replace('/demo') }}>Reiniciar</button>
+            <a href="/" onClick={resetDemo}>Salir</a>
+          </div>
+        )}
         <div className="phone-app-body">
-          <Outlet context={{ player, refreshPlayer, onLogout: handleLogout, notifyReward, hasActiveBattles }} />
+          {isDemo && !demoPages.has(pathname) ? (
+            <section className="flex h-full flex-col items-center justify-center gap-4 bg-slate-950 px-8 text-center text-white">
+              <h2 className="text-xl font-bold">Disponible con una cuenta</h2>
+              <p>En la demo puedes completar tareas, probar el temporizador y equipar a tu personaje.</p>
+              <button className="rounded-full bg-amber-300 px-5 py-3 text-slate-950" onClick={() => navigate('/home')}>Volver al inicio</button>
+              <a href="/login" onClick={resetDemo}>Entrar o registrarme</a>
+            </section>
+          ) : (
+            <Outlet context={{ player, refreshPlayer, onLogout: handleLogout, notifyReward, hasActiveBattles }} />
+          )}
         </div>
         <PhoneTabBar />
         <DuelToasts toasts={duelAlerts.toasts} onOpen={duelAlerts.open} onDismiss={duelAlerts.dismiss} />

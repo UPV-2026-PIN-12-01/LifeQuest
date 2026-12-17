@@ -1,4 +1,6 @@
-const STORAGE_KEY = 'lifequest.data-cache'
+import { isDemo, demoCacheKey } from './demoMode.js'
+
+const STORAGE_KEY = isDemo ? demoCacheKey : 'lifequest.data-cache'
 const memoryCache = new Map()
 const pendingRequests = new Map()
 let cacheGeneration = 0

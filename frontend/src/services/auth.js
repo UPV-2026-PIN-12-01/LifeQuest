@@ -1,4 +1,5 @@
-import { apiUrl } from './http.js'
+import { isDemo } from './demoMode.js'
+import { apiUrl, getJson } from './http.js'
 import { clearSession, readSession } from './session.js'
 
 export async function signup(formData) {
@@ -81,6 +82,7 @@ export async function getCurrentUser() {
 }
 
 export async function getCharacterStats() {
+  if (isDemo) return getJson('/api/character/stats')
   const session = readSession()
   if (!session?.access_token) {
     throw new Error('You must log in to load character stats')

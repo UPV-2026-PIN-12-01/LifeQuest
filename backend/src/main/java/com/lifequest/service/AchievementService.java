@@ -75,6 +75,11 @@ public class AchievementService {
 	public List<AchievementDto> findForUser(Long userId) {
 		// Backfill de los logros para progreso ganado antes de que se implementase esta funcion.
 		evaluateAndUnlock(userId);
+		return currentAchievements(userId);
+	}
+
+	// No unlocks or backfill when exporting a read-only demo.
+	List<AchievementDto> currentAchievements(Long userId) {
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new ResourceNotFoundException("User not found"));
 		ProgressSnapshot snapshot = snapshot(userId, user);

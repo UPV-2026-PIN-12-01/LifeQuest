@@ -19,15 +19,16 @@ import RankingPage from '../pages/RankingPage.jsx';
 import SocialPage from '../pages/SocialPage.jsx';
 import DuelPage from '../pages/DuelPage.jsx';
 
+import { isDemo } from '../services/demoMode.js'
 import { hasSession } from '../services/session.js';
 
 export default function AppRoutes() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={isDemo ? '/demo' : '/'}>
       <Routes>
         <Route path="/" element={<Navigate to={hasSession() ? '/home' : '/login'} replace />} />
         
-        <Route path="/login" element={<SignupPage />} />
+        {!isDemo && <Route path="/login" element={<SignupPage />} />}
         <Route element={<RequireSession><AuthenticatedLayout /></RequireSession>}>
           <Route path="/character" element={<PerfilPage />} />
           <Route path="/character/inventory" element={<InventarioPage />} />
@@ -49,6 +50,7 @@ export default function AppRoutes() {
           <Route path="/battle" element={<BattleDemo />} />
           <Route path="/battle/shop" element={<BattleShopPage />} />
         </Route>
+        {isDemo && <Route path="*" element={<Navigate to="/home" replace />} />}
         <Route path="/profile" element={<Navigate to="/settings" replace />} />
       </Routes>
     </BrowserRouter>

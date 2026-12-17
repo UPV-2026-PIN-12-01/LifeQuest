@@ -1,3 +1,4 @@
+import { isDemo, demoKey } from '../../services/demoMode.js'
 import { useState } from 'react'
 import imgAjustes from '../../assets/xek/home/ajustes.svg'
 import imgInbox from '../../assets/xek/home/inbox.svg'
@@ -50,7 +51,7 @@ const FAKE_INBOX_EVENTS = [
 
 function loadDismissed(storageKey) {
   try {
-    const dismissed = JSON.parse(localStorage.getItem(storageKey))
+    const dismissed = JSON.parse(storage().getItem(storageKey))
     if (Array.isArray(dismissed)) return dismissed
   } catch {
     // Storage may be disabled or contain invalid data.
@@ -59,7 +60,7 @@ function loadDismissed(storageKey) {
 }
 
 export default function InboxButton({ userId }) {
-  const storageKey = 'lifequest.demoInbox.dismissed.' + (userId ?? 'guest')
+  const storageKey = isDemo ? demoKey + '.inbox' : 'lifequest.demoInbox.dismissed.' + (userId ?? 'guest')
   const [dismissed, setDismissed] = useState(() => loadDismissed(storageKey))
   const [inboxOpen, setInboxOpen] = useState(false)
   const events = FAKE_INBOX_EVENTS.filter((event) => !dismissed.includes(event.id))
@@ -69,7 +70,7 @@ export default function InboxButton({ userId }) {
     const next = [...dismissed, ...ids]
     setDismissed(next)
     try {
-      localStorage.setItem(storageKey, JSON.stringify(next))
+      storage().setItem(storageKey, JSON.stringify(next))
     } catch {
       // Keep dismissal available in memory when storage is disabled.
     }
@@ -142,4 +143,8 @@ function InboxSheet({ events, onDismiss, onClose }) {
       </div>
     </SheetOverlay>
   )
+}
+
+function storage() {
+  return isDemo ? sessionStorage : localStorage
 }
