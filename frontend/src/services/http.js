@@ -67,7 +67,7 @@ export async function requestJson(url, { method = 'GET', body } = {}) {
 }
 
 export async function patchJson(url, body) {
-  if (isDemo) throw new Error('Esta opción requiere una cuenta.')
+  if (isDemo) return requestJson(url, { method: 'PATCH', body })
   const token = getAccessToken()
   if (!token) {
     const error = new Error('Not logged in')
@@ -108,7 +108,18 @@ export async function patchJson(url, body) {
 }
 
 export async function patchForm(url, formData) {
-  if (isDemo) throw new Error('Esta opción requiere una cuenta.')
+  if (isDemo) {
+    if (url !== '/api/users/me/photo') throw new Error('Esta opción requiere una cuenta.')
+    // Keep a small thumbnail since session storage also holds the demo and its cache.
+    const image = await createImageBitmap(formData.get('photo'))
+    const canvas = document.createElement('canvas')
+    const scale = Math.min(1, 256 / Math.max(image.width, image.height))
+    canvas.width = Math.max(1, Math.round(image.width * scale))
+    canvas.height = Math.max(1, Math.round(image.height * scale))
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height)
+    image.close()
+    return patchJson(url, { profileUrl: canvas.toDataURL('image/webp', 0.8) })
+  }
   const token = getAccessToken()
   if (!token) {
     const error = new Error('Not logged in')
@@ -175,7 +186,7 @@ function invalidateAfterMutation(url) {
     return
   }
   if (path.startsWith('/api/users/me')) {
-    invalidateCachedData('/api/users/me', '/api/players/me')
+    invalidateCachedData('/api/users/me', '/api/players/me', '/api/character/stats')
     return
   }
   if (path === '/api/character/stats') {

@@ -11,7 +11,7 @@ import useDuelNotifications from '../hooks/useDuelNotifications.js'
 import DuelToasts from './DuelToasts.jsx'
 
 const demoPages = new Set(['/battle', '/battle/shop', '/chat', '/guide', '/home', '/focus', '/character', '/character/inventory', '/character/shop',
-  '/achievements', '/goals', '/challenges', '/dashboard'])
+  '/achievements', '/goals', '/challenges', '/dashboard', '/settings', '/ranking', '/friends', '/social'])
 
 const EMPTY_PLAYER = {
   username: '',
@@ -138,7 +138,7 @@ export default function AuthenticatedLayout() {
           </div>
         )}
         <div className="phone-app-body">
-          {isDemo && !demoPages.has(pathname) ? (
+          {isDemo && !demoPages.has(pathname) && !/^\/friends\/\d+$/.test(pathname) ? (
             <section className="flex h-full flex-col items-center justify-center gap-4 bg-slate-950 px-8 text-center text-white">
               <h2 className="text-xl font-bold">Disponible con una cuenta</h2>
               <p>Prueba el combate individual o consulta a tu escudero en el chat.</p>

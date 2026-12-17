@@ -1,3 +1,4 @@
+import { isDemo } from '../../services/demoMode.js'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { askDuelNotifications, canAskDuelNotifications } from '../../hooks/useDuelNotifications.js'
@@ -28,14 +29,14 @@ export default function FriendsInboxSheet({ tab, onTab, onClose, duels, requests
         <button type="button" className="xek-sheet-close" onClick={onClose} aria-label="Cerrar">×</button>
       </header>
 
-      <div className="xek-inbox-tabs" role="tablist" aria-label="Duelos o solicitudes">
+      {!isDemo && <div className="xek-inbox-tabs" role="tablist" aria-label="Duelos o solicitudes">
         <button type="button" role="tab" aria-selected={tab === 'duels'} className={tab === 'duels' ? 'is-active' : ''} onClick={() => onTab('duels')}>
           ⚔️ Duelos{duelCount > 0 && <span className="xek-inbox-badge">{duelCount}</span>}
         </button>
         <button type="button" role="tab" aria-selected={tab === 'requests'} className={tab === 'requests' ? 'is-active' : ''} onClick={() => onTab('requests')}>
           Solicitudes{requests.incoming.length > 0 && <span className="xek-inbox-badge">{requests.incoming.length}</span>}
         </button>
-      </div>
+      </div>}
 
       <div className="xek-inbox-body">
         {tab === 'duels' ? (

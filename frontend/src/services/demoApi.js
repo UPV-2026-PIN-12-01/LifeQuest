@@ -1,3 +1,4 @@
+import { demoNameTaken, demoSocial } from './demoSocial.js'
 import template from './demo.json'
 import { demoChat, settleDemoProposal } from './demoChat.js'
 import { demoBattle } from './demoBattle.js'
@@ -67,7 +68,27 @@ function reward(state, xp, gold) {
 function dispatch(state, path, params, method, body) {
   const { stats, quests, tasks, challenges } = state
   if (path.startsWith('/api/battle/')) return demoBattle(state, path, body, reward)
+  if (path.startsWith('/api/friends') || path.startsWith('/api/rankings/')) {
+    return demoSocial(state, path, params, method, body)
+  }
   switch (path) {
+    case '/api/users/me':
+    case '/api/users/me/photo': {
+      if (method === 'PATCH') {
+        if (path.endsWith('/photo')) stats.profileUrl = body.profileUrl
+        else {
+          if (demoNameTaken(body.playerName)) throw new Error('Player name already exists')
+          stats.playerName = body.playerName
+          stats.userIcon = body.userIcon
+          state.email = body.email
+        }
+      }
+      return { user: {
+        ...stats, username: 'demo', email: state.email ?? 'demo@example.com',
+        playerClass: stats.playerClassLabel, dayStreak: state.dayStreak,
+        maxDayStreak: state.dayStreak, taskStreak: state.taskStreak, xpAccBoost: state.xpAccBoost,
+      } }
+    }
     case '': return {
       ...stats, xp: stats.xpCurrent, xpForNextLevel: 2 * stats.level + 11,
       dayStreak: state.dayStreak, taskStreak: state.taskStreak,

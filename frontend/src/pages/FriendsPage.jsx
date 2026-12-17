@@ -1,3 +1,4 @@
+import { isDemo } from '../services/demoMode.js'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import AvatarDisplay from '../components/AvatarDisplay.jsx'
@@ -61,7 +62,7 @@ export default function FriendsPage() {
   }
 
   useEffect(() => {
-    reloadDuels()
+    if (!isDemo) reloadDuels()
   }, [])
 
   async function challenge(friend) {
@@ -235,7 +236,7 @@ export default function FriendsPage() {
               }}
               type="search"
               enterKeyHint="search"
-              placeholder="Buscar jugador"
+              placeholder={isDemo ? 'Prueba con Alba o Nico' : 'Buscar jugador'}
               aria-label="Buscar jugador"
             />
             <button type="submit">Buscar</button>
@@ -290,11 +291,11 @@ export default function FriendsPage() {
                 const friend = entry.relation === 'FRIEND' ? entry.player : null
                 const inDuel = friend && openDuelRivals.has(friend.userId)
                 const body = <XekRankingRow entry={entry} />
-                const classes = [entry.me ? 'is-me' : '', friend ? 'has-duel' : ''].filter(Boolean).join(' ')
+                const classes = [entry.me ? 'is-me' : '', friend && !isDemo ? 'has-duel' : ''].filter(Boolean).join(' ')
                 return (
                   <li key={entry.player.userId} className={classes || undefined}>
                     {friend ? <Link to={`/friends/${friend.userId}`}>{body}</Link> : body}
-                    {friend ? (
+                    {friend && !isDemo ? (
                       <button
                         type="button"
                         className="xek-friends-duel"
@@ -312,7 +313,7 @@ export default function FriendsPage() {
           )}
           {sheetTab ? (
             <FriendsInboxSheet
-              tab={sheetTab}
+              tab={isDemo ? 'requests' : sheetTab}
               onTab={setSheetTab}
               onClose={() => setSheetTab(null)}
               duels={duels}
@@ -326,11 +327,11 @@ export default function FriendsPage() {
       </div>
       <div className="xek-friends-dock">
         <div className="xek-friends-tiles">
-          <button type="button" className="xek-friends-tile" onClick={() => setSheetTab('duels')}>
+          <button type="button" className="xek-friends-tile" disabled={isDemo} onClick={() => setSheetTab('duels')}>
             <span className="xek-friends-tile-icon" aria-hidden="true">⚔️</span>
             <span className="xek-friends-tile-title">Duelos</span>
             <span className="xek-friends-tile-sub">
-              {pendingDuels > 0 ? `${pendingDuels} por jugar` : 'Reta a un amigo'}
+              {isDemo ? 'Requiere cuenta' : pendingDuels > 0 ? `${pendingDuels} por jugar` : 'Reta a un amigo'}
             </span>
             {pendingDuels > 0 ? <span className="xek-friends-tile-badge">{pendingDuels}</span> : null}
           </button>

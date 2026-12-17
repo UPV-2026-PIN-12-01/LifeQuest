@@ -1,3 +1,4 @@
+import { isDemo } from '../../services/demoMode.js'
 import { useCallback, useEffect, useState } from 'react'
 import PlayerSearchInput from '../PlayerSearchInput.jsx'
 import {
@@ -35,7 +36,7 @@ export default function FriendsTab() {
 
   const load = useCallback(() => {
     // Duels load on their own so a duel error never hides the friends list.
-    getDuels().then(setDuels).catch(() => setDuels(NO_DUELS))
+    if (!isDemo) getDuels().then(setDuels).catch(() => setDuels(NO_DUELS))
     return Promise.all([getFriendsRanking(), getFriends()])
       .then(([friendsRanking, overview]) => {
         setRanking(friendsRanking)
@@ -186,7 +187,7 @@ export default function FriendsTab() {
               <ol className="ranking-list">
                 {ranking.entries.map((entry) => (
                   <li key={entry.player.userId}>
-                    <RankingRow entry={entry} action={duelButton(entry)} />
+                    <RankingRow entry={entry} action={isDemo ? null : duelButton(entry)} />
                   </li>
                 ))}
               </ol>
@@ -198,7 +199,7 @@ export default function FriendsTab() {
       <aside className="social-aside">
         {ranking && friendCount > 0 && <MyPositionCard ranking={ranking} label="Tu posición entre amigos" percent={false} />}
 
-        <DuelsCard duels={duels} onChange={load} />
+        {!isDemo && <DuelsCard duels={duels} onChange={load} />}
 
         <section className="social-card social-requests" aria-labelledby="friends-incoming-title">
           <header className="social-card-header">

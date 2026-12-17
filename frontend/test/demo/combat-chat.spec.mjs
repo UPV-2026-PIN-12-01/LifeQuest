@@ -56,19 +56,26 @@ test('AI uses anonymous demo endpoint and isolated thread history', async ({ pag
   expect((await state(page))?.threads).toBeUndefined()
 })
 
-test('starter questions send directly and return in a new chat', async ({ page }) => {
+test('suggestions stay above the input while typing and across replies and new chats', async ({ page }) => {
   await page.route('**/api/demo/chat', route => route.fulfill({ json: { reply: 'Vamos allá' } }))
   await page.goto('/demo/chat')
   const questions = page.getByRole('group', { name: 'Preguntas sugeridas' }).getByRole('button')
+  const input = page.getByRole('textbox', { name: 'Pregunta a tu escudero' })
+  await input.fill('Borrador')
+  await expect(questions).toHaveCount(3)
   for (let index = 0; index < 3; index++) {
-    await expect(questions).toHaveCount(3)
-    const question = await questions.nth(index).innerText()
-    await questions.nth(index).click()
-    await expect(page.locator('.guide-bubble.user')).toHaveText(question)
-    await expect(page.locator('.guide-bubble.assistant')).toHaveText('Vamos allá')
-    await expect(questions).toHaveCount(0)
-    await page.getByRole('button', { name: 'Nuevo chat', exact: true }).click()
+    const button = questions.nth(index)
+    await expect(button).toBeInViewport({ ratio: 1 })
+    const bounds = await button.boundingBox()
+    expect(bounds.y + bounds.height).toBeLessThan((await input.boundingBox()).y)
+    const question = await button.innerText()
+    await button.click()
+    await expect(page.locator('.guide-bubble.user').last()).toHaveText(question)
+    await expect(page.locator('.guide-bubble.assistant').nth(index)).toHaveText('Vamos allá')
+    await expect(input).toHaveValue('Borrador')
   }
+  await page.getByRole('button', { name: 'Nuevo chat', exact: true }).click()
+  await expect(questions).toHaveCount(3)
 })
 
 test('AI cards create and discard locally and open the proposed calendar date', async ({ page }) => {

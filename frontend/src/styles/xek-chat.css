@@ -9,7 +9,7 @@
 .phone-app-body > .guide-page.xek-chat {
   height: 100%;
   min-height: 100%;
-  padding-bottom: 0;
+  padding-bottom: var(--chat-content-bottom);
   overflow: hidden;
 }
 
@@ -20,12 +20,15 @@
   --chat-composer-h: calc(64 / 402 * var(--phone-width));
   --chat-composer-bottom: calc(var(--phone-tab-reserve) + 8px);
   --chat-content-bottom: calc(var(--chat-composer-bottom) + var(--chat-composer-h) + 12px);
-  display: block;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  box-sizing: border-box;
   position: relative;
   height: 100%;
   min-height: 100%;
-  padding: 0;
-  gap: 0;
+  padding: calc(130 / 402 * var(--phone-width)) 12px var(--chat-content-bottom);
+  gap: 10px;
   overflow: hidden;
   color: #060071;
   font-family: 'Instrument Sans', system-ui, sans-serif;
@@ -110,8 +113,7 @@
 }
 
 .xek-chat-empty {
-  position: absolute;
-  inset: calc(130 / 402 * var(--phone-width)) 16px var(--chat-content-bottom);
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -132,23 +134,33 @@
 
 .xek-chat-questions {
   display: grid;
-  gap: 8px;
-  width: min(100%, 350px);
+  position: relative;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .xek-chat-questions button {
   min-height: 44px;
-  padding: 10px 14px;
+  padding: 8px 5px;
   border: 1px solid #bad3ff;
-  border-radius: 18px;
+  border-radius: 14px;
   background: #f3f7ff;
   color: #060071;
   font: inherit;
-  font-size: 15px;
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 500;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
-.xek-chat-questions button:is(:hover, :focus-visible) {
+.xek-chat-questions button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.xek-chat-questions button:enabled:is(:hover, :focus-visible) {
   background: #bad3ff;
 }
 
@@ -177,11 +189,8 @@
 }
 
 .xek-chat-messages {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  top: calc(130 / 402 * var(--phone-width));
-  bottom: var(--chat-content-bottom);
+  position: relative;
+  margin-inline: 4px;
   z-index: 3;
   display: flex;
   flex-direction: column;

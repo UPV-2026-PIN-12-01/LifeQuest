@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
+import { demoKey, isDemo } from '../services/demoMode.js'
 import { getJson, patchForm, patchJson } from '../services/http.js'
 import UserIconPicker from '../components/UserIconPicker.jsx'
 import { classById, classPortrait } from '../utils/playerClasses.js'
@@ -7,11 +8,11 @@ import { validatePhoto, validateProfile } from '../utils/validation.js'
 import atras from '../assets/xek/ranking/atras.svg'
 import '../styles/profile.css'
 
-const PREFS_KEY = 'lifequest.settingsPrefs'
+const PREFS_KEY = isDemo ? demoKey + '.prefs' : 'lifequest.settingsPrefs'
 
 function readLocalPrefs() {
   try {
-    const stored = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null')
+    const stored = JSON.parse((isDemo ? sessionStorage : localStorage).getItem(PREFS_KEY) || 'null')
     if (!stored || typeof stored !== 'object') {
       return { notifications: true, language: 'es' }
     }
@@ -26,7 +27,7 @@ function readLocalPrefs() {
 
 function writeLocalPrefs(prefs) {
   try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs))
+    (isDemo ? sessionStorage : localStorage).setItem(PREFS_KEY, JSON.stringify(prefs))
   } catch {
     // Storage can be blocked.
   }
@@ -223,7 +224,7 @@ export default function ProfilePage() {
   }
 
   const classIcon = userIcon || classById(playerClass).icon
-  const faceUrl = profileUrl || photoPreview || classPortrait(playerClass)
+  const faceUrl = photoPreview || profileUrl || classPortrait(playerClass)
   const level = Number(player?.level) || 1
   const xpBoost = Math.max(0, Math.round((xpAccBoost - 1) * 100))
 
@@ -346,7 +347,7 @@ export default function ProfilePage() {
                     id={emailId}
                     name="email"
                     type="email"
-                    autoComplete="email"
+                    autoComplete={isDemo ? "off" : "email"}
                     value={email}
                     onChange={(event) => {
                       setEmail(event.target.value)
@@ -362,7 +363,9 @@ export default function ProfilePage() {
                     </p>
                   )}
                 </div>
-                <div className="settings-pill is-field settings-password">
+                {isDemo ? (
+                  <p className="settings-hint">Usa datos ficticios. Los cambios solo se guardan en esta pestaña. La contraseña no se puede cambiar en la demo.</p>
+                ) : <div className="settings-pill is-field settings-password">
                   <span className="settings-label">Contraseña</span>
                   <p className="settings-hint" id={passwordHintId}>
                     Déjala en blanco si no quieres cambiarla.
@@ -415,7 +418,7 @@ export default function ProfilePage() {
                       {errors.confirmPassword}
                     </p>
                   )}
-                </div>
+                </div>}
 
                 <button className="settings-save" type="submit" disabled={saving}>
                   {saving ? 'Guardando…' : 'Guardar cambios'}

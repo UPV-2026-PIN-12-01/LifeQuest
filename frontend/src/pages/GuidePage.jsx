@@ -13,7 +13,7 @@ import '../styles/guide.css'
 import '../styles/xek-chat.css'
 
 const MAX_MESSAGE_LENGTH = 2000
-const STARTER_QUESTIONS = [
+const SUGGESTED_QUESTIONS = [
   '¿Qué misión debería hacer primero hoy?',
   '¿Cómo puedo organizar mi semana?',
   '¿Qué desafío me propones para subir de nivel?',
@@ -274,12 +274,13 @@ export default function GuidePage() {
     }
   }
 
-  async function sendMessage(text) {
+  async function sendMessage(text, { keepDraft = false } = {}) {
     if (!text || pending || !thread || threadLoading) return
     const sentFrom = thread.id
     const serverThreadId = thread.local ? undefined : thread.id
     const snapshot = thread
-    setDraft('')
+    if (!keepDraft) setDraft('')
+    setHistoryOpen(false)
     setThreads((current) => current.map((item) => {
       if (item.id !== sentFrom) return item
       return {
@@ -372,15 +373,6 @@ export default function GuidePage() {
             <img alt="" src={iconoArt} />
           </div>
           <p className="xek-chat-empty-title">Consulta con<br />tu escudero</p>
-          {!draft.trim() && (
-            <div className="xek-chat-questions" role="group" aria-label="Preguntas sugeridas">
-              {STARTER_QUESTIONS.map((question) => (
-                <button type="button" key={question} disabled={!thread} onClick={() => sendMessage(question)}>
-                  {question}
-                </button>
-              ))}
-            </div>
-          )}
           {isDemo && <p className="xek-chat-demo-note">Groq recibe tus mensajes y un resumen de tus tareas, desafíos y personaje.</p>}
         </div>
       )}
@@ -419,6 +411,18 @@ export default function GuidePage() {
           )}
         </div>
       )}
+      <div className="xek-chat-questions" role="group" aria-label="Preguntas sugeridas">
+        {SUGGESTED_QUESTIONS.map((question) => (
+          <button
+            type="button"
+            key={question}
+            disabled={pending || threadLoading || !thread}
+            onClick={() => sendMessage(question, { keepDraft: true })}
+          >
+            {question}
+          </button>
+        ))}
+      </div>
       <form className="xek-chat-composer" onSubmit={(event) => {
         event.preventDefault()
         sendMessage(draft.trim())
